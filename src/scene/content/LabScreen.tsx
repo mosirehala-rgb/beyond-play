@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
+import { Emoji } from '../../Emoji'
 import { getKnowledge, getLesson, type LessonId } from '../../content/knowledge'
 import { lessonChapters, useArchive, worksheetId } from '../../content/learningArchive'
 import { JournalLink } from './ArchiveControls'
 import { CourseExperiment, experimentForLesson, experimentIds, experimentTypes } from './Experiments'
 import { FocusLink, LessonLink, useAnchor, useContentHeading } from './FocusLinks'
 import { FilterRow } from './FilterRow'
+import { SearchForm } from './SearchForm'
 
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase()
 
@@ -45,7 +47,7 @@ export function LabScreen({ visible }: { visible: boolean }) {
 
   if (selected) {
     const count = records.get(selected.id) ?? 0
-    return <div className="reading-view lab-reading">
+    return <div className="reading-view lab-reading lab-detail">
       <header>
         <div className="lab-screen-links">
           <FocusLink route="lab" href="/lab">返回实验列表</FocusLink>
@@ -71,23 +73,20 @@ export function LabScreen({ visible }: { visible: boolean }) {
 
   return <div className="reading-view lab-reading">
     <header className="lab-catalog-heading">
-      <h2 ref={heading} tabIndex={-1}>实验目录</h2>
+      <h2 ref={heading} tabIndex={-1}><Emoji>🧰</Emoji>实验目录</h2>
       <JournalLink section="practice">查看练习记录</JournalLink>
     </header>
     {anchor && <p className="lab-empty">未找到此编号对应的实验，请从目录选择。</p>}
-    <form role="search" aria-label="检索和筛选实验" className="lab-filters" onSubmit={(event) => event.preventDefault()}>
-      <label className="content-select lab-query">搜索实验
-        <input ref={search} type="search" placeholder="实验名称、课程或关联知识" value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)} />
-      </label>
-      <FilterRow label="类型" value={type} onChange={setType}
-        options={Object.entries(experimentTypes).map(([value, label]) => ({ value, label }))} />
-      <FilterRow label="课程章节" value={chapter} onChange={setChapter}
-        options={availableChapters.map((value) => ({ value, label: lessonChapters[Number(value)] }))} />
-      <FilterRow label="练习记录" value={history} onChange={setHistory}
-        options={[{ value: 'saved', label: '有手账记录' }, { value: 'new', label: '无手账记录' }]} />
-      <div className="lab-result-bar">
-        <p className="lab-result-summary" role="status">{matches.length} 项实验与练习</p>
+    <SearchForm id="lab-search" label="搜索实验" placeholder="实验名称、课程或关联知识" className="lab-search"
+      inputRef={search} query={query} onQuery={setQuery} />
+    <div className="lab-catalog">
+      <aside className="lab-filters" aria-label="实验筛选">
+        <FilterRow label="类型" value={type} onChange={setType}
+          options={Object.entries(experimentTypes).map(([value, label]) => ({ value, label }))} />
+        <FilterRow label="课程章节" value={chapter} onChange={setChapter}
+          options={availableChapters.map((value) => ({ value, label: lessonChapters[Number(value)] }))} />
+        <FilterRow label="练习记录" value={history} onChange={setHistory}
+          options={[{ value: 'saved', label: '有手账记录' }, { value: 'new', label: '无手账记录' }]} />
         {(query || type || chapter || history) && <button type="button" onClick={() => {
           setQuery('')
           setType('')
@@ -95,23 +94,27 @@ export function LabScreen({ visible }: { visible: boolean }) {
           setHistory('')
           search.current?.focus()
         }}>清除筛选</button>}
+      </aside>
+      <div className="lab-directory">
+        <p className="lab-result-summary" role="status">{matches.length} 项实验与练习</p>
+        {matches.length ? <ul className="lab-results" aria-label="实验与练习">
+          {matches.map(({ id, lesson, title, type, description, chapterTitle }) => <li key={id}>
+            <FocusLink route="lab" href={`/lab#${id}`} anchor={id} className="lab-result-link">
+              <span className="lab-result-number">{lesson.number}</span>
+              <span className="lab-result-text">
+                <strong>{title}</strong>
+                <span className="lab-result-meta">
+                  <span className="lab-result-type" data-type={type}>{experimentTypes[type]}</span>
+                  <span>{title === lesson.title ? chapterTitle : lesson.title}</span>
+                  {records.has(id) && <span className="lab-record-mark">有记录</span>}
+                </span>
+                <span className="lab-result-description">{description}</span>
+              </span>
+              <span className="lab-result-arrow" aria-hidden="true">›</span>
+            </FocusLink>
+          </li>)}
+        </ul> : <p className="lab-empty"><Emoji>🔎</Emoji>没有找到匹配的实验。可换个关键词或清除筛选。</p>}
       </div>
-    </form>
-    {matches.length ? <ul className="lab-results" aria-label="实验与练习">
-      {matches.map(({ id, lesson, title, type, description, chapterTitle }) => <li key={id}>
-        <FocusLink route="lab" href={`/lab#${id}`} anchor={id} className="lab-result-link">
-          <span className="lab-result-number">{lesson.number}</span>
-          <span className="lab-result-text">
-            <strong>{title}</strong>
-            <span className="lab-result-meta">
-              <span className="lab-result-type" data-type={type}>{experimentTypes[type]}</span>
-              <span>{title === lesson.title ? chapterTitle : lesson.title}</span>
-              {records.has(id) && <span className="lab-record-mark">有记录</span>}
-            </span>
-            <span className="lab-result-description">{description}</span>
-          </span>
-        </FocusLink>
-      </li>)}
-    </ul> : <p className="lab-empty">没有找到匹配的实验。可换个关键词或清除筛选。</p>}
+    </div>
   </div>
 }

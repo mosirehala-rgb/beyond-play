@@ -1,0 +1,616 @@
+{
+  "L001": {
+    "file": "/book-covers/l001.webp",
+    "source": "https://openlibrary.org/isbn/9780670634903",
+    "image": "https://covers.openlibrary.org/b/isbn/9780670634903-L.jpg?default=false",
+    "edition": "Viking Press 1970 版",
+    "ratio": 0.692,
+    "spine": "#a8a6a1"
+  },
+  "L002": {
+    "file": "/book-covers/l002.webp",
+    "source": "https://www.pearson.com/en-us/subject-catalog/p/redirected-product/P200000000096/9780321929679",
+    "image": "https://covers.openlibrary.org/b/isbn/9780321929679-L.jpg?default=false",
+    "ratio": 0.796,
+    "spine": "#83958f"
+  },
+  "L003": {
+    "file": "/book-covers/l003.webp",
+    "source": "https://openlibrary.org/isbn/9780321820273",
+    "image": "https://covers.openlibrary.org/b/isbn/9780321820273-L.jpg?default=false",
+    "ratio": 0.808,
+    "spine": "#4b4b33"
+  },
+  "L004": {
+    "file": "/book-covers/l004.webp",
+    "source": "https://yalebooks.yale.edu/book/9780300179354/interaction-of-color/",
+    "image": "https://yale-press-us.imgix.net/covers/9780300179354.jpg?auto=format&w=298",
+    "ratio": 0.65208,
+    "spine": "#b8afaf"
+  },
+  "L005": {
+    "file": "/book-covers/l005.webp",
+    "source": "https://openlibrary.org/isbn/9780801319037",
+    "image": "https://covers.openlibrary.org/b/isbn/9780801319037-L.jpg?default=false",
+    "ratio": 0.77,
+    "spine": "#767a82"
+  },
+  "L006": {
+    "file": "/book-covers/l006.webp",
+    "source": "https://openlibrary.org/isbn/9780520243835",
+    "image": "https://covers.openlibrary.org/b/isbn/9780520243835-L.jpg?default=false",
+    "edition": "加州大学出版社再版封面",
+    "ratio": 0.66526,
+    "spine": "#8a9832"
+  },
+  "L007": {
+    "file": "/book-covers/l007.webp",
+    "source": "https://openlibrary.org/isbn/9780195398809",
+    "image": "https://covers.openlibrary.org/b/isbn/9780195398809-L.jpg?default=false",
+    "edition": "所在书籍封面",
+    "ratio": 0.644,
+    "spine": "#a3a49f"
+  },
+  "L008": {
+    "file": "/book-covers/l008.webp",
+    "source": "https://mitpress.mit.edu/9780262514880/persuasive-games/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262514880",
+    "ratio": 0.76444,
+    "spine": "#859299"
+  },
+  "L009": {
+    "file": "/book-covers/l009.webp",
+    "source": "https://books.google.com/books?id=giWr0AEACAAJ",
+    "image": "https://books.google.com/books/content?id=giWr0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+    "ratio": 0.68085,
+    "spine": "#698a79"
+  },
+  "L010": {
+    "file": "/book-covers/l010.webp",
+    "source": "https://openlibrary.org/isbn/9780198794844",
+    "image": "https://covers.openlibrary.org/b/isbn/9780198794844-L.jpg?default=false",
+    "edition": "所在书籍封面",
+    "ratio": 0.642,
+    "spine": "#1f3352"
+  },
+  "L011": {
+    "file": "/book-covers/l011.webp",
+    "source": "https://openlibrary.org/isbn/9780252070334",
+    "image": "https://covers.openlibrary.org/b/isbn/9780252070334-L.jpg?default=false",
+    "edition": "英译本封面",
+    "ratio": 0.68632,
+    "spine": "#98938e"
+  },
+  "L012": {
+    "file": "/book-covers/l012.webp",
+    "source": "https://www.routledge.com/link/link/p/book/9781138341715",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978113834/9781138341708.jpg",
+    "ratio": 0.69498,
+    "spine": "#1f2123"
+  },
+  "L013": {
+    "file": "/book-covers/l013.webp",
+    "source": "https://books.google.com/books/about/The_Game_Production_Handbook.html?id=MUOG6CE08ucC",
+    "image": "https://books.google.com/books/content?id=MUOG6CE08ucC&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+    "edition": "第 3 版",
+    "ratio": 0.81013,
+    "spine": "#263f53"
+  },
+  "L014": {
+    "file": "/book-covers/l014.webp",
+    "source": "https://www.routledge.com/Digital-Games-as-History-How-Videogames-Represent-the-Past-and-Offer-Access/Chapman/p/book/9781315732060",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978113859/9781138597822.jpg",
+    "ratio": 0.66176,
+    "spine": "#223e4f"
+  },
+  "L015": {
+    "file": "/book-covers/l015.webp",
+    "source": "https://openlibrary.org/isbn/9781511744041",
+    "image": "https://covers.openlibrary.org/b/isbn/9781511744041-L.jpg?default=false",
+    "edition": "2015 年版封面，阅读链接为 Packt 版",
+    "ratio": 0.666,
+    "spine": "#b5b5a4"
+  },
+  "L016": {
+    "file": "/book-covers/l016.webp",
+    "source": "https://www.jstor.org/stable/jj.26282442",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978104078/9781040780176.jpg",
+    "ratio": 0.66667,
+    "spine": "#967c7e"
+  },
+  "L017": {
+    "file": "/book-covers/l017.webp",
+    "source": "https://mitpress.mit.edu/9780262537773/game-sound/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262537773",
+    "ratio": 0.89111,
+    "spine": "#af6b34"
+  },
+  "L018": {
+    "file": "/book-covers/l018.webp",
+    "source": "https://mitpress.mit.edu/9780262018678/playing-with-sound/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262018678",
+    "ratio": 0.67556,
+    "spine": "#8a8a8a"
+  },
+  "L019": {
+    "file": "/book-covers/l019.webp",
+    "source": "https://openlibrary.org/isbn/9780061339202",
+    "image": "https://covers.openlibrary.org/b/isbn/9780061339202-L.jpg?default=false",
+    "edition": "Harper Perennial 再版封面",
+    "ratio": 0.624,
+    "spine": "#9ea9a9"
+  },
+  "L020": {
+    "file": "/book-covers/l020.webp",
+    "source": "https://www.transformationalframework.com/",
+    "image": "https://pstorage-cmu-348901238291901.s3.amazonaws.com/13117568/TransformationalFramework_2018.pdf",
+    "edition": "卡内基梅隆大学开放版",
+    "ratio": 1.3522,
+    "spine": "#b8782a"
+  },
+  "L021": {
+    "file": "/book-covers/l010.webp",
+    "source": "https://openlibrary.org/isbn/9780198794844",
+    "image": "https://covers.openlibrary.org/b/isbn/9780198794844-L.jpg?default=false",
+    "edition": "所在书籍封面",
+    "ratio": 0.642,
+    "spine": "#1f3352"
+  },
+  "L022": {
+    "file": "/book-covers/l022.webp",
+    "source": "https://mitpress.mit.edu/9780262541787/where-the-action-is/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262541787",
+    "ratio": 0.6675,
+    "spine": "#8d8e6e"
+  },
+  "L023": {
+    "file": "/book-covers/l010.webp",
+    "source": "https://openlibrary.org/isbn/9780198794844",
+    "image": "https://covers.openlibrary.org/b/isbn/9780198794844-L.jpg?default=false",
+    "edition": "所在书籍封面",
+    "ratio": 0.642,
+    "spine": "#1f3352"
+  },
+  "L024": {
+    "file": "/book-covers/l010.webp",
+    "source": "https://openlibrary.org/isbn/9780198794844",
+    "image": "https://covers.openlibrary.org/b/isbn/9780198794844-L.jpg?default=false",
+    "ratio": 0.642,
+    "spine": "#1f3352"
+  },
+  "L025": {
+    "file": "/book-covers/l025.webp",
+    "source": "https://www.bfskinner.org/product/schedules-of-reinforcement/",
+    "image": "https://www.bfskinner.org/wp-content/uploads/2014/02/SoR-1-pdf.jpg",
+    "edition": "B. F. Skinner Foundation 再版封面",
+    "ratio": 0.77338,
+    "spine": "#bdbdbd"
+  },
+  "L026": {
+    "file": "/book-covers/l026.webp",
+    "source": "https://doi.org/10.1201/b22309",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978113809/9781138098770.jpg",
+    "edition": "第 4 版",
+    "ratio": 0.80357,
+    "spine": "#b47619"
+  },
+  "L027": {
+    "file": "/book-covers/l027.webp",
+    "source": "https://www.routledge.com/Game-Design-Workshop/Fullerton/p/book/9781032607016",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978103260/9781032607009.jpg",
+    "edition": "第 5 版",
+    "ratio": 0.82569,
+    "spine": "#51306f"
+  },
+  "L028": {
+    "file": "/book-covers/l028.webp",
+    "source": "https://openlibrary.org/isbn/9780030347573",
+    "image": "https://covers.openlibrary.org/b/isbn/9780030347573-L.jpg?default=false",
+    "ratio": 0.68632,
+    "spine": "#747495"
+  },
+  "L029": {
+    "file": "/book-covers/l029.webp",
+    "source": "https://openlibrary.org/isbn/9781403961693",
+    "image": "https://covers.openlibrary.org/b/isbn/9781403961693-L.jpg?default=false",
+    "ratio": 0.65895,
+    "spine": "#839367"
+  },
+  "L030": {
+    "file": "/book-covers/l030.webp",
+    "source": "https://www.routledge.com/The-Ecological-Approach-to-Visual-Perception-Classic-Edition-1st-Edition/Gibson/p/book/9781848725782",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978184872/9781848725782.jpg",
+    "edition": "Routledge 经典再版封面",
+    "ratio": 0.66667,
+    "spine": "#263333"
+  },
+  "L031": {
+    "file": "/book-covers/l031.webp",
+    "source": "https://openlibrary.org/isbn/9780415079068",
+    "image": "https://covers.openlibrary.org/b/isbn/9780415079068-L.jpg?default=false",
+    "edition": "所在书籍的 Routledge 再版封面",
+    "ratio": 0.666,
+    "spine": "#8a8a8a"
+  },
+  "L032": {
+    "file": "/book-covers/l032.webp",
+    "source": "https://openlibrary.org/isbn/9780761954323",
+    "image": "https://covers.openlibrary.org/b/isbn/9780761954323-L.jpg?default=false",
+    "ratio": 0.75579,
+    "spine": "#5a4e53"
+  },
+  "L033": {
+    "file": "/book-covers/l033.webp",
+    "source": "https://www.routledge.com/Creative-Character-Design-for-Games-and-Animation/Harder/p/book/9781032152967",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978103215/9781032152967.jpg",
+    "ratio": 0.70866,
+    "spine": "#3f3841"
+  },
+  "L034": {
+    "file": "/book-covers/l034.webp",
+    "source": "https://www.routledge.com/Homo-Ludens-------------Ils-86/Huizinga/p/book/9780415175944",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978041548/9780415487559.jpg",
+    "edition": "Routledge 英译版封面",
+    "ratio": 0.65934,
+    "spine": "#699ea3"
+  },
+  "L035": {
+    "file": "/book-covers/l035.webp",
+    "source": "https://openlibrary.org/isbn/9780822328919",
+    "image": "https://covers.openlibrary.org/b/isbn/9780822328919-L.jpg?default=false",
+    "ratio": 0.68,
+    "spine": "#918c87"
+  },
+  "L036": {
+    "file": "/book-covers/l036.webp",
+    "source": "https://openlibrary.org/isbn/9781119237167",
+    "image": "https://covers.openlibrary.org/b/isbn/9781119237167-L.jpg?default=false",
+    "edition": "所属书籍封面",
+    "ratio": 0.692,
+    "spine": "#655b5f"
+  },
+  "L037": {
+    "file": "/book-covers/l037.webp",
+    "source": "https://mitpress.mit.edu/9780262516518/half-real/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262516518",
+    "ratio": 0.78222,
+    "spine": "#a69b8b"
+  },
+  "L038": {
+    "file": "/book-covers/l038.webp",
+    "source": "https://mitpress.mit.edu/9780262013376/a-casual-revolution/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262013376",
+    "ratio": 0.6675,
+    "spine": "#752e25"
+  },
+  "L039": {
+    "file": "/book-covers/l039.webp",
+    "source": "https://mitpress.mit.edu/9780262529952/the-art-of-failure/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262529952",
+    "edition": "MIT Press 版封面",
+    "ratio": 0.68222,
+    "spine": "#b5b5af"
+  },
+  "L040": {
+    "file": "/book-covers/l040.webp",
+    "source": "https://openlibrary.org/isbn/9781421412245",
+    "image": "https://covers.openlibrary.org/b/isbn/9781421412245-L.jpg?default=false",
+    "edition": "所属书籍封面",
+    "ratio": 0.6975,
+    "spine": "#b98238"
+  },
+  "L041": {
+    "file": "/book-covers/l010.webp",
+    "source": "https://openlibrary.org/isbn/9780198794844",
+    "image": "https://covers.openlibrary.org/b/isbn/9780198794844-L.jpg?default=false",
+    "edition": "所在书籍封面",
+    "ratio": 0.642,
+    "spine": "#1f3352"
+  },
+  "L042": {
+    "file": "/book-covers/l042.webp",
+    "source": "https://openlibrary.org/isbn/9780132952613",
+    "image": "https://covers.openlibrary.org/b/isbn/9780132952613-L.jpg?default=false",
+    "ratio": 0.638,
+    "spine": "#28385c"
+  },
+  "L043": {
+    "file": "/book-covers/l043.webp",
+    "source": "https://www.routledge.com/Level-Design/Kremersah2/p/book/9781568813387",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978156881/9781568813387.jpg",
+    "ratio": 0.79295,
+    "spine": "#b29e87"
+  },
+  "L044": {
+    "file": "/book-covers/l044.webp",
+    "source": "https://doi.org/10.1017/CBO9780511815355",
+    "image": "https://assets.cambridge.org/97805214/23748/cover/9780521423748.jpg",
+    "ratio": 0.66421,
+    "spine": "#75855c"
+  },
+  "L045": {
+    "file": "/book-covers/l045.webp",
+    "source": "https://mitpress.mit.edu/9780262620017/the-image-of-the-city/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262620017",
+    "ratio": 0.66,
+    "spine": "#2a6498"
+  },
+  "L047": {
+    "file": "/book-covers/l047.webp",
+    "source": "https://doi.org/10.1017/9781316941355",
+    "image": "https://assets.cambridge.org/97813166/38088/cover/9781316638088.jpg",
+    "ratio": 0.76596,
+    "spine": "#000000"
+  },
+  "L048": {
+    "file": "/book-covers/l048.webp",
+    "source": "https://openlibrary.org/isbn/9781412934466",
+    "image": "https://covers.openlibrary.org/b/isbn/9781412934466-L.jpg?default=false",
+    "ratio": 0.7,
+    "spine": "#b08824"
+  },
+  "L049": {
+    "file": "/book-covers/l049.webp",
+    "source": "https://www.penguinrandomhouse.com/books/801035/thinking-in-systems-by-donella-meadows/9781603580557/",
+    "image": "https://images.penguinrandomhouse.com/cover/9781603580557",
+    "ratio": 0.66444,
+    "spine": "#9e796a"
+  },
+  "L050": {
+    "file": "/book-covers/l050.webp",
+    "source": "https://ci.nii.ac.jp/ncid/BA79391936",
+    "image": "https://books.google.com/books/content?id=49kTAQAAIAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+    "ratio": 0.81013,
+    "spine": "#5a5851"
+  },
+  "L051": {
+    "file": "/book-covers/l051.webp",
+    "source": "https://mitpress.mit.edu/9780262631877/hamlet-on-the-holodeck/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262631877",
+    "ratio": 0.66667,
+    "spine": "#150a0a"
+  },
+  "L052": {
+    "file": "/book-covers/l052.webp",
+    "source": "https://openlibrary.org/isbn/9780195135336",
+    "image": "https://covers.openlibrary.org/b/isbn/9780195135336-L.jpg?default=false",
+    "edition": "所在书籍封面",
+    "ratio": 0.678,
+    "spine": "#590715"
+  },
+  "L053": {
+    "file": "/book-covers/l053.webp",
+    "source": "https://openlibrary.org/isbn/9780125433266",
+    "image": "https://covers.openlibrary.org/b/isbn/9780125433266-L.jpg?default=false",
+    "edition": "所在书籍第 26 卷",
+    "ratio": 0.66667,
+    "spine": "#b8711f"
+  },
+  "L054": {
+    "file": "/book-covers/l054.webp",
+    "source": "https://doi.org/10.1007/978-3-319-10208-5_1",
+    "image": "https://media.springernature.com/w153/springer-static/cover/book/978-3-319-10208-5.jpg",
+    "edition": "所在书籍封面",
+    "ratio": 0.66522,
+    "spine": "#a45a17"
+  },
+  "L055": {
+    "file": "/book-covers/l055.webp",
+    "source": "https://openlibrary.org/isbn/9780465050659",
+    "image": "https://covers.openlibrary.org/b/isbn/9780465050659-L.jpg?default=false",
+    "ratio": 0.66,
+    "spine": "#b09326"
+  },
+  "L056": {
+    "file": "/book-covers/l056.webp",
+    "source": "https://openlibrary.org/isbn/9789027224569",
+    "image": "https://covers.openlibrary.org/b/isbn/9789027224569-L.jpg?default=false",
+    "ratio": 0.67,
+    "spine": "#9d3522"
+  },
+  "L057": {
+    "file": "/book-covers/l057.webp",
+    "source": "https://openstax.org/details/books/introductory-statistics-2e",
+    "image": "https://bpb-us-w2.wpmucdn.com/sites.umassd.edu/dist/9/1874/files/2026/10/introductory-statistics-2e.pdf",
+    "edition": "OpenStax 第 2 版",
+    "ratio": 0.77338,
+    "spine": "#828724"
+  },
+  "L058": {
+    "file": "/book-covers/l058.webp",
+    "source": "https://openlibrary.org/isbn/9781938168208",
+    "image": "https://covers.openlibrary.org/b/isbn/9781938168208-L.jpg?default=false",
+    "edition": "OpenStax 第 1 版",
+    "ratio": 0.774,
+    "spine": "#92912d"
+  },
+  "L059": {
+    "file": "/book-covers/l059.webp",
+    "source": "https://openstax.org/details/books/principles-economics-2e",
+    "image": "https://assets.openstax.org/oscms-prodcms/media/documents/Economics2e-OP_s2jF42u.pdf",
+    "edition": "OpenStax 第 2 版",
+    "ratio": 0.77338,
+    "spine": "#68686a"
+  },
+  "L060": {
+    "file": "/book-covers/l060.webp",
+    "source": "https://openstax.org/details/books/principles-economics-3e",
+    "image": "https://assets.openstax.org/oscms-prodcms/media/documents/principles-economics-3e_-_WEB.pdf",
+    "edition": "OpenStax 第 3 版",
+    "ratio": 0.77338,
+    "spine": "#945237"
+  },
+  "L061": {
+    "file": "/book-covers/l061.webp",
+    "source": "https://openstax.org/details/books/psychology-2e",
+    "image": "https://assets.openstax.org/oscms-prodcms/media/documents/Psychology2e_WEB.pdf",
+    "edition": "OpenStax 第 2 版",
+    "ratio": 0.77338,
+    "spine": "#32826e"
+  },
+  "L062": {
+    "file": "/book-covers/l062.webp",
+    "source": "https://uat.store.wiley.com/en-us/level-up%21-the-guide-to-great-video-game-design-2nd-edition-p-9781118877197",
+    "image": "https://media.wiley.com/product_data/coverImage300/95/11188771/1118877195.jpg",
+    "edition": "第 2 版",
+    "ratio": 0.79365,
+    "spine": "#9c793a"
+  },
+  "L063": {
+    "file": "/book-covers/l063.webp",
+    "source": "https://openlibrary.org/isbn/9781421417974",
+    "image": "https://covers.openlibrary.org/b/isbn/9781421417974-L.jpg?default=false",
+    "ratio": 0.664,
+    "spine": "#6d8e48"
+  },
+  "L064": {
+    "file": "/book-covers/l064.webp",
+    "source": "https://openlibrary.org/isbn/9781449342685",
+    "image": "https://covers.openlibrary.org/b/isbn/9781449342685-L.jpg?default=false",
+    "ratio": 0.762,
+    "spine": "#a8a8ac"
+  },
+  "L065": {
+    "file": "/book-covers/l065.webp",
+    "source": "https://mitpress.mit.edu/9780262240451/rules-of-play/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262240451",
+    "ratio": 0.81111,
+    "spine": "#63879b"
+  },
+  "L066": {
+    "file": "/book-covers/l010.webp",
+    "source": "https://openlibrary.org/isbn/9780198794844",
+    "image": "https://covers.openlibrary.org/b/isbn/9780198794844-L.jpg?default=false",
+    "edition": "所在书籍封面",
+    "ratio": 0.642,
+    "spine": "#1f3352"
+  },
+  "L067": {
+    "file": "/book-covers/l067.webp",
+    "source": "https://doi.org/10.1017/9781108888295",
+    "image": "https://assets.cambridge.org/97811088/40989/large_cover/9781108840989i.jpg",
+    "ratio": 0.69464,
+    "spine": "#aa6656"
+  },
+  "L068": {
+    "file": "/book-covers/l068.webp",
+    "source": "https://openlibrary.org/isbn/9781466598645",
+    "image": "https://covers.openlibrary.org/b/isbn/9781466598645-L.jpg?default=false",
+    "edition": "所在书籍第 2 版",
+    "ratio": 0.81,
+    "spine": "#b37851"
+  },
+  "L069": {
+    "file": "/book-covers/l069.webp",
+    "source": "https://www.routledge.com/The-Art-of-Game-Design/Schell/p/book/9781138632059",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978113863/9781138632059.jpg",
+    "edition": "所在书籍第 3 版十周年纪念封面",
+    "ratio": 0.80717,
+    "spine": "#b5a79a"
+  },
+  "L070": {
+    "file": "/book-covers/l070.webp",
+    "source": "https://openlibrary.org/isbn/9780195130072",
+    "image": "https://covers.openlibrary.org/b/isbn/9780195130072-L.jpg?default=false",
+    "edition": "所在书籍封面",
+    "ratio": 0.66,
+    "spine": "#bdbdbd"
+  },
+  "L071": {
+    "file": "/book-covers/l071.webp",
+    "source": "https://www.routledge.com/Game-Balance/Romero-Schreiber/p/book/9781498799577",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978149879/9781498799577.jpg",
+    "ratio": 0.62069,
+    "spine": "#2e2f35"
+  },
+  "L072": {
+    "file": "/book-covers/l072.webp",
+    "source": "https://www.bfskinner.org/product/the-behavior-of-organisms/",
+    "image": "https://www.bfskinner.org/wp-content/uploads/2014/02/The_Behavior_of_Organisms.pdf",
+    "edition": "B. F. Skinner Foundation 公开的 1991 年版封面",
+    "ratio": 0.77338,
+    "spine": "#bdbdbd"
+  },
+  "L073": {
+    "file": "/book-covers/l073.webp",
+    "source": "https://books.google.com/books/about/The_International_Encyclopedia_of_Media.html?id=J1KQxwEACAAJ",
+    "image": "https://books.google.com/books/content?id=J1KQxwEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+    "edition": "所在百科全书的套装封面",
+    "ratio": 1.00787,
+    "spine": "#bcbcbc"
+  },
+  "L074": {
+    "file": "/book-covers/l074.webp",
+    "source": "https://openlibrary.org/isbn/9781551117720",
+    "image": "https://covers.openlibrary.org/b/isbn/9781551117720-L.jpg?default=false",
+    "edition": "Broadview Press 第 3 版封面",
+    "ratio": 0.65306,
+    "spine": "#474339"
+  },
+  "L075": {
+    "file": "/book-covers/l075.webp",
+    "source": "https://doi.org/10.4324/9780203505984-16",
+    "image": "https://images.tandf.co.uk/common/jackets/crclarge/978184169/9781841690704.jpg",
+    "edition": "该章节 2004 年重刊所在书籍的封面",
+    "ratio": 0.8,
+    "spine": "#3a4659"
+  },
+  "L076": {
+    "file": "/book-covers/l076.webp",
+    "source": "https://openlibrary.org/isbn/9781405187893",
+    "image": "https://covers.openlibrary.org/b/isbn/9781405187893-L.jpg?default=false",
+    "ratio": 0.624,
+    "spine": "#acabab"
+  },
+  "L078": {
+    "file": "/book-covers/l078.webp",
+    "source": "https://doi.org/10.1201/9781351116305",
+    "image": "https://images.tandf.co.uk/common/jackets/crclarge/978081536/9780815361367.jpg",
+    "edition": "第 2 版",
+    "ratio": 0.65455,
+    "spine": "#547770"
+  },
+  "L079": {
+    "file": "/book-covers/l079.webp",
+    "source": "https://books.google.com/books/about/For_the_Win.html?id=aL2tzgEACAAJ",
+    "image": "https://books.google.com/books/content?id=aL2tzgEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+    "ratio": 0.64646,
+    "spine": "#b6a8a9"
+  },
+  "L080": {
+    "file": "/book-covers/l080.webp",
+    "source": "https://www.ascd.org/books/understanding-by-design-expanded-2nd-edition",
+    "image": "https://images.ctfassets.net/cguvp07qpj80/159daa72-c383-4212-8cc9-52832b2b5674/a2ff9a14db851465624409ca0dd8722d/103055b.jpg?q=90",
+    "ratio": 0.7725,
+    "spine": "#735c3d"
+  },
+  "L081": {
+    "file": "/book-covers/l081.webp",
+    "source": "https://www.wiley.com/en-us/philosophical-investigations-4th-edition-p-9781444307979",
+    "image": "https://media.wiley.com/product_data/coverImage300/86/14051592/1405159286.jpg",
+    "edition": "Wiley 第 4 版封面",
+    "ratio": 0.67568,
+    "spine": "#a8a1a3"
+  },
+  "L082": {
+    "file": "/book-covers/l082.webp",
+    "source": "https://www.routledge.com/Building-Imaginary-Worlds-The-Theory-and-History-of-Subcreation/Wolf/p/book/9780203096994",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978041563/9780415631204.jpg",
+    "ratio": 0.66667,
+    "spine": "#040604"
+  },
+  "L083": {
+    "file": "/book-covers/l083.webp",
+    "source": "https://www.routledge.com/The-Video-Game-Industry-Formation-Present-State-and-Future/Wilson-Zackariasson/p/book/9780415896528",
+    "image": "https://images.routledge.com/common/jackets/crclarge/978113880/9781138803831.jpg",
+    "ratio": 0.66421,
+    "spine": "#284049"
+  },
+  "L084": {
+    "file": "/book-covers/l084.webp",
+    "source": "https://mitpress.mit.edu/9780262043915/elements-of-game-design/",
+    "image": "https://images.penguinrandomhouse.com/cover/9780262043915",
+    "ratio": 0.67556,
+    "spine": "#bdbdbd"
+  }
+}

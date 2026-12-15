@@ -1,10 +1,10 @@
-import { designCases } from '../../content/cases'
-import { getKnowledge, getLesson, knowledgeNodes, lessons, searchKnowledge, sources, type KnowledgeId } from '../../content/knowledge'
-import { experimentForLesson, experimentIds } from './Experiments'
+import { getKnowledge, getLesson, knowledgeNodes, lessons, searchKnowledge, sources, type KnowledgeId, type LessonId } from '../../content/knowledge'
+import publicationData from '../../generated/library-publications.json'
 
 export const libraryTypes = {
-  knowledge: '知识正文', lesson: '课程', case: '案例分析', experiment: '实验与练习', reference: '参考来源',
+  book: '书籍', paper: '论文', knowledge: '知识正文', lesson: '课程', reference: '其他来源',
 } as const
+export const libraryTypeOptions = Object.entries(libraryTypes).map(([value, label]) => ({ value, label }))
 export const libraryAudiences = { beginner: '零基础', advanced: '进阶', specialist: '专题' } as const
 export const libraryDomains = [...new Set(knowledgeNodes.map(({ domain }) => domain))]
 export const libraryModulesByDomain = new Map(libraryDomains.map((domain) => [domain,
@@ -12,19 +12,30 @@ export const libraryModulesByDomain = new Map(libraryDomains.map((domain) => [do
 ]))
 
 type Audience = keyof typeof libraryAudiences
-type Resource = {
+type CatalogEntry = {
   id: string
   title: string
   subtitle?: string
   nodeIds: readonly KnowledgeId[]
   audiences: readonly Audience[]
-} & (
+}
+
+type Publication = {
+  id: string; type: 'book' | 'paper'; title: string; titleZh: string; author?: string; year?: number; chapter?: boolean;
+  citation: string; pdf?: string; url?: string; note?: string; sourceIds: string[]; courseIds: LessonId[];
+}
+
+export type PublicationResource = CatalogEntry & Omit<Publication, 'titleZh'> & { route: 'library'; originalTitle: string }
+
+type Resource = PublicationResource | (CatalogEntry & (
   | { type: 'knowledge'; id: KnowledgeId; route: 'library' }
   | { type: 'lesson'; route: 'learning' }
-  | { type: 'case'; route: 'cases' }
-  | { type: 'experiment'; route: 'lab' }
   | { type: 'reference'; url?: string }
-)
+))
+
+export function isPublication(resource: Resource): resource is PublicationResource {
+  return resource.type === 'book' || resource.type === 'paper'
+}
 
 export type LibraryFilters = {
   query: string; type: string; domain: string; module: string; audience: string
@@ -73,6 +84,24 @@ for (const lesson of lessons) {
   }
 }
 
+// Deduplicated bibliography and checked reading links from docs/文献链接核对.csv.
+const publications = (publicationData as Publication[]).map(({ titleZh, ...publication }): PublicationResource => {
+  const citations = publication.sourceIds.flatMap((id) => {
+    const reference = references.get(id)
+    return reference ? [reference] : []
+  })
+  const nodeIds = [...new Set(citations.flatMap((reference) => [...reference.topics]))]
+  const extraAudiences = citations.flatMap((reference) => [...reference.courseAudiences])
+  return { ...publication, title: titleZh, originalTitle: publication.title, route: 'library', nodeIds,
+    audiences: linkedAudiences(nodeIds, extraAudiences) }
+})
+const publicationsById = new Map(publications.map((entry) => [entry.id, entry]))
+const publicationSources = new Set(publications.flatMap(({ sourceIds }) => sourceIds))
+
+export function getLibraryPublication(id: string) {
+  return publicationsById.get(id)
+}
+
 const catalog: Resource[] = [
   ...knowledgeNodes.map((node): Resource => ({
     type: 'knowledge', route: 'library', id: node.id, title: node.title, subtitle: node.english,
@@ -82,18 +111,8 @@ const catalog: Resource[] = [
     type: 'lesson', route: 'learning', id: lesson.id, title: `${lesson.number} ${lesson.title}`, subtitle: lesson.objective,
     nodeIds: lesson.nodeIds, audiences: [lessonAudience(lesson.number)],
   })),
-  ...designCases.map((item): Resource => {
-    const lesson = item.lesson && getLesson(item.lesson)
-    return { type: 'case', route: 'cases', id: item.id, title: item.title, subtitle: item.topic,
-      nodeIds: item.nodeIds, audiences: lesson ? [lessonAudience(lesson.number)] : linkedAudiences(item.nodeIds) }
-  }),
-  ...experimentIds.flatMap((id): Resource[] => {
-    const experiment = experimentForLesson(id)
-    const lesson = getLesson(id)
-    return experiment && lesson ? [{ type: 'experiment', route: 'lab', id, title: experiment.title, subtitle: experiment.description,
-      nodeIds: lesson.nodeIds, audiences: [lessonAudience(lesson.number)] }] : []
-  }),
-  ...[...references].map(([id, reference]): Resource => {
+  ...publications,
+  ...[...references].filter(([id]) => !publicationSources.has(id)).map(([id, reference]): Resource => {
     const nodeIds = [...reference.topics]
     return { type: 'reference', id, title: reference.label, url: reference.url, nodeIds,
       audiences: linkedAudiences(nodeIds, [...reference.courseAudiences]) }
@@ -101,8 +120,12 @@ const catalog: Resource[] = [
 ]
 
 const normalize = (value: string) => value.normalize('NFKC').trim().toLowerCase()
-const indexedResources = catalog.map((resource) => ({ resource, title: normalize(resource.title),
-  searchText: normalize([resource.id, resource.title, resource.subtitle].filter(Boolean).join(' ')) }))
+const indexedResources = catalog.map((resource) => {
+  const titles = isPublication(resource) ? [resource.title, resource.originalTitle] : [resource.title]
+  const bibliography = isPublication(resource) ? [resource.author, resource.citation, ...resource.sourceIds] : []
+  return { resource, titles: titles.map(normalize),
+    searchText: normalize([resource.id, ...titles, resource.subtitle, ...bibliography].filter(Boolean).join(' ')) }
+})
 
 export function searchLibrary({ query, type, domain, module, audience }: LibraryFilters) {
   const typed = normalize(query)
@@ -110,7 +133,7 @@ export function searchLibrary({ query, type, domain, module, audience }: Library
   const knowledge = typed ? searchKnowledge(query) : undefined
   const ranks = new Map(knowledge?.matches.map((node, index) => [node.id, index]))
 
-  const results = indexedResources.flatMap(({ resource, title, searchText }) => {
+  const results = indexedResources.flatMap(({ resource, titles, searchText }) => {
     if ((type && resource.type !== type) || (audience && !resource.audiences.some((level) => level === audience))) return []
     const eligibleNodes = resource.nodeIds.filter((id) => {
       const node = getKnowledge(id)
@@ -124,8 +147,8 @@ export function searchLibrary({ query, type, domain, module, audience }: Library
         const index = ranks.get(resource.id)
         if (index === undefined) return []
         score = (knowledge?.exact?.id === resource.id ? 2400 : 1000) - index
-      } else if (title === typed || normalize(resource.id) === typed) score = 2000
-      else if (title.includes(typed)) score = 1250
+      } else if (titles.includes(typed) || normalize(resource.id) === typed) score = 2000
+      else if (titles.some((title) => title.includes(typed))) score = 1250
       else if (words.every((word) => searchText.includes(word))) score = 800
       else if (eligibleNodes.some((id) => ranks.has(id))) score = 500
       else return []

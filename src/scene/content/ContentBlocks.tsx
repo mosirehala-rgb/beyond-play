@@ -1,6 +1,13 @@
 import { sources, type ContentBlock, type KnowledgeId, type LessonId } from '../../content/knowledge'
+import frameworkFigures from '../../content/figures/frameworks.json'
+import { sitePath } from '../../site'
 import { KnowledgeLink, LessonLink } from './FocusLinks'
 import { FavoriteButton } from './ArchiveControls'
+
+type FigureLink = { label: string; href: string }
+const figures: Record<keyof typeof frameworkFigures, {
+  width: number; height: number; alt: string; caption: string; source?: FigureLink; license?: FigureLink
+}> = frameworkFigures
 
 export function RichText({ value }: { value: string }) {
   return value.split(/(\*\*[^*]+\*\*|\[\[(?:KN\d+|C\d+-L\d+)\]\])/).map((part, index) => {
@@ -16,6 +23,22 @@ export function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
       case 'paragraph': return <p key={index}><RichText value={block.text} /></p>
       case 'subheading': return <h4 key={index}><RichText value={block.text} /></h4>
       case 'formula': return <pre className="content-formula" key={index}><code>{block.text}</code></pre>
+      case 'figure': {
+        const { width, height, alt, caption, source, license } = figures[block.figure]
+        const src = sitePath(`learning-figures/${block.figure}.png`)
+        return <figure key={index} className="reading-figure">
+          <a className="reading-figure-image" href={src} target="_blank" rel="noreferrer" aria-label={`查看大图，${alt}`}>
+            <img src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>
+            <p>{caption}</p>
+            {source && <small>
+              <a href={source.href} target="_blank" rel="noreferrer">{source.label}</a>
+              {license && <> · <a href={license.href} target="_blank" rel="noreferrer">{license.label}</a></>}
+            </small>}
+          </figcaption>
+        </figure>
+      }
       case 'list': {
         const List = block.ordered ? 'ol' : 'ul'
         return <List key={index}>{block.items.map((item, itemIndex) => <li key={itemIndex}><RichText value={item} /></li>)}</List>
@@ -39,18 +62,18 @@ export function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
 export function References({ ids, showIds = true, inline = false }: { ids: string[]; showIds?: boolean; inline?: boolean }) {
   if (!ids.length) return null
   const list = <ul>{ids.map((id) => {
-    const source = sources[id]
-    if (!source) return null
-    return <li className="reference-entry" key={id}>
-      <div className="favorite-title-row">
-        <div>
-          {showIds && <><strong>{id}</strong>{' '}</>}
-          {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a> : source.label}
-          {source.nodeIds?.map((nodeId) => <span key={nodeId}> · <KnowledgeLink id={nodeId} /></span>)}
-        </div>
-        <FavoriteButton kind="source" id={id} />
-      </div>
-    </li>
+        const source = sources[id]
+        if (!source) return null
+        return <li className="reference-entry" key={id}>
+          <div className="favorite-title-row">
+            <div>
+              {showIds && <><strong>{id}</strong>{' '}</>}
+              {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a> : source.label}
+              {source.nodeIds?.map((nodeId) => <span key={nodeId}> · <KnowledgeLink id={nodeId} /></span>)}
+            </div>
+            <FavoriteButton kind="source" id={id} />
+          </div>
+        </li>
   })}</ul>
   return inline
     ? <div className="reading-sources"><h3>参考文献与来源</h3>{list}</div>

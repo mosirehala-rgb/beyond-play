@@ -1,4 +1,7 @@
 import { knowledgeNodes, lessons, type ContentBlock, type KnowledgeId, type LessonId } from './knowledge'
+import { caseImages, hasCasePhotoPlan } from './caseImages'
+
+export const reportImages = { lab: caseImages('report-lab')[0], journal: caseImages('report-journal')[0] }
 
 type Case = {
   id: string
@@ -7,6 +10,7 @@ type Case = {
   blocks: ContentBlock[]
   nodeIds: KnowledgeId[]
   lesson?: LessonId
+  illustrationBlock?: ContentBlock
 }
 
 const paragraph = (text: string): ContentBlock => ({ kind: 'paragraph', text })
@@ -42,23 +46,76 @@ const courseCases = lessons.flatMap((lesson): Case[] => {
   const examples = lesson.body.flatMap((block) => {
     if (block.kind !== 'paragraph') return []
     const match = block.text.match(/^\*\*案例(?:｜([^*]+))?\*\*[：:\s]*(.+)/)
-    return match ? [{ title: match[1]?.replace(/[：:]$/, '') || lesson.title, text: match[2] }] : []
+    return match ? [{ title: match[1]?.replace(/[：:]$/, '') || lesson.title, text: match[2], block }] : []
   })
   if (!examples.length) return []
   return [{ id: lesson.id, title: examples[0].title, topic: lesson.title, blocks: examples.map(({ text }) => paragraph(text)),
-    nodeIds: lesson.nodeIds, lesson: lesson.id }]
+    illustrationBlock: examples[0].block, nodeIds: lesson.nodeIds, lesson: lesson.id }]
 })
 
+function caseSections(node: (typeof knowledgeNodes)[number]) {
+  const primary = node.sections.filter(({ title }) => /^(?:\d+\.\s*)?(?:经典|典型|代表)?案例|^(?:\d+\.\s*)?应用示例/.test(title))
+  if (primary.length || !hasCasePhotoPlan(node.id)) return primary
+  const named = node.sections.filter(({ title }) => /案例|示例/.test(title) && !/证据与案例边界|案例分析方法/.test(title))
+  if (named.length) return named
+  return node.sections.flatMap(({ blocks }) => {
+    const matches = blocks.flatMap((block, index) => 'text' in block
+      && (/^(?:\d+\.\s*)?(?:(?:典型|模拟数据|综合分析)案例|(?:综合分析|数值表|交互流程)示例)/.test(block.text)
+        || /^\*\*(?:知识博物馆案例|案例|填写示例|设计示例|示例[：:])/.test(block.text)) ? [index] : [])
+    return matches.map((start, index) => {
+      const nextHeading = blocks.findIndex((block, offset) => offset > start && block.kind === 'subheading')
+      const end = Math.min(matches[index + 1] ?? blocks.length, nextHeading < 0 ? blocks.length : nextHeading)
+      return { title: '案例与示例', blocks: blocks.slice(start, end) }
+    })
+  })
+}
+
+const genres = ['action', 'adventure', 'rpg', 'strategy', 'simulation', 'puzzle', 'sandbox', 'casual']
+const groupedCases = new Set(['KN233', 'KN265', 'KN277'])
+const examplesByBlock = new Map<ContentBlock, ReturnType<typeof caseImages>>()
+for (const node of knowledgeNodes) {
+  const sections = caseSections(node)
+  sections.forEach((section, index) => {
+    const photoKey = (node.id === 'KN279' || node.id === 'KN246') ? `${node.id}-${index + 1}` : node.id
+    if (section.blocks[0]) {
+      const photos = caseImages(photoKey)
+      examplesByBlock.set(section.blocks[0], photos.length ? photos : caseImages(node.id))
+    }
+  })
+  if (node.id === 'KN011') {
+    const genreBlocks = node.sections.flatMap(section => section.blocks).filter(
+      block => block.kind === 'paragraph' && /^\*\*案例[：:]/.test(block.text))
+    genreBlocks.forEach((block, index) => examplesByBlock.set(block, caseImages('genre-' + genres[index])))
+  }
+  if (groupedCases.has(node.id) || node.id === 'KN289') {
+    for (const block of node.sections.flatMap(section => section.blocks)) {
+      if (block.kind !== 'paragraph' && block.kind !== 'subheading') continue
+      const letter = block.text.match(/^(?:\*\*)?案例 ([A-C])[：:]/)?.[1]
+      const group = node.id === 'KN289'
+        ? (/^\*\*案例[：:].*星露谷物语/.test(block.text) ? 'buy'
+          : /^\*\*案例[：:].*王者荣耀/.test(block.text) ? 'free'
+          : /^\*\*案例与研究[：:]/.test(block.text) ? 'subscription' : undefined)
+        : letter?.toLowerCase()
+      if (group) examplesByBlock.set(block, caseImages('case-' + node.id + '-' + group))
+    }
+  }
+}
+
+export const imagesForBlock = (block: ContentBlock) => examplesByBlock.get(block)
+
 const encyclopediaCases = knowledgeNodes.flatMap((node): Case[] => {
-  const examples = node.sections.filter(({ title }) => /^(?:\d+\.\s*)?(?:经典|典型|代表)?案例|^(?:\d+\.\s*)?应用示例/.test(title))
+  const examples = caseSections(node)
   if (!examples.length) return []
   const namedExample = examples[0].title.match(/[：:]\s*(.+)/)?.[1]
   return [{ id: node.id, title: namedExample ?? node.title, topic: node.module,
-    blocks: examples.flatMap(({ title, blocks }) => [{ kind: 'subheading', text: title }, ...blocks]),
-    nodeIds: [node.id] }]
+    blocks: examples.flatMap(({ title, blocks }) => blocks[0]?.kind === 'subheading' && title === '案例与示例'
+      ? blocks : [{ kind: 'subheading', text: title }, ...blocks]),
+    illustrationBlock: examples[0].blocks[0], nodeIds: [node.id] }]
 })
 
-export const designCases = [...classicCases, ...courseCases, ...encyclopediaCases]
+export const designCases = [...classicCases, ...courseCases, ...encyclopediaCases].map((entry) => ({
+  ...entry, images: caseImages(entry.id),
+})).map(entry => ({ ...entry, image: entry.images.at(0) }))
 const casesById = new Map(designCases.map((item) => [item.id, item]))
 export const getCase = (id: string) => casesById.get(id)
 export const caseHref = (id: string) => `/cases#${id}`

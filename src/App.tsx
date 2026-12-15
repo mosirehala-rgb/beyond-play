@@ -1,84 +1,154 @@
-import { useEffect, useRef, useState } from 'react'
-import { Grain } from './Grain'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Emoji } from './Emoji'
 import { FACTS, createFactBag } from './gacha/facts'
 import { GachaSlip } from './gacha/GachaSlip'
+import { capsules } from './gacha/capsuleMotion'
+import { drawSeconds, gachaTiming, type CapsuleSound, type GachaDraw } from './gacha/timeline'
+import { useCapsuleSound } from './gacha/useCapsuleSound'
 import { PowerSwitch } from './opening/PowerSwitch'
 import switchClick from './opening/switch-click.wav'
 import { MEDIA, goTo, pathOf, useRoute, type Hoverable, type MediaRoute } from './route'
+import roomAmbient from './scene/audio/knowledge-room-ambient.wav'
+import { useBackgroundMusic } from './scene/audio/useBackgroundMusic'
 import type { ShotKey } from './scene/CameraRig'
 import type { TagElements } from './scene/DeskNavigation'
+import { DeskGuide } from './scene/DeskGuide'
 import { RoomScene } from './scene/RoomScene'
+import { GrowthFeedback } from './scene/content/LearningGrowth'
+import { useDeskSound } from './scene/useDeskSound'
+import { SITE_NAME } from './site'
 import { playMechanicalSound, toggleSoundEffects, useSoundEffects } from './soundEffects'
 import { useReducedMotion } from './useReducedMotion'
 
 // off：黑场与墙面开关；lighting：开关按下，黑幕从中心揭开；
-// standby：亮起后的宽景，停在原地等待一次点击；on：镜头推近桌面。
-type Power = 'off' | 'lighting' | 'standby' | 'on'
+// typing：打出宽景提示；standby：等待一次点击；on：镜头推近桌面。
+type Power = 'off' | 'lighting' | 'typing' | 'standby' | 'on'
 
-// 出蛋动作时长，纸条等扭蛋滚到桌面后再打开。
-const DISPENSE_MS = 820
+const startPrompt = '点击任意位置开始'
+const typingDuration = 720
+const guidePreference = 'knowledge-room:desk-guide-seen'
+const roomEmoji = {
+  landing: '🏡', learning: '🎓', library: '📚', cases: '🎮', lab: '🧪', journal: '📔', graph: '🧩',
+} as const
+const gachaCues: readonly [number, CapsuleSound, number][] = [
+  [gachaTiming.roll, 'roll', 0.88], [gachaTiming.release + 0.07, 'tap', 0.85],
+  [gachaTiming.lip, 'tap', 0.66], [gachaTiming.landing, 'drop', 1],
+  [gachaTiming.lift + 0.09, 'lift', 0.52],
+  [gachaTiming.open + 0.05, 'open', 0.93], [gachaTiming.reveal - 0.14, 'paper', 1],
+]
 
 export default function App() {
   const route = useRoute()
   const [power, setPower] = useState<Power>(() => route === 'landing' ? 'off' : 'on')
   const [settledShot, setSettledShot] = useState<ShotKey | null>(null)
-  const [dispense, setDispense] = useState(0)
   const [gacha, setGacha] = useState(false)
+  const [capsuleDraw, setCapsuleDraw] = useState<GachaDraw | null>(null)
   const [slip, setSlip] = useState<number | null>(null)
+  const [guideSeen, setGuideSeen] = useState(() => {
+    try { return localStorage.getItem(guidePreference) === 'true' } catch { return false }
+  })
+  const [guideRequested, setGuideRequested] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
+  const guideHeading = useRef<HTMLHeadingElement>(null)
+  const guideButton = useRef<HTMLButtonElement>(null)
   const back = useRef<HTMLAnchorElement>(null)
   const sound = useRef<HTMLAudioElement>(null)
   const room = useRef<HTMLDivElement>(null)
   const tags: TagElements = useRef(new Map())
   const draw = useRef(createFactBag(FACTS.length))
-  const timer = useRef<number | null>(null)
+  const drawing = useRef(false)
   const returnFocus = useRef<Hoverable | null>(null)
   const prevRoute = useRef(route)
   const reduced = useReducedMotion()
   const effects = useSoundEffects()
+  const music = useBackgroundMusic()
+  const playDesk = useDeskSound(route)
+  const { play: playCapsule, stop: stopCapsule } = useCapsuleSound()
   const switching = route === 'landing' && (power === 'off' || power === 'lighting')
   const wide = route === 'landing' && power !== 'on'
   const arrived = settledShot === route
   const interactive = power === 'on' && route === 'landing' && arrived
+  const guideVisible = interactive && !gacha && (guideRequested || !guideSeen)
+
+  const dismissGuide = useCallback(() => {
+    setGuideSeen(true)
+    setGuideRequested(false)
+    try { localStorage.setItem(guidePreference, 'true') } catch { /* Keep this visit's setting. */ }
+  }, [])
+
+  const closeGuide = useCallback(() => {
+    dismissGuide()
+    guideButton.current?.focus({ preventScroll: true })
+  }, [dismissGuide])
 
   function openMedia(next: MediaRoute) {
+    if (guideVisible) dismissGuide()
     if (next === 'library') playMechanicalSound(sound.current, 0.45)
     goTo(next)
   }
 
-  // 点击扭蛋机：镜头推近到扭蛋机，播场景内出蛋动作，再打开知识纸条。
-  function pullGacha() {
+  function openGacha() {
+    if (guideVisible) dismissGuide()
     setGacha(true)
-    setDispense((count) => count + 1)
-    const next = draw.current()
-    if (timer.current !== null) window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => {
-      timer.current = null
-      setSlip(next)
-    }, reduced ? 0 : DISPENSE_MS)
   }
 
-  // 关闭纸条：镜头回到全景，标签重新出现后再把焦点交还扭蛋机。
-  function closeSlip() {
-    if (timer.current !== null) window.clearTimeout(timer.current)
-    timer.current = null
+  function turnGacha() {
+    if (!gacha || settledShot !== 'gacha' || drawing.current) return
+    drawing.current = true
+    const fact = draw.current()
+    stopCapsule()
+    playCapsule('turn', reduced ? 0.55 : 1)
+    setCapsuleDraw({ started: performance.now(), fact, color: capsules[fact % capsules.length].color, reduced })
+  }
+
+  const resetDraw = useCallback(() => {
+    drawing.current = false
+    stopCapsule()
+    setCapsuleDraw(null)
     setSlip(null)
+  }, [stopCapsule])
+
+  function closeSlip() {
+    resetDraw()
     setGacha(false)
     returnFocus.current = 'gacha'
   }
 
-  useEffect(() => () => {
-    if (timer.current !== null) window.clearTimeout(timer.current)
-  }, [])
+  useEffect(() => {
+    if (power !== 'typing' || route !== 'landing') return
+    playDesk('typing')
+    const timer = window.setTimeout(() => setPower('standby'), typingDuration)
+    return () => window.clearTimeout(timer)
+  }, [power, route, playDesk])
 
   useEffect(() => {
-    document.title = route === 'landing' ? '知识小屋' : `${MEDIA[route]} | 知识小屋`
+    if (!capsuleDraw || !gacha || route !== 'landing') return
+    const currentDraw = capsuleDraw
+    const reveal = currentDraw.reduced ? 0.24 : gachaTiming.reveal
+    const cues = currentDraw.reduced ? [[0.13, 'paper', 0.55] as const] : gachaCues
+    let index = 0
+    let frame = requestAnimationFrame(tick)
+    function tick() {
+      const elapsed = drawSeconds(currentDraw)
+      while (index < cues.length && cues[index][0] <= elapsed) {
+        const [at, kind, strength] = cues[index++]
+        if (elapsed - at < 0.23) playCapsule(kind, strength)
+      }
+      if (elapsed < reveal) frame = requestAnimationFrame(tick)
+      else setSlip(currentDraw.fact)
+    }
+    return () => cancelAnimationFrame(frame)
+  }, [capsuleDraw, gacha, route, playCapsule])
+
+  useEffect(() => {
+    document.title = route === 'landing' ? SITE_NAME : `${MEDIA[route]} | ${SITE_NAME}`
     if (route !== 'landing') back.current?.focus({ preventScroll: true })
     else if (prevRoute.current !== 'landing') returnFocus.current = prevRoute.current
     prevRoute.current = route
 
     function handleKey(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      if (guideVisible) { event.preventDefault(); closeGuide(); return }
       if (gacha) { event.preventDefault(); closeSlip(); return }
       if (event.target instanceof HTMLInputElement && event.target.type === 'search' && event.target.value) return
       if (route !== 'landing') {
@@ -89,7 +159,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [route, gacha])
+  }, [route, gacha, guideVisible, closeGuide])
 
   // 直接打开子路径，或在开场途中离开全景，都不进开场。
   useEffect(() => {
@@ -99,12 +169,10 @@ export default function App() {
   // 离开全景时收起扭蛋纸条，避免镜头回到全景后浮层还开着。
   useEffect(() => {
     if (route !== 'landing') {
-      if (timer.current !== null) window.clearTimeout(timer.current)
-      timer.current = null
-      setSlip(null)
+      resetDraw()
       setGacha(false)
     }
-  }, [route])
+  }, [route, resetDraw])
 
   // 镜头落定后再把焦点交给标题，键盘用户不会停在已消失的按钮上。
   useEffect(() => {
@@ -116,47 +184,77 @@ export default function App() {
     next?.focus({ preventScroll: true })
   }, [route, power, arrived, gacha])
 
+  useEffect(() => {
+    if (guideVisible) guideHeading.current?.focus({ preventScroll: true })
+  }, [guideVisible])
+
   return (
     <div className="knowledge-room" ref={room}>
       {power === 'on' && (
         <header className="room-header" inert={slip !== null}>
-          <h1 ref={title} tabIndex={-1} data-arrived={arrived}>{route === 'landing' ? '知识小屋' : MEDIA[route]}</h1>
+          <h1 ref={title} tabIndex={-1} data-arrived={arrived}>
+            <Emoji>{roomEmoji[route]}</Emoji>{route === 'landing' ? SITE_NAME : MEDIA[route]}
+          </h1>
           <div className="room-controls">
+            {interactive && !gacha && (
+              <button className="room-sound" type="button" ref={guideButton} aria-label="桌面导览" aria-expanded={guideVisible}
+                aria-controls={guideVisible ? 'desk-guide' : undefined} onClick={() => {
+                  if (guideVisible) closeGuide()
+                  else setGuideRequested(true)
+                }}>导览</button>
+            )}
+            <button className="room-sound" type="button" aria-label="背景音乐" aria-pressed={music.enabled} onClick={music.toggle}>
+              音乐{music.enabled ? '开' : '关'}
+            </button>
             <button className="room-sound" type="button" aria-label="交互音效" aria-pressed={effects} onClick={toggleSoundEffects}>
               音效{effects ? '开' : '关'}
             </button>
-            {route !== 'landing' && (
+            {(route !== 'landing' || gacha) && (
               <a ref={back} href={pathOf('landing')} onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
                 event.preventDefault()
-                goTo('landing')
+                if (gacha) closeSlip()
+                else goTo('landing')
               }}>返回全景</a>
             )}
           </div>
         </header>
       )}
       <RoomScene route={route} wide={wide} interactive={interactive} arrived={arrived} gacha={gacha} onShotChange={setSettledShot}
-        dispense={dispense} onDispense={pullGacha} tags={tags} room={room} onOpen={openMedia} />
+        gachaReady={gacha && settledShot === 'gacha' && slip === null} capsuleDraw={capsuleDraw}
+        onOpenGacha={openGacha} onTurnGacha={turnGacha} playCapsule={playCapsule} playSound={playDesk}
+        tags={tags} room={room} onOpen={openMedia} />
+      {guideVisible && <DeskGuide heading={guideHeading} onDismiss={closeGuide} />}
       <audio className="room-click-sound" ref={sound} src={switchClick} preload="auto" muted={!effects} aria-hidden="true" />
+      <audio ref={music.audio} src={roomAmbient} preload="none" loop aria-hidden="true" />
       {switching && (
         <PowerSwitch
           lighting={power === 'lighting'}
           onPower={() => {
             playMechanicalSound(sound.current)
+            music.resume()
             setPower('lighting')
           }}
-          onRevealed={() => setPower('standby')}
+          onRevealed={() => setPower('typing')}
         />
       )}
+      {power === 'typing' && route === 'landing' && (
+        <div className="begin begin--typing" aria-hidden="true">
+          <span style={{ animationDuration: `${typingDuration}ms` }}>{startPrompt}</span>
+        </div>
+      )}
       {power === 'standby' && route === 'landing' && (
-        <button className="begin" type="button" autoFocus onClick={() => setPower('on')}>
-          <span>点击任意位置开始</span>
+        <button className="begin" type="button" autoFocus onClick={() => {
+          music.resume()
+          setPower('on')
+        }}>
+          <span>{startPrompt}</span>
         </button>
       )}
       {slip !== null && route === 'landing' && (
-        <GachaSlip fact={FACTS[slip]} onClose={closeSlip} />
+        <GachaSlip fact={FACTS[slip]} onClose={closeSlip} onReplay={resetDraw} />
       )}
-      <Grain />
+      <GrowthFeedback />
     </div>
   )
 }

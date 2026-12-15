@@ -1,6 +1,9 @@
-import { Canvas, useThree } from '@react-three/fiber'
-import { useEffect, useRef, useState, type RefObject } from 'react'
-import { NeutralToneMapping } from 'three'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { NeutralToneMapping, Vector3 } from 'three'
+import { Grain } from '../Grain'
+import { GachaControls } from '../gacha/GachaControls'
+import type { GachaDraw, PlayCapsuleSound } from '../gacha/timeline'
 import type { Hoverable, MediaRoute, Route } from '../route'
 import { CameraRig, type ShotKey, type ShotMotion } from './CameraRig'
 import { CanvasBoundary } from './CanvasBoundary'
@@ -8,7 +11,9 @@ import { DeskPresentation, initialDeskMotion, paintPresentation, presentedMedia,
 import { DeskNavigation, DeskTagTracker, type TagElements } from './DeskNavigation'
 import { FocusContent, hasFocusContent } from './content/FocusContent'
 import { DeskScene } from './desk/DeskScene'
+import { U } from './desk/layout'
 import { INTRO, SHOTS } from './shots'
+import type { PlayDeskSound } from './useDeskSound'
 
 // 画布透明，墙面的照明随投影状态在 CSS 中渐变。
 function ClearBackdrop() {
@@ -28,24 +33,51 @@ function SceneFallback({ onUnavailable }: { onUnavailable: () => void }) {
   return <p className="scene-error" role="status">当前浏览器无法渲染 3D。仍可使用桌面入口继续学习。</p>
 }
 
+function GachaKnobTracker({ button, active }: { button: RefObject<HTMLButtonElement | null>; active: boolean }) {
+  const invalidate = useThree((state) => state.invalidate)
+  const projected = useMemo(() => ({ center: new Vector3(), edge: new Vector3(), right: new Vector3() }), [])
+  useEffect(() => { if (active) invalidate() }, [active, invalidate])
+  useFrame(({ scene, size, camera }) => {
+    const knob = button.current
+    if (!active || !knob) return
+    const anchor = scene.getObjectByName('gacha-knob-anchor')
+    if (!anchor) return
+    const { center, edge, right } = projected
+    anchor.getWorldPosition(center)
+    right.set(1, 0, 0).applyQuaternion(camera.quaternion)
+    edge.copy(center).addScaledVector(right, 0.036 * U).project(camera)
+    center.project(camera)
+    knob.style.setProperty('--gacha-knob-x', `${((center.x + 1) * size.width / 2).toFixed(1)}px`)
+    knob.style.setProperty('--gacha-knob-y', `${((1 - center.y) * size.height / 2).toFixed(1)}px`)
+    knob.style.setProperty('--gacha-knob-size', `${(Math.abs(edge.x - center.x) * size.width).toFixed(1)}px`)
+  })
+  return null
+}
+
 type Props = {
   route: Route
   wide: boolean
   interactive: boolean
   arrived: boolean
   gacha: boolean
-  dispense: number
-  onDispense: () => void
+  gachaReady: boolean
+  capsuleDraw: GachaDraw | null
+  playCapsule: PlayCapsuleSound
+  playSound: PlayDeskSound
+  onOpenGacha: () => void
+  onTurnGacha: () => void
   tags: TagElements
   room: RefObject<HTMLDivElement | null>
   onOpen: (route: MediaRoute) => void
   onShotChange: (shot: ShotKey | null) => void
 }
 
-export function RoomScene({ route, wide, interactive, arrived, gacha, dispense, onDispense, tags, room, onOpen, onShotChange }: Props) {
+export function RoomScene({ route, wide, interactive, arrived, gacha, gachaReady, capsuleDraw, playCapsule, playSound,
+  onOpenGacha, onTurnGacha, tags, room, onOpen, onShotChange }: Props) {
   const [hovered, setHovered] = useState<Hoverable | null>(null)
   const [unavailable, markUnavailable] = useState(false)
   const element = useRef<HTMLDivElement>(null)
+  const gachaKnob = useRef<HTMLButtonElement>(null)
   const motion = useRef(initialDeskMotion(route))
   const [presentation, setPresentation] = useState(() => presentationVisibility(motion.current))
   const active = interactive && !gacha
@@ -53,7 +85,8 @@ export function RoomScene({ route, wide, interactive, arrived, gacha, dispense, 
   const stage = useRef<ShotMotion>({ from: wide ? 'intro' : route, progress: 1, projection: route === 'library' ? 1 : 0 })
   const [camera] = useState(() => {
     const { position, fov } = wide ? INTRO : SHOTS[route]
-    return { position, fov, near: 0.05, far: 60 }
+    // 手机全景的相机离桌面很远，给显示面和衬板之间的亚毫米间隔保留深度精度。
+    return { position, fov, near: 0.16, far: 60 }
   })
 
   useEffect(() => { if (!active) setHovered(null) }, [active])
@@ -87,17 +120,21 @@ export function RoomScene({ route, wide, interactive, arrived, gacha, dispense, 
         >
           <ClearBackdrop />
           <DeskScene wide={wide} focus={focus} interactive={active} hovered={hovered} onHover={hover}
-            dispense={dispense} onDispense={onDispense} onOpen={onOpen} stage={stage} motion={motion} />
+            capsuleDraw={capsuleDraw} playCapsule={playCapsule} onOpenGacha={onOpenGacha} onOpen={onOpen} stage={stage} motion={motion} />
           <CameraRig route={route} wide={wide} gacha={gacha} room={room} stage={stage} onShotChange={onShotChange} />
-          <DeskPresentation route={route} stage={stage} motion={motion} scene={element} onChange={setPresentation} />
+          <DeskPresentation route={route} stage={stage} motion={motion} scene={element} onChange={setPresentation} playSound={playSound} />
           <DeskTagTracker elements={tags} visible={active} />
+          <GachaKnobTracker button={gachaKnob} active={gachaReady && !capsuleDraw} />
         </Canvas>
       </CanvasBoundary>
+      <Grain />
       {hasFocusContent(route) && route !== 'journal' && route !== 'lab' && <FocusContent key={route} route={route} visible={arrived} />}
       {presentedMedia.map((name) => (route === name || presentation[name] !== 'hidden') &&
         <FocusContent key={name} route={name} presented current={route === name}
           visible={route === name && (unavailable || (arrived && presentation[name] === 'ready'))} />)}
-      <DeskNavigation elements={tags} visible={active} hovered={hovered} onDispense={onDispense} onOpen={onOpen} />
+      {gacha && route === 'landing' && <GachaControls button={gachaKnob} ready={gachaReady}
+        draw={capsuleDraw} fallback={unavailable} onTurn={onTurnGacha} />}
+      <DeskNavigation elements={tags} visible={active} hovered={hovered} onOpenGacha={onOpenGacha} onOpen={onOpen} />
     </div>
   )
 }

@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { getKnowledge, getLesson, lessons, sources, type KnowledgeId, type LessonId } from './knowledge'
+import { growthReward, type GrowthReward } from './learningGrowth'
 
 const archiveKey = 'knowledge-room:knowledge-archive'
 const changeEvent = 'knowledge-room:archive-change'
+const growthEvent = 'knowledge-room:growth-reward'
 const initialSnapshot = '{}'
 
 export const lessonChapters = ['学习导入', '游戏基础', '游戏机制与玩法', '玩家心理',
@@ -29,6 +31,7 @@ export type Archive = {
   version: 1
   bookmarks: KnowledgeId[]
   learned: KnowledgeId[]
+  firstLearned: KnowledgeId[]
   discovered: Partial<Record<KnowledgeId, number>>
   lessonFavorites: LessonId[]
   sourceFavorites: string[]
@@ -133,10 +136,12 @@ function readArchive(raw: string): Archive {
     if (node && time !== undefined) discovered[node.id] = time
   }
   cachedRaw = raw
+  const learned = ids<KnowledgeId>(data.learned, getKnowledge)
   cachedArchive = {
     version: 1,
     bookmarks: ids(data.bookmarks, getKnowledge),
-    learned: ids(data.learned, getKnowledge),
+    learned,
+    firstLearned: [...new Set([...ids<KnowledgeId>(data.firstLearned, getKnowledge), ...learned])],
     discovered,
     lessonFavorites: ids(data.lessonFavorites, getLesson),
     sourceFavorites: ids(data.sourceFavorites, (id) => Object.hasOwn(sources, id)),
@@ -166,7 +171,13 @@ export function useArchive() {
   return readArchive(useSyncExternalStore(subscribe, snapshot, () => initialSnapshot))
 }
 
-function updateArchive(change: (archive: Archive) => Archive) {
+export function subscribeGrowthReward(notify: (reward: GrowthReward) => void) {
+  const listener = (event: Event) => notify((event as CustomEvent<GrowthReward>).detail)
+  window.addEventListener(growthEvent, listener)
+  return () => window.removeEventListener(growthEvent, listener)
+}
+
+function updateArchive(change: (archive: Archive) => Archive, growthActivity?: string) {
   try {
     const raw = snapshot()
     const latest = readArchive(raw)
@@ -174,6 +185,8 @@ function updateArchive(change: (archive: Archive) => Archive) {
     if (next === latest) return true
     localStorage.setItem(archiveKey, JSON.stringify(next))
     window.dispatchEvent(new Event(changeEvent))
+    const reward = growthActivity && growthReward(latest, next, growthActivity)
+    if (reward) window.dispatchEvent(new CustomEvent<GrowthReward>(growthEvent, { detail: reward }))
     return true
   } catch {
     return false
@@ -185,8 +198,9 @@ type FavoriteKind = 'bookmarks' | 'learned' | 'lessonFavorites' | 'sourceFavorit
 export function toggleArchiveItem<T extends FavoriteKind>(kind: T, id: Archive[T][number]) {
   return updateArchive((archive) => {
     const list: readonly string[] = archive[kind]
-    return { ...archive, [kind]: list.includes(id) ? list.filter((item) => item !== id) : [...list, id] }
-  })
+    const next = { ...archive, [kind]: list.includes(id) ? list.filter((item) => item !== id) : [...list, id] }
+    return kind === 'learned' ? { ...next, firstLearned: [...new Set([...archive.firstLearned, ...next.learned])] } : next
+  }, kind === 'learned' ? '标记已学' : undefined)
 }
 
 export function discoverKnowledge(id: KnowledgeId) {
@@ -238,7 +252,7 @@ export function completeCourseLevel(id: LessonId): 'completed' | 'locked' | 'qui
     }
     result = 'completed'
     return { ...archive, progress: { ...archive.progress, [id]: { ...archive.progress[id], completedAt: Date.now() } } }
-  })
+  }, '课程通关')
   return saved ? result : 'storage'
 }
 
@@ -265,7 +279,7 @@ export function savePractice(record: Omit<PracticeRecord, 'at'>) {
       next.history = [...(existing?.history ?? []), { at, answer: record.fields.我的答案, correct: record.correct }]
     }
     return { ...archive, practice: [next, ...archive.practice.filter((item) => item.id !== record.id)] }
-  })
+  }, record.kind === 'worksheet' ? '应用练习已保存' : record.kind === 'experiment' ? '实验结果已保存' : undefined)
 }
 
 export function experimentId(lessonId: LessonId) {

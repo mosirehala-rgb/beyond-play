@@ -5,7 +5,7 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, MathUtil
 import type { Hoverable } from '../../route'
 import { useReducedMotion } from '../../useReducedMotion'
 import type { ShotMotion } from '../CameraRig'
-import { PLACEMENT, PROJECTOR_LENS, SCREEN } from './layout'
+import { DESK_TOP, DESK_WIDTH, PLACEMENT, PROJECTOR_LENS, SCREEN } from './layout'
 import { paintProjection, usePaintedTexture } from './textures'
 
 const beamVertex = `
@@ -29,14 +29,14 @@ const beamFragment = `
   uniform float uOpacity;
   void main() {
     float across = smoothstep(0.0, 0.34, vBeamUV.x) * (1.0 - smoothstep(0.66, 1.0, vBeamUV.x));
-    float along = smoothstep(0.012, 0.12, vBeamUV.y) * smoothstep(0.015, 0.34, vWallGap);
-    vec3 tint = mix(vec3(1.0, 0.64, 0.33), vec3(1.0, 0.83, 0.57), vBeamUV.y);
+    float along = smoothstep(0.0, 0.035, vBeamUV.y) * smoothstep(0.36, 0.65, vWallGap);
+    vec3 tint = mix(vec3(1.0, 0.91, 0.66), vec3(1.0, 0.97, 0.83), vBeamUV.y);
     gl_FragColor = vec4(tint, across * along * uStrength * uOpacity);
     #include <colorspace_fragment>
   }
 `
 
-// 光束里的浮尘：位置在光锥体积内随机分布，着色器里做缓慢漂浮、闪烁和锥体边缘淡出。
+// 同一批点中，光束浮尘跟随镜头出光口，室内浮尘固定在世界坐标，不随投影仪升降。
 const dustVertex = `
   uniform float uTime;
   uniform float uLength;
@@ -45,7 +45,9 @@ const dustVertex = `
   uniform float uScale;
   attribute vec4 aSeed;
   varying float vAlpha;
+  varying vec3 vColor;
   void main() {
+    bool room = aSeed.z < 0.0;
     vec3 p = position;
     float t = uTime * (0.18 + aSeed.y * 0.35);
     p.x += sin(t * 1.3 + aSeed.x * 6.283) * 0.06 + sin(t * 0.37 + aSeed.w * 6.283) * 0.05;
@@ -56,27 +58,32 @@ const dustVertex = `
     float radius = mix(uNear, uFar, along);
     float inside = 1.0 - smoothstep(radius * 0.6, radius * 0.98, length(p.xz));
     float ends = smoothstep(0.03, 0.14, along) * (1.0 - smoothstep(0.88, 1.0, along));
-    float twinkle = 0.62 + 0.38 * sin(uTime * (0.8 + aSeed.w * 2.2) + aSeed.x * 40.0);
-    vAlpha = inside * ends * twinkle;
-
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = clamp(aSeed.z * 0.016 * uScale / -mv.z, 1.4, 16.0);
+    float scatter = 0.68 + 0.32 * sin(t * 2.6 + aSeed.x * 40.0);
+    float window = 1.0 - smoothstep(0.15, 1.6, abs(p.x + 0.76 * p.y - 0.92));
+    float lamp = 1.0 - smoothstep(0.08, 0.62, length(p - vec3(2.0, 1.94, 0.18)));
+    vAlpha = room ? (0.12 + window * 0.8 + lamp * 1.12) * smoothstep(1.6, 1.74, p.y) : inside * ends;
+    vAlpha *= scatter;
+    vColor = room ? mix(vec3(1.0, 0.97, 0.87), vec3(1.0, 0.72, 0.32), lamp) : vec3(1.0, 0.86, 0.61);
+    vec4 mv = (room ? viewMatrix : modelViewMatrix) * vec4(p, 1.0);
+    gl_PointSize = clamp(abs(aSeed.z) * 0.009 * uScale / -mv.z, 1.4, 7.0);
     gl_Position = projectionMatrix * mv;
   }
 `
 
 const dustFragment = `
   varying float vAlpha;
+  varying vec3 vColor;
   uniform float uStrength;
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float soft = 1.0 - smoothstep(0.1, 0.5, d);
-    gl_FragColor = vec4(1.0, 0.9, 0.74, soft * vAlpha * uStrength * 0.52);
+    gl_FragColor = vec4(vColor, soft * vAlpha * uStrength * 0.74);
     #include <colorspace_fragment>
   }
 `
 
-const DUST_COUNT = 176
+const BEAM_COUNT = 144
+const DUST_COUNT = BEAM_COUNT + 440
 const BEAM_NEAR = 0.034
 const BEAM_FAR = 0.48
 const BEAM_START = 0.027
@@ -111,6 +118,12 @@ function Dust({ animate, length, strength }: { animate: boolean; length: number;
       seeds[index * 4 + 1] = random()
       seeds[index * 4 + 2] = 0.6 + random() * 1.6
       seeds[index * 4 + 3] = random()
+      if (index >= BEAM_COUNT) {
+        positions[index * 3] = (random() - 0.5) * DESK_WIDTH * 1.2
+        positions[index * 3 + 1] = DESK_TOP + random() * 2.7
+        positions[index * 3 + 2] = random() * 2.45 - 0.94
+        seeds[index * 4 + 2] *= -0.85
+      }
     }
     const buffer = new BufferGeometry()
     buffer.setAttribute('position', new BufferAttribute(positions, 3))
@@ -169,21 +182,21 @@ function paintGlow(ctx: CanvasRenderingContext2D, width: number, height: number)
 
 function beamGeometry(lens: Vector3, target: Vector3, spread: number) {
   const forward = target.clone().sub(lens).normalize()
-  const right = new Vector3(0, 1, 0).cross(forward).normalize()
-  const up = forward.clone().cross(right)
+  // 沿光轴逐段展开，消除四棱锥侧面相交时落在文字上的硬边。
   const origin = lens.clone().addScaledVector(forward, BEAM_START)
-  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
-  const start = corners.map(([x, y]) => origin.clone().addScaledVector(right, x * 0.024).addScaledVector(up, y * 0.024))
-  const stop = corners.map(([x, y]) => target.clone().add(new Vector3(x * SCREEN.width * spread / 2, y * SCREEN.height * spread / 2, 0)))
   const points: number[] = []
   const uv: number[] = []
   const faces: number[] = []
-  for (let index = 0; index < corners.length; index++) {
-    const next = (index + 1) % corners.length
-    for (const p of [start[index], start[next], stop[next], stop[index]]) points.push(p.x, p.y, p.z)
-    uv.push(0, 0, 1, 0, 1, 1, 0, 1)
-    const side = index * 4
-    faces.push(side, side + 1, side + 2, side, side + 2, side + 3)
+  const center = new Vector3()
+  const steps = 32
+  for (let row = 0; row <= steps; row++) {
+    const t = row / steps
+    center.lerpVectors(origin, target, t)
+    const halfWidth = MathUtils.lerp(0.028, SCREEN.width * spread / 2, t)
+    points.push(center.x - halfWidth, center.y, center.z, center.x + halfWidth, center.y, center.z)
+    uv.push(0, t, 1, t)
+    const i = row * 2
+    if (row > 0) faces.push(i - 2, i - 1, i, i, i - 1, i + 1)
   }
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3))
@@ -209,8 +222,8 @@ export function Projection({ wide, focus, stage }: { wide: boolean; focus: Hover
     const lens = new Vector3(...PLACEMENT.library).add(new Vector3(...PROJECTOR_LENS))
     const target = new Vector3(...SCREEN.center)
     const shells = [
-      { spread: 1.12, opacity: 0.082, blending: AdditiveBlending },
-      { spread: 0.93, opacity: 0.26, blending: NormalBlending },
+      { spread: 0.93, opacity: 0.36, blending: NormalBlending },
+      { spread: 0.56, opacity: 0.18, blending: AdditiveBlending },
     ]
     return {
       lens, target, axis: new Vector3(0, 1, 0), direction: new Vector3(),

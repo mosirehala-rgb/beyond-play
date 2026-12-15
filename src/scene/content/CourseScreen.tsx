@@ -1,17 +1,44 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Emoji } from '../../Emoji'
 import { getLesson, lessonHref, lessons, type LessonId, type QuizItem } from '../../content/knowledge'
+import { courseOpeningQuestions } from '../../content/courseOpeningQuestions'
 import { completeCourseLevel, correctCourseAnswers, courseFrontier, getLessonScroll, knowledgeStatus, saveLessonScroll,
   savePractice, useArchive, visitLesson, type Archive } from '../../content/learningArchive'
 import { caseHref, getCase } from '../../content/cases'
-import { ContentBlocks, References } from './ContentBlocks'
-import { CourseExperiment, experimentForLesson } from './Experiments'
+import { References } from './ContentBlocks'
+import { CaseBlocks } from './CaseArt'
+import { CourseExperiment } from './Experiments'
 import { FocusLink, KnowledgeLink, useAnchor } from './FocusLinks'
 import { FavoriteButton, graphHref, JournalLink, StatusBadge } from './ArchiveControls'
 import { ApplicationResponse } from './ApplicationResponse'
 import { hasAppliedWorksheet } from './AppliedExercises'
 import { CourseMap } from './CourseMap'
+import { CourseBrowser, CourseDesktop } from './CourseDesktop'
+import { CourseOpeningCheck } from './CourseOpeningCheck'
 import { LessonGuide, lessonVisuals } from './lessonVisuals/LessonGuide'
 import './course-browser.css'
+
+function LessonSection({ lesson, name, label, children, ref }: {
+  lesson: LessonId
+  name: string
+  label: string
+  children: ReactNode
+  ref?: RefObject<HTMLDetailsElement | null>
+}) {
+  const key = `knowledge-room:lesson-panel:${lesson}:${name}`
+  const [open, setOpen] = useState(() => {
+    try { return sessionStorage.getItem(key) === 'open' } catch { return false }
+  })
+  return <details className="lesson-unfold" id={`lesson-${name}`} ref={ref} open={open}
+    onToggle={event => {
+      const expanded = event.currentTarget.open
+      setOpen(expanded)
+      try {
+        if (expanded) sessionStorage.setItem(key, 'open')
+        else sessionStorage.removeItem(key)
+      } catch { /* The panel also works without browser storage. */ }
+    }}><summary>{label}</summary>{children}</details>
+}
 
 type Lesson = NonNullable<ReturnType<typeof getLesson>>
 const mdaLayers = ['机制（Mechanics）', '动态（Dynamics）', '体验（Aesthetics）']
@@ -92,59 +119,39 @@ function CheckQuestion({ question, lessonId, group, index }: {
           }}>{option}</button>
         ))}
       </div>
-      <p role="status">{choice !== undefined && <><strong>{choice === question.answer ? '回答正确。' : '再试一次。'}</strong>
+      <p role="status">{choice !== undefined && <><strong><Emoji>{choice === question.answer ? '🎯' : '🤔'}</Emoji>
+        {choice === question.answer ? '回答正确。' : '再试一次。'}</strong>
         {choice === question.answer ? question.right : question.wrong}
         {unsaved !== undefined && ' 当前浏览器无法保存这次作答。'}</>}</p>
     </fieldset>
   )
 }
 
-// Restore the reading height before the browser reapplies this lesson's saved scroll position.
-function LessonSection({ lesson, name, children, ref }: {
-  lesson: LessonId; name: 'reading' | 'practice' | 'links'; children: ReactNode; ref?: RefObject<HTMLDetailsElement | null>
-}) {
-  const key = `knowledge-room:lesson-panel:${lesson}:${name}`
-  const [open, setOpen] = useState(() => {
-    try { return sessionStorage.getItem(key) === 'open' } catch { return false }
-  })
-  return <details className="lesson-unfold" id={`lesson-${name}`} ref={ref} open={open}
-    onToggle={(event) => {
-      const expanded = event.currentTarget.open
-      setOpen(expanded)
-      try {
-        if (expanded) sessionStorage.setItem(key, 'open')
-        else sessionStorage.removeItem(key)
-      } catch { /* Reading and practice also work without browser storage. */ }
-    }}>{children}</details>
-}
-
 function CourseLesson({ lesson, index, frontier, archive, heading }: {
   lesson: Lesson; index: number; frontier: number; archive: Archive; heading: RefObject<HTMLHeadingElement | null>
 }) {
+  const completion = useRef<HTMLParagraphElement>(null)
   const practice = useRef<HTMLDetailsElement>(null)
   const quizHeading = useRef<HTMLHeadingElement>(null)
-  const completion = useRef<HTMLParagraphElement>(null)
   const [saveError, setSaveError] = useState('')
   const completed = index < frontier
+  const previous = lessons[index - 1]
   const next = lessons[index + 1]
   const correct = correctCourseAnswers(archive, lesson.id)
+  const study = getCase(lesson.id)
+  const question = courseOpeningQuestions[lesson.id]
   const visual = lessonVisuals.get(lesson.id)
-  const experiment = experimentForLesson(lesson.id)
-  const fullLesson = <>
-    <p className="reading-lead">{lesson.objective}</p>
-    <ContentBlocks blocks={lesson.body} />
-  </>
 
-  function jumpTo(section: HTMLElement | null) {
-    section?.focus({ preventScroll: true })
-    section?.scrollIntoView({ block: 'start' })
+  function jumpTo(target: HTMLElement | null) {
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'start' })
   }
 
   return (
-    <article id={lesson.id} className="reading-view reading-article course-reading">
+    <article id={lesson.id} className="reading-view reading-article course-reading" data-visual={visual && 'true'}>
       <header>
         <div className="favorite-title-row">
-          <h2 ref={heading} tabIndex={-1}>{lesson.number} {lesson.title}</h2>
+          <h2 ref={heading} tabIndex={-1}><span className="course-lesson-number">{lesson.number}</span> {lesson.title}</h2>
           <FavoriteButton key={lesson.id} kind="lesson" id={lesson.id} />
         </div>
         <div className="reading-options lesson-actions">
@@ -152,19 +159,39 @@ function CourseLesson({ lesson, index, frontier, archive, heading }: {
             if (!practice.current) return
             practice.current.open = true
             jumpTo(practice.current.querySelector('summary'))
-          }}>{lesson.id === 'C02-L01' ? '做一轮猜拳实验' : '动手练习'}</button>
+          }}>动手练习</button>
           <button type="button" onClick={() => jumpTo(quizHeading.current)}>前往过关测验</button>
         </div>
       </header>
-      {visual ? <>
-        <LessonGuide visual={visual} />
-        <LessonSection lesson={lesson.id} name="reading">
-          <summary>深入阅读 · 完整讲解与案例</summary>
-          {fullLesson}
-        </LessonSection>
-      </> : fullLesson}
-      <LessonSection lesson={lesson.id} name="practice" ref={practice}>
-        <summary>动手练习{experiment && experiment.title !== lesson.title && ` · ${experiment.title}`}</summary>
+      {visual && <LessonGuide visual={visual} />}
+      <LessonSection lesson={lesson.id} name="reading" label="深入阅读 · 完整讲解与案例">
+        <p className="reading-lead">{lesson.objective}</p>
+        <div className="course-lesson-body"><CaseBlocks blocks={lesson.body} study={study} /></div>
+      </LessonSection>
+      <div className="lesson-examples">
+        {study && <FocusLink route="cases" href={caseHref(lesson.id)} anchor={study.id}>在案例馆查看本节案例</FocusLink>}
+        {lesson.id === 'C02-L02' && <FocusLink route="library" href="/library#KN035" anchor="KN035">试试另一种循环 · 挖矿</FocusLink>}
+      </div>
+      <section className="lesson-completion" aria-labelledby="course-quiz-heading">
+        <h3 id="course-quiz-heading" ref={quizHeading} tabIndex={-1}>过关测验</h3>
+        <p className="course-quiz-count">{completed ? '本关已通关，可继续答题复习。' : `答对 ${correct} / ${lesson.quiz.length} 题，全部答对后可完成本关。`}</p>
+        {lesson.quiz.map((item, quizIndex) => <CheckQuestion question={item} lessonId={lesson.id} group="core" index={quizIndex} key={item.prompt} />)}
+        <p ref={completion} role="status" tabIndex={-1} className="course-completion-message">
+          {saveError || (completed ? '本关已通过，进度已记录到手账。' : '')}
+        </p>
+        <div className="reading-options">
+          {!completed && <button type="button" disabled={correct < lesson.quiz.length} onClick={() => {
+            const result = completeCourseLevel(lesson.id)
+            setSaveError(result === 'completed' ? '' : result === 'quiz' ? '请答对所有过关题。'
+              : result === 'locked' ? '请先完成前面的关卡。' : '当前浏览器无法保存通关进度。')
+            completion.current?.focus({ preventScroll: true })
+          }} className="course-complete-button">完成本关</button>}
+          <JournalLink section="practice">查看练习记录</JournalLink>
+        </div>
+      </section>
+      <LessonSection lesson={lesson.id} name="practice" label="动手练习 · 课前思考与应用" ref={practice}>
+        <div className="course-practice">
+        {question && <CourseOpeningCheck question={question} lessonId={lesson.id} practice={archive.practice} />}
         {lesson.id === 'C02-L01' ? <div className="course-inline-experiment">
           <CourseExperiment id={lesson.id} />
         </div> : <CourseExperiment id={lesson.id} />}
@@ -175,45 +202,38 @@ function CourseLesson({ lesson, index, frontier, archive, heading }: {
           <p>{lesson.practice.feedback}</p>
         </details>
         {lesson.id === 'C02-L06' && <section aria-labelledby="mda-card-sorting">
-          <h3 id="mda-card-sorting">给 MDA 卡片分类</h3>
+          <h4 id="mda-card-sorting">给 MDA 卡片分类</h4>
           {mdaCards.map((item, index) => <CheckQuestion question={item} lessonId={lesson.id} group="mda" index={index} key={item.prompt} />)}
         </section>}
         {lesson.id === 'C01-L03' && <section aria-labelledby="historical-evidence">
-          <h3 id="historical-evidence">游戏史拓展练习</h3>
+          <h4 id="historical-evidence">游戏史拓展练习</h4>
           {historicalEvidence.map((item, index) => <CheckQuestion question={item} lessonId={lesson.id} group="history" index={index} key={item.prompt} />)}
         </section>}
         {lesson.id === 'C01-L04' && <section aria-labelledby="observation-evidence">
-          <h3 id="observation-evidence">区分观察、解释与假设</h3>
+          <h4 id="observation-evidence">区分观察、解释与假设</h4>
           <p>阅读同一次开门任务的三条模拟记录，判断每条记录属于哪一类。</p>
           {observationEvidence.map((item, index) => <CheckQuestion question={item} lessonId={lesson.id} group="evidence" index={index} key={item.prompt} />)}
         </section>}
-      </LessonSection>
-      <div className="lesson-examples">
-        {getCase(lesson.id) && <FocusLink route="cases" href={caseHref(lesson.id)} anchor={lesson.id}>在案例馆查看本节案例</FocusLink>}
-        {lesson.id === 'C02-L02' && <FocusLink route="library" href="/library#KN035" anchor="KN035">试试另一种循环 · 挖矿</FocusLink>}
-      </div>
-      <section className="lesson-completion" aria-labelledby="course-quiz-heading">
-        <h3 ref={quizHeading} tabIndex={-1} id="course-quiz-heading" className="course-practice-heading">过关测验</h3>
-        <p className="course-quiz-count">{completed ? '本关已通关，可继续答题复习。' : `答对 ${correct} / ${lesson.quiz.length} 题，全部答对后可完成本关。`}</p>
-        {lesson.quiz.map((item, quizIndex) => <CheckQuestion question={item} lessonId={lesson.id} group="core" index={quizIndex} key={item.prompt} />)}
-        <p ref={completion} role="status" tabIndex={-1} className="course-completion-message">
-          {saveError || (completed ? '本关已通过，进度已记录到手账。' : '')}
-        </p>
-        <div className="reading-options">
-          {completed ? (next ? <FocusLink route="learning" href={lessonHref(next.id)} anchor={next.id} className="focus-action">下一关 <span aria-hidden="true">→</span></FocusLink>
-            : <FocusLink route="learning" href="/learning" className="focus-action">返回关卡地图</FocusLink>)
-            : <button type="button" disabled={correct < lesson.quiz.length} onClick={() => {
-              const result = completeCourseLevel(lesson.id)
-              setSaveError(result === 'completed' ? '' : result === 'quiz' ? '请答对所有过关题。'
-                : result === 'locked' ? '请先完成前面的关卡。' : '当前浏览器无法保存通关进度。')
-              completion.current?.focus({ preventScroll: true })
-            }}>完成本关</button>}
-          <JournalLink section="practice">查看练习记录</JournalLink>
         </div>
-      </section>
+      </LessonSection>
+      <nav className="course-level-nav" aria-label="关卡导航">
+        {previous
+          ? <FocusLink route="learning" href={lessonHref(previous.id)} anchor={previous.id} className="focus-action">
+            <span aria-hidden="true">←</span> 上一关
+          </FocusLink>
+          : <FocusLink route="learning" href="/learning" className="focus-action">返回关卡</FocusLink>}
+        {!next
+          ? <FocusLink route="learning" href="/learning" className="focus-action">返回关卡</FocusLink>
+          : completed
+            ? <FocusLink route="learning" href={lessonHref(next.id)} anchor={next.id} className="focus-action">
+              下一关 <span aria-hidden="true">→</span>
+            </FocusLink>
+            : <button type="button" className="focus-action" disabled aria-label="下一关，完成本关测验后解锁" title="完成本关测验后解锁">
+              下一关 <span aria-hidden="true">→</span>
+            </button>}
+      </nav>
       <nav className="reading-links" aria-label="关联知识">
-        <LessonSection lesson={lesson.id} name="links">
-          <summary>关联知识 · {lesson.nodeIds.length}</summary>
+        <LessonSection lesson={lesson.id} name="links" label={`关联知识 · ${lesson.nodeIds.length}`}>
           <ul className="lesson-knowledge-list">{lesson.nodeIds.map((id) => <li key={id}>
             <KnowledgeLink id={id} /> <StatusBadge label={knowledgeStatus(archive, id)} />
             <FocusLink route="graph" href={graphHref(id)} anchor={id}>图谱</FocusLink>
@@ -267,23 +287,7 @@ export function CourseScreen({ visible }: { visible: boolean }) {
     }
   }, [visible, lessonId, anchor])
 
-  return <div className="course-browser">
-    <header className="course-browser-chrome">
-      <nav className="course-browser-tabs" aria-label="学习页面">
-        <FocusLink route="learning" href="/learning" current={!anchor} className="course-browser-tab">关卡地图</FocusLink>
-        {anchor && <span className="course-browser-tab" aria-current="page">{requested?.title ?? '课程详情'}</span>}
-      </nav>
-      <div className="course-browser-toolbar">
-        {anchor && <FocusLink route="learning" href="/learning" className="course-browser-back">← <span>返回地图</span></FocusLink>}
-        <p className="course-browser-address">
-          <span className="course-address-home">知识小屋 / </span>
-          {requested ? `第 ${index + 1} 关 / ${lessons.length}` : '学习关卡'}
-          {lesson && index < frontier && ' · 已通关'}
-          {lesson && <span className="course-duration"> · 约 {lesson.minutes} 分钟</span>}
-        </p>
-        <JournalLink section="progress">手账进度</JournalLink>
-      </div>
-    </header>
+  return <CourseDesktop>{(minimize) => <CourseBrowser anchor={anchor} lessonTitle={requested?.title} level={index + 1} onMinimize={minimize}>
     <div className="course-browser-body" ref={body}>
       {lesson ? <CourseLesson key={lesson.id} lesson={lesson} index={index} frontier={frontier} archive={archive} heading={heading} />
         : anchor ? <div className="reading-view course-locked">
@@ -295,5 +299,5 @@ export function CourseScreen({ visible }: { visible: boolean }) {
           </div>
         </div> : <CourseMap frontier={frontier} heading={heading} selectedChapter={selectedChapter} onChapter={selectChapter} />}
     </div>
-  </div>
+  </CourseBrowser>}</CourseDesktop>
 }

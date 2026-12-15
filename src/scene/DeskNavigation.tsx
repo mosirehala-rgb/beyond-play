@@ -57,11 +57,11 @@ type NavigationProps = {
   elements: TagElements
   visible: boolean
   hovered: Hoverable | null
-  onDispense: () => void
+  onOpenGacha: () => void
   onOpen: (route: MediaRoute) => void
 }
 
-export function DeskNavigation({ elements, visible, hovered, onDispense, onOpen }: NavigationProps) {
+export function DeskNavigation({ elements, visible, hovered, onOpenGacha, onOpen }: NavigationProps) {
   function follow(event: MouseEvent<HTMLAnchorElement>, route: MediaRoute) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -73,7 +73,7 @@ export function DeskNavigation({ elements, visible, hovered, onDispense, onOpen 
     <nav className="desk-navigation" aria-label="桌面媒介" aria-hidden={!visible} inert={!visible}>
       {tagNames.map((name) => {
         const { label } = tags[name]
-        // 扭蛋机是彩蛋，不进子页面，标签做成按钮触发场景内出蛋（GDD 13.1）
+        // 扭蛋机在桌面场景内聚焦，不打开子页面。
         if (name === 'gacha') {
           const registerGacha = (node: HTMLButtonElement | null) => {
             if (node) elements.current.set(name, node)
@@ -81,7 +81,7 @@ export function DeskNavigation({ elements, visible, hovered, onDispense, onOpen 
           }
           return (
             <button className="desk-tag" type="button" key={name} ref={registerGacha} data-hovered={hovered === name}
-              onClick={onDispense}>{label}</button>
+              onClick={onOpenGacha}>{label}</button>
           )
         }
         const register = (node: HTMLElement | null) => {
@@ -98,7 +98,7 @@ export function DeskNavigation({ elements, visible, hovered, onDispense, onOpen 
       <summary>桌面入口</summary>
       <nav aria-label="快捷桌面入口">
         {tagNames.map((name) => name === 'gacha'
-          ? <button key={name} type="button" onClick={onDispense}>{tags[name].label}</button>
+          ? <button key={name} type="button" onClick={onOpenGacha}>{tags[name].label}</button>
           : <a key={name} href={pathOf(name)} onClick={(event) => follow(event, name)}>{tags[name].label}</a>)}
       </nav>
     </details>}

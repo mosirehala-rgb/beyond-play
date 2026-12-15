@@ -1,16 +1,95 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { BackSide, MathUtils, PlaneGeometry, type Group, type Mesh, type Texture } from 'three'
+import { BackSide, ExtrudeGeometry, MathUtils, PlaneGeometry, Shape, type Group, type Mesh, type Texture } from 'three'
+import { SITE_NAME } from '../../site'
 import { PAGE_TURN_START, type DeskMotion } from '../DeskPresentation'
 import { U, type Point3 } from './layout'
-import { Block, RepeatedParts, Rod } from './Parts'
-import { paintFineRelief, paintPageEdges, paintPaper, usePaintedTexture } from './textures'
+import { Block, Cyl, RepeatedParts, TurnedPart } from './Parts'
+import { paintFineRelief, paintPageEdges, usePaintedTexture } from './textures'
 
 const spine = -0.0785
 const pageWidth = 0.145
 const pageLength = 0.208
-const rings = Array.from({ length: 14 }, (_, index) => ({ at: [spine, 0.022, -0.0975 + index * 0.015] as Point3 }))
+const rings = Array.from({ length: 14 }, (_, index) => [-0.00165, 0.00165].map((offset) => ({
+  at: [spine, 0.021, -0.0975 + index * 0.015 + offset] as Point3,
+}))).flat()
 const handwriting = '"Ma Shan Zheng", "STXingkai", "Kaiti SC", KaiTi, cursive'
+
+function paintCover(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const hide = ctx.createRadialGradient(width * 0.4, height * 0.35, 10, width * 0.46, height / 2, height * 0.61)
+  hide.addColorStop(0, '#c58a55')
+  hide.addColorStop(0.78, '#ae6e42')
+  hide.addColorStop(1, '#8b4b2a')
+  ctx.fillStyle = hide
+  ctx.fillRect(0, 0, width, height)
+  let seed = 429
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  for (let i = 0; i < 14000; i++) {
+    ctx.fillStyle = i % 3 ? 'rgba(64, 30, 9, 0.085)' : 'rgba(255, 224, 169, 0.125)'
+    ctx.beginPath()
+    ctx.ellipse(random() * width, random() * height, 1 + random() * 2.6, 0.6 + random(), random() * 2, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.beginPath()
+  ctx.roundRect(17, 17, width - 34, height - 34, 19)
+  ctx.strokeStyle = '#90512d'
+  ctx.lineWidth = 4.7
+  ctx.stroke()
+  ctx.setLineDash([7, 5])
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = '#e2b282'
+  ctx.lineWidth = 2.8
+  ctx.stroke()
+  const motif = ['01100110', '10011001', '10000001', '01000010', '00100100', '00011000']
+  for (const [row, cells] of motif.entries()) {
+    for (const [column, value] of [...cells].entries()) {
+      if (value !== '1') continue
+      const x = width * 0.48 + (column - 4) * 15
+      const y = height * 0.47 + (row - 3) * 15
+      ctx.fillStyle = '#e8bc7f'
+      ctx.fillRect(x, y + 2, 15, 15)
+      ctx.fillStyle = '#7d4425'
+      ctx.fillRect(x, y, 15, 15)
+    }
+  }
+}
+
+function StitchedCover() {
+  const leather = usePaintedTexture(paintCover, 496, 704)
+  const shape = useMemo(() => {
+    const outline = new Shape()
+    outline.moveTo(-0.069, -0.109)
+    outline.lineTo(0.069, -0.109)
+    outline.quadraticCurveTo(0.0765, -0.109, 0.0765, -0.1015)
+    outline.lineTo(0.0765, 0.1015)
+    outline.quadraticCurveTo(0.0765, 0.109, 0.069, 0.109)
+    outline.lineTo(-0.069, 0.109)
+    outline.quadraticCurveTo(-0.0765, 0.109, -0.0765, 0.1015)
+    outline.lineTo(-0.0765, -0.1015)
+    outline.quadraticCurveTo(-0.0765, -0.109, -0.069, -0.109)
+    const cover = new ExtrudeGeometry(outline, { depth: 0.002, bevelSize: 0.001, bevelThickness: 0.001, bevelSegments: 3, curveSegments: 6 })
+    const { position, uv } = cover.attributes
+    for (let i = 0; i < position.count; i++) {
+      uv.setXY(i, position.getX(i) / 0.155 + 0.5, position.getY(i) / 0.22 + 0.5)
+    }
+    return cover
+  }, [])
+  useEffect(() => () => shape.dispose(), [shape])
+  return <mesh geometry={shape} rotation={[-Math.PI / 2, 0, 0]} position={[-spine, -0.005, 0]} castShadow receiveShadow>
+    <meshPhysicalMaterial map={leather} bumpMap={leather} bumpScale={0.00084} roughness={0.64} ior={1.45}
+      sheen={0.28} sheenColor="#c89e79" sheenRoughness={0.75} />
+  </mesh>
+}
+
+const penBarrel = [
+  [0, 0], [0.0046, 0], [0.0053, 0.001], [0.0056, 0.004], [0.0056, 0.041],
+  [0.0052, 0.044], [0.0051, 0.092], [0.0047, 0.105], [0.0048, 0.121], [0.0044, 0.13], [0, 0.13],
+] as const
+const nib = [[0, 0], [0.0045, 0], [0.0046, 0.001], [0.0041, 0.005], [0.0016, 0.013], [0.0007, 0.014], [0.0005, 0.016], [0, 0.016]] as const
+const brass = { color: '#dbb380', roughness: 0.26, metalness: 0.84 }
 
 function notePage(title: string, subtitle: string, entries: readonly [string, string][]) {
   return (ctx: CanvasRenderingContext2D, width: number, height: number) => {
@@ -47,8 +126,8 @@ function notePage(title: string, subtitle: string, entries: readonly [string, st
   }
 }
 
-const coverPage = notePage('学习手账', '知识小屋', [['随手记', '把观察、问题和尝试记下来。']])
-const leftPage = notePage('学习记录', '知识小屋手账', [
+const coverPage = notePage('学习手账', SITE_NAME, [['随手记', '把观察、问题和尝试记下来。']])
+const leftPage = notePage('学习记录', `${SITE_NAME}手账`, [
   ['拆解一款游戏', '谁参与？想达成什么？'],
   ['游戏的构成要素', '玩家、规则、目标、行动、结果。'],
   ['观察反馈', '把实际结果和分数变化分开记。'],
@@ -106,7 +185,6 @@ function makeTurningSheet() {
 export function Journal({ focused, motion }: { focused: boolean; motion: RefObject<DeskMotion> }) {
   const leather = usePaintedTexture(paintFineRelief, 432, 512, false)
   const edges = usePaintedTexture(paintPageEdges, 512, 96)
-  const label = usePaintedTexture(paintPaper, 256, 184)
   const first = usePaintedTexture(coverPage, 512, 736)
   const left = usePaintedTexture(leftPage, 512, 736)
   const right = usePaintedTexture(rightPage, 512, 736)
@@ -176,9 +254,9 @@ export function Journal({ focused, motion }: { focused: boolean; motion: RefObje
       <Block size={[0.155, 0.004, 0.22]} position={[0, 0.002, 0]} {...coverProps} />
       <Block size={[0.148, 0.016, 0.214]} position={[0.002, 0.012, 0]} color="#fff5e0" map={edges} radius={0.001} segments={3} roughness={0.9} />
       <group ref={cover} position={[spine, 0.026, 0]}>
-        <Block size={[0.155, 0.004, 0.22]} position={[-spine, -0.004, 0]} {...coverProps} />
-        <Block size={[0.055, 0.0011, 0.044]} position={[-spine - 0.015, -0.0015, -0.06]} rotation={[0, 0.1, 0]} color="#f7dfaa" map={label} radius={0.00049} roughness={0.91} />
-        <Block size={[0.008, 0.0018, 0.222]} position={[-spine + 0.05, -0.0015, 0]} color="#6a3d2b" roughness={0.83} />
+        <StitchedCover />
+        <Block size={[0.008, 0.0018, 0.222]} position={[-spine + 0.053, -0.0015, 0]} color="#633f31"
+          bumpMap={leather} bumpScale={0.00047} roughness={0.83} />
       </group>
       <group ref={spread} visible={false}>
         <group ref={settledLeaf}>
@@ -194,11 +272,16 @@ export function Journal({ focused, motion }: { focused: boolean; motion: RefObje
           </mesh>
         </group>
       </group>
-      <RepeatedParts items={rings} shape={<torusGeometry args={[0.0105, 0.0012, 10, 36]} />}
-        color="#ad8a63" roughness={0.34} metalness={0.64} castShadow />
-      <group ref={pen}>
-        <Rod from={[0.11, 0.006, -0.075]} to={[0.116, 0.006, 0.065]} radius={0.005} color="#3d3a36" roughness={0.4} metalness={0.3} />
-        <Rod from={[0.116, 0.006, 0.065]} to={[0.1167, 0.006, 0.079]} radius={0.003} color="#c9c2b4" roughness={0.35} metalness={0.6} />
+      <RepeatedParts items={rings} shape={<torusGeometry args={[0.0105, 0.00094, 8, 32]} />}
+        color="#bd8a52" roughness={0.27} metalness={0.82} castShadow />
+      <group ref={pen} position={[0.108, 0.0058, -0.075]} rotation={[Math.PI / 2, 0, -0.055]}>
+        <TurnedPart profile={penBarrel} segments={32} color="#333631" roughness={0.33}
+          physical={{ ior: 1.5, clearcoat: 0.58, clearcoatRoughness: 0.2 }} />
+        <TurnedPart profile={nib} segments={32} position={[0, 0.1295, 0]} {...brass} />
+        <Cyl r={0.00578} h={0.0028} position={[0, 0.043, 0]} {...brass} />
+        <Cyl r={0.0057} h={0.0022} position={[0, 0.003, 0]} {...brass} />
+        <Block size={[0.003, 0.035, 0.0014]} position={[0, 0.02, -0.0059]} radius={0.00066} {...brass} />
+        <Cyl r={0.0036} h={0.005} position={[0, -0.002, 0]} {...brass} />
       </group>
     </group>
   )

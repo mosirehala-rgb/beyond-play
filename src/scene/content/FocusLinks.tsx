@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { getKnowledge, getLesson, knowledgeHref, lessonHref, type KnowledgeId, type LessonId } from '../../content/knowledge'
 import { goTo, type MediaRoute } from '../../route'
+import { SITE_BASE, sitePath } from '../../site'
 
 function subscribeAnchor(notify: () => void) {
   window.addEventListener('hashchange', notify)
@@ -25,12 +26,12 @@ export function useContentHeading(visible: boolean, key: string) {
   return heading
 }
 
-export function FocusLink({ route, href, anchor, className, current, onNavigate, children }: {
+export function FocusLink({ route, href, anchor, className, current, ariaLabel, tabIndex, onNavigate, children }: {
   route: MediaRoute; href: string; anchor?: string; className?: string; current?: boolean;
-  onNavigate?: () => void; children: ReactNode
+  ariaLabel?: string; tabIndex?: number; onNavigate?: () => void; children: ReactNode
 }) {
   return (
-    <a href={href} className={className} aria-current={current ? 'page' : undefined} onClick={(event) => {
+    <a href={href.startsWith(SITE_BASE) ? href : sitePath(href)} className={className} tabIndex={tabIndex} aria-label={ariaLabel} aria-current={current ? 'page' : undefined} onClick={(event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault()
       onNavigate?.()

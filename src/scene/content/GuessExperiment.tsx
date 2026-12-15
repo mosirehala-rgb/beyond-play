@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { Emoji } from '../../Emoji'
 import { experimentId, savePractice } from '../../content/learningArchive'
 import { LessonLink } from './FocusLinks'
 import { usePracticeSource } from './ExperimentSave'
 
 const names = { rock: '石头', scissors: '剪刀', paper: '布' } as const
+const moveEmoji = { rock: '✊', scissors: '✌️', paper: '✋' } as const
 type Move = keyof typeof names
 const moves = Object.keys(names) as Move[]
 const beats: Record<Move, Move> = { rock: 'scissors', scissors: 'paper', paper: 'rock' }
@@ -66,14 +68,14 @@ export function GuessExperiment() {
           <div className="experiment-moves" role="group" aria-label="选择出拳">
             {moves.map((move) => (
               <button key={move} type="button" disabled={Boolean(played)} aria-pressed={played === move}
-                onClick={() => play(move)}>{names[move]}</button>
+                onClick={() => play(move)}><Emoji>{moveEmoji[move]}</Emoji>{names[move]}</button>
             ))}
           </div>
         </div>
       )}
       <div className="experiment-result" role="status">
         {feedback && round && <p><strong>{feedback.result} · 本回合 +{feedback.points} 分</strong>，你出{names[played]}，电脑出{names[round.computer]}。</p>}
-        {!round && <p><strong>实验完成。</strong> 同样的胜负关系，换一条计分规则就会改变选择的收益。</p>}
+        {!round && <p><strong><Emoji>🎉</Emoji>实验完成。</strong> 同样的胜负关系，换一条计分规则就会改变选择的收益。</p>}
         {saved !== undefined && <p>{saved ? '本组结果已记录到手账。' : '当前浏览器无法保存本次结果。'}</p>}
       </div>
       <div className="experiment-actions">

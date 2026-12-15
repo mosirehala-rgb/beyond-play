@@ -4,12 +4,15 @@ import { soundEffectsEnabled, useSoundEffects } from '../soundEffects'
 // Trimmed from planish's public-domain field recording: https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg
 import pageTurn from './audio/page-turn.wav'
 import screenStart from './audio/lab-start.wav'
+import typing from '../opening/keyboard-typing.wav'
 
 const cues = {
   page: { url: pageTurn, volume: 0.48 },
   screen: { url: screenStart, volume: 0.31 },
+  typing: { url: typing, volume: 0.46 },
 }
 type Cue = keyof typeof cues
+export type PlayDeskSound = (cue: Cue) => void
 type Voice = { source: AudioBufferSourceNode; gain: GainNode }
 type Player = {
   context: AudioContext
@@ -63,7 +66,7 @@ export function useDeskSound(route: Route) {
       if (audio.context.state !== 'running' && !audio.resuming) {
         audio.resuming = audio.context.resume().catch(() => {}).finally(() => { audio.resuming = undefined })
       }
-      for (const cue of ['page', 'screen'] as const) {
+      for (const cue of Object.keys(cues) as Cue[]) {
         if (!audio.samples.has(cue)) audio.samples.set(cue, loadCue(audio.context, cue))
       }
     }

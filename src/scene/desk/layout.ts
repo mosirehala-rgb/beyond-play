@@ -32,13 +32,13 @@ export function isNarrowDesk(width: number, height: number) {
 
 // 投影幕保留 1.42m 的宽度，高度由 0.60m 增至 0.78m。
 export const SCREEN = {
-  center: [0, 1.6 * U, -0.66 * U] as Point3,
+  center: [0, 1.645 * U, -0.66 * U] as Point3,
   width: 1.42 * U,
   height: 0.6 * 1.3 * U,
 }
 
 export const CONTENT_SURFACES = {
-  learning: [0.603, 0.3],
+  learning: [0.621, 0.317],
   cases: [0.151, 0.0849],
   library: [SCREEN.width / U, SCREEN.height / U],
 } as const

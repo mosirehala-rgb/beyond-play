@@ -13,6 +13,7 @@ import spaceInteractionData from './space-interaction.json'
 import hapticsExperienceData from './haptics-experience.json'
 import accessibilityDesignThinkingData from './accessibility-design-thinking.json'
 import remainingContentData from './remaining-content.json'
+import type frameworkFigures from './figures/frameworks.json'
 
 export type KnowledgeId = `KN${number}`
 export type LessonId = `C${number}-L${number}`
@@ -23,6 +24,7 @@ export type ContentBlock =
   | { kind: 'formula'; text: string }
   | { kind: 'list'; items: string[]; ordered?: boolean }
   | { kind: 'table'; headers: string[]; rows: string[][] }
+  | { kind: 'figure'; figure: keyof typeof frameworkFigures }
 
 export type KnowledgeNode = {
   id: KnowledgeId

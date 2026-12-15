@@ -9,6 +9,8 @@ export type Frame = {
   fit?: number // Minimum width of the frame at the target, in scene units.
   bounds?: Point3 // Centered framing box in scene units.
   viewAligned?: boolean
+  fill?: number
+  verticalClearance?: number // Pixels reserved above and below the centered content.
 }
 
 export type Shot = Frame & { phone?: Frame }
@@ -24,6 +26,8 @@ function front(origin: Point3, center: Point3, dimensions: Point3, facing: Point
 }
 
 export const FRAME_FILL = 0.78
+export const LEARNING_FRAME_FILL = 0.9
+export const LEARNING_FRAME_CLEARANCE = 120
 
 export function fitFrame(frame: Frame, width: number, height: number): Vector3 {
   const eye = new Vector3(...frame.position)
@@ -31,11 +35,13 @@ export function fitFrame(frame: Frame, width: number, height: number): Vector3 {
   const facing = eye.clone().sub(target).normalize()
   const verticalSlope = Math.tan(MathUtils.degToRad(frame.fov / 2))
   const horizontalSlope = verticalSlope * width / height
+  const fill = frame.fill ?? FRAME_FILL
+  const verticalFill = Math.min(fill, Math.max(0.5, 1 - (frame.verticalClearance ?? 0) / height))
 
   if (frame.bounds) {
     const [halfWidth, halfHeight, halfDepth] = frame.bounds.map((side) => side / 2)
     if (frame.viewAligned) {
-      const distance = halfDepth + Math.max(halfWidth / horizontalSlope, halfHeight / verticalSlope) / FRAME_FILL
+      const distance = halfDepth + Math.max(halfWidth / (fill * horizontalSlope), halfHeight / (verticalFill * verticalSlope))
       return target.addScaledVector(facing, distance)
     }
     const right = new Vector3(0, 1, 0).cross(facing).normalize()
@@ -47,8 +53,8 @@ export function fitFrame(frame: Frame, width: number, height: number): Vector3 {
       for (const y of [-halfHeight, halfHeight]) {
         for (const z of [-halfDepth, halfDepth]) {
           corner.set(x, y, z)
-          const horizontal = Math.abs(corner.dot(right)) / (FRAME_FILL * horizontalSlope)
-          const vertical = Math.abs(corner.dot(up)) / (FRAME_FILL * verticalSlope)
+          const horizontal = Math.abs(corner.dot(right)) / (fill * horizontalSlope)
+          const vertical = Math.abs(corner.dot(up)) / (verticalFill * verticalSlope)
           distance = Math.max(distance, corner.dot(facing) + Math.max(horizontal, vertical))
         }
       }
@@ -77,10 +83,14 @@ const handheldShot = (origin: Point3): Frame => ({
 
 export const SHOTS: Record<Route, Shot> = {
   landing: {
-    position: [0.03, 3.7, 6.1], target: [0, 2.5, -0.2], fov: 30, fit: 5.85,
+    position: [0.03, 3.7, 6.1], target: [0, 2.585, -0.2], fov: 30.8, fit: 5.99,
     phone: { position: [0.03, 3.6, 6.4], target: [0, 2.4, -0.14], fov: 33, fit: 5.67 },
   },
-  learning: front(PLACEMENT.learning, [0, 0.342, -0.0125], [...CONTENT_SURFACES.learning, 0], face, 24),
+  learning: {
+    ...front(PLACEMENT.learning, [0, 0.3435, -0.0125], [...CONTENT_SURFACES.learning, 0], face, 24),
+    fill: LEARNING_FRAME_FILL,
+    verticalClearance: LEARNING_FRAME_CLEARANCE,
+  },
   library: {
     ...front(SCREEN.center, [0, 0, 0], [...CONTENT_SURFACES.library, 0], face, 24),
     phone: front(SCREEN.center, [0, 0, 0], [...CONTENT_SURFACES.library, 0], face, 32),

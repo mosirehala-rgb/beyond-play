@@ -5,7 +5,7 @@ import type { Route } from '../route'
 import { useReducedMotion } from '../useReducedMotion'
 import type { ShotMotion } from './CameraRig'
 import { PLACEMENT, U } from './desk/layout'
-import { useDeskSound } from './useDeskSound'
+import type { PlayDeskSound } from './useDeskSound'
 
 export const presentedMedia = ['journal', 'lab'] as const
 export type PresentedMedia = typeof presentedMedia[number]
@@ -51,13 +51,12 @@ export function paintPresentation(scene: HTMLElement, motion: DeskMotion, labX =
 
 const matCenter = new Vector3(...PLACEMENT.lab).add(new Vector3(0, 0.011 * U, 0))
 
-export function DeskPresentation({ route, stage, motion, scene, onChange }: {
+export function DeskPresentation({ route, stage, motion, scene, onChange, playSound }: {
   route: Route; stage: RefObject<ShotMotion>; motion: RefObject<DeskMotion>;
-  scene: RefObject<HTMLDivElement | null>; onChange: (state: DeskPresentationState) => void
+  scene: RefObject<HTMLDivElement | null>; onChange: (state: DeskPresentationState) => void; playSound: PlayDeskSound
 }) {
   const invalidate = useThree((state) => state.invalidate)
   const reduced = useReducedMotion()
-  const playSound = useDeskSound(route)
   const anchor = useMemo(() => new Vector3(), [])
   const last = useRef(presentationVisibility(motion.current))
   const previous = useRef({ journal: -1, lab: -1, x: 0, y: 0 })

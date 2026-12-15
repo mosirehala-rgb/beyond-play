@@ -89,10 +89,10 @@ function monitor() {
   panel(model, trim, [0, 0.334, 0.012], [0.643, 0.365, 0.0034], 0.013, 0.0011)
   panel(model, aluminum, [0, 0.159, 0.0136], [0.638, 0.034, 0.002], 0.009, 0.0006)
   panel(model, bezel, [0, 0.347, 0.014], [0.635, 0.335, 0.004], 0.012, 0.0014)
-  panel(model, rubber, [0, 0.342, 0.0163], [0.608, 0.305, 0.0018], 0.003, 0.0004)
-  disc(model, rubber, [0, 0.505, 0.0166], 0.0042, 0.0011)
-  disc(model, lens, [0, 0.505, 0.0173], 0.0025, 0.0005)
-  disc(model, lens, [0.009, 0.505, 0.0164], 0.0009, 0.0004)
+  panel(model, rubber, [0, 0.3435, 0.0163], [0.626, 0.322, 0.0018], 0.003, 0.0004)
+  disc(model, rubber, [0, 0.508, 0.0166], 0.0042, 0.0011)
+  disc(model, lens, [0, 0.508, 0.0173], 0.0025, 0.0005)
+  disc(model, lens, [0.009, 0.508, 0.0164], 0.0009, 0.0004)
   for (const y of [0.473, 0.466]) {
     for (let slot = -6; slot <= 6; slot += 1) {
       panel(model, rubber, [slot * 0.015, y, -0.056], [0.009, 0.0028, 0.0012], 0.0009, 0.0003)
@@ -102,7 +102,7 @@ function monitor() {
   disc(model, indicator, [0.287, 0.153, 0.0155], 0.0013, 0.00065)
 
   const display = new MeshBasicMaterial({ name: 'Course display', color: '#ffffff', toneMapped: false })
-  part(model, new PlaneGeometry(0.603, 0.3), display, [0, 0.342, 0.0175]).name = 'CourseDisplay'
+  part(model, new PlaneGeometry(0.621, 0.317), display, [0, 0.3435, 0.0175]).name = 'CourseDisplay'
   return model
 }
 
@@ -216,7 +216,10 @@ function batchParts(model) {
 }
 
 const exporter = new GLTFExporter()
-for (const [name, build] of [['monitor', monitor], ['switch', handheld]]) {
+const builds = [['monitor', monitor], ['switch', handheld]]
+const requested = process.argv[2]
+if (requested && !builds.some(([name]) => name === requested)) throw new Error(`Unknown model ${requested}`)
+for (const [name, build] of builds.filter(([name]) => !requested || name === requested)) {
   const binary = await exporter.parseAsync(batchParts(build()), { binary: true })
   await writeFile(new URL(`../public/models/${name}.glb`, import.meta.url), Buffer.from(binary))
 }

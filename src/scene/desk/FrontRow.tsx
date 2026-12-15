@@ -1,11 +1,11 @@
 import { useFrame } from '@react-three/fiber'
-import { useRef, type RefObject } from 'react'
-import { AdditiveBlending, MathUtils, Vector2, type Mesh } from 'three'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { AdditiveBlending, ExtrudeGeometry, MathUtils, Shape, Vector2, type Mesh, type Texture } from 'three'
 import type { DeskMotion } from '../DeskPresentation'
 import { HANDHELD_PITCH, HANDHELD_YAW, U, type Point3 } from './layout'
 import { ModelSlot, SwitchModel } from './Models'
 import { Block, Cyl, RepeatedParts, TurnedPart } from './Parts'
-import { paintFineRelief, paintMat, paintPaper, paintRuler, usePaintedTexture } from './textures'
+import { paintFineRelief, paintMat, paintPaper, paintRuler, paintWoodRelief, usePaintedTexture } from './textures'
 
 function HandheldFallback() {
   return (
@@ -48,13 +48,73 @@ export function Handheld({ focused }: { focused: boolean }) {
   )
 }
 
-// 实验台：0.55m × 0.38m 切割垫 + 积木 + 玻璃罐 + 铅笔 + 钢尺。
-const bricks: { size: [number, number, number]; position: [number, number, number]; color: string }[] = [
-  { size: [0.05, 0.05, 0.05], position: [-0.17, 0.029, -0.07], color: '#d9be98' },
-  { size: [0.05, 0.05, 0.05], position: [-0.115, 0.029, -0.085], color: '#e6cfae' },
-  { size: [0.05, 0.05, 0.05], position: [-0.15, 0.079, -0.075], color: '#ead8ba' },
-  { size: [0.1, 0.025, 0.05], position: [-0.15, 0.0165, 0.02], color: '#cfae84' },
-]
+// Beech prototype pieces and a wound roll of drafting tape on the cutting mat.
+const pawn = [
+  [0, 0], [0.015, 0], [0.0175, 0.0012], [0.018, 0.003], [0.017, 0.005], [0.012, 0.008],
+  [0.009, 0.013], [0.0074, 0.019], [0.0074, 0.023], [0.0084, 0.025], [0.012, 0.026],
+  [0.0125, 0.0275], [0.011, 0.029], [0.006, 0.03], [0.0095, 0.033], [0.011, 0.037],
+  [0.0108, 0.041], [0.009, 0.045], [0.006, 0.048], [0.003, 0.0495], [0, 0.05],
+] as const
+const tapeProfile = [
+  [0.0325, 0], [0.0455, 0], [0.046, 0.0006], [0.046, 0.0235], [0.0455, 0.024],
+  [0.0325, 0.024], [0.0325, 0],
+] as const
+const tapeCore = [[0.0305, 0], [0.0326, 0], [0.0326, 0.0241], [0.0305, 0.0241], [0.0305, 0]] as const
+
+function paintWinding(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  ctx.fillStyle = '#edddbe'
+  ctx.fillRect(0, 0, width, height)
+  for (let radius = 131; radius < width / 2; radius += 1.8) {
+    ctx.strokeStyle = 'rgba(110, 66, 16, 0.32)'
+    ctx.lineWidth = 0.8
+    ctx.beginPath()
+    ctx.arc(width / 2 + 0.2 * Math.sin(radius), height / 2, radius, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+}
+
+function PrototypePieces({ fine }: { fine: Texture }) {
+  const timber = usePaintedTexture(paintWoodRelief, 512, 256, false)
+  const winding = usePaintedTexture(paintWinding, 384, 384)
+  const bridge = useMemo(() => {
+    const outline = new Shape()
+    outline.moveTo(-0.061, 0)
+    outline.lineTo(-0.061, 0.032)
+    outline.absarc(0, 0.032, 0.061, Math.PI, 0, true)
+    outline.lineTo(0.061, 0)
+    outline.lineTo(0.035, 0)
+    outline.lineTo(0.035, 0.032)
+    outline.absarc(0, 0.032, 0.035, 0, Math.PI, false)
+    outline.lineTo(-0.035, 0)
+    outline.closePath()
+    const shape = new ExtrudeGeometry(outline, { depth: 0.037, bevelSize: 0.0017, bevelThickness: 0.0017, bevelSegments: 3, curveSegments: 22 })
+    const { position, uv } = shape.attributes
+    for (let i = 0; i < position.count; i++) {
+      uv.setXY(i, position.getX(i) / 0.13 + 0.5, (position.getY(i) + position.getZ(i) + 0.008) / 0.15)
+    }
+    return shape
+  }, [])
+  useEffect(() => () => bridge.dispose(), [bridge])
+  return <group position={[0, 0.0043, 0]}>
+    <mesh geometry={bridge} position={[-0.124, 0.0017, -0.098]} rotation={[0, 0.19, 0]} castShadow receiveShadow>
+      <meshStandardMaterial color="#d9b17f" roughness={0.57} bumpMap={timber} bumpScale={0.0005} />
+    </mesh>
+    <TurnedPart profile={pawn} position={[-0.108, 0, -0.017]} color="#c16c44" roughness={0.44}
+      bumpMap={timber} bumpScale={0.00029} physical={{ clearcoat: 0.29, clearcoatRoughness: 0.27 }} />
+    <TurnedPart profile={pawn} position={[-0.057, 0, 0.015]} color="#f2d8a7" roughness={0.46}
+      bumpMap={timber} bumpScale={0.00029} physical={{ clearcoat: 0.24, clearcoatRoughness: 0.32 }} />
+    <group position={[-0.178, 0, 0.083]}>
+      <TurnedPart profile={tapeCore} color="#ac8361" roughness={0.94} />
+      <TurnedPart profile={tapeProfile} color="#ebd5ad" bumpMap={fine} bumpScale={0.00019} roughness={0.72} />
+      <mesh position={[0, 0.02409, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <ringGeometry args={[0.03255, 0.0456, 72]} />
+        <meshStandardMaterial map={winding} roughness={0.78} />
+      </mesh>
+      <Block size={[0.036, 0.0238, 0.00028]} position={[0.018, 0.012, 0.046]} color="#e9d3a9" radius={0} roughness={0.83} />
+    </group>
+  </group>
+}
+
 const jars = [{ x: 0.13, z: -0.1, tint: '#c9a57c' }, { x: 0.2, z: -0.085, tint: '#8f9a8c' }]
 const jarProfile = [
   [0, 0], [0.022, 0], [0.026, 0.002], [0.028, 0.006], [0.028, 0.059],
@@ -62,7 +122,11 @@ const jarProfile = [
   [0.021, 0.066], [0.024, 0.062], [0.024, 0.009], [0.022, 0.006], [0, 0.006],
 ].map(([r, height]) => new Vector2(r, height))
 
-const lidProfile = [[0, 0.07], [0.028, 0.07], [0.03, 0.071], [0.03, 0.0825], [0.029, 0.085], [0.024, 0.086], [0, 0.086]] as const
+const lidProfile = [
+  [0, 0.07], [0.028, 0.07], [0.0304, 0.0708], [0.0304, 0.072], [0.0296, 0.0726],
+  [0.0296, 0.081], [0.0302, 0.0815], [0.0302, 0.0827], [0.029, 0.084],
+  [0.0268, 0.0848], [0.024, 0.0848], [0.023, 0.0837], [0, 0.0837],
+] as const
 const lidRibs = Array.from({ length: 50 }, (_, index) => {
   const angle = index * Math.PI * 2 / 50
   return { at: [Math.sin(angle) * 0.02975, 0.0766, Math.cos(angle) * 0.02975] as Point3, rotation: [0, angle, 0] as Point3 }
@@ -127,23 +191,32 @@ export function LabBench({ focused, motion }: { focused: boolean; motion: RefObj
           <meshStandardMaterial map={mat} bumpMap={fine} bumpScale={0.00052} roughness={0.84} />
         </mesh>
         <LabEmitter motion={motion} />
-        {bricks.map((brick) => (
-          <Block key={brick.position.join()} {...brick} radius={0.0026} segments={3} bumpMap={fine} bumpScale={0.00044} roughness={0.72} />
-        ))}
+        <PrototypePieces fine={fine} />
         {jars.map(({ x, z, tint }, index) => (
           <group key={tint} position={[x, 0.004, z]}>
             <Cyl r={0.0234} h={index ? 0.024 : 0.034} position={[0, index ? 0.018 : 0.023, 0]} color={tint} roughness={0.69} />
             <mesh renderOrder={1}>
               <latheGeometry args={[jarProfile, 64]} />
-              <meshPhysicalMaterial color="#f4eadc" ior={1.51} roughness={0.15} transmission={focused ? 0.66 : 0} thickness={0.0035}
-                clearcoat={0.74} clearcoatRoughness={0.19} transparent opacity={focused ? 0.62 : 0.33} depthWrite={false} />
+              {focused
+                ? <meshPhysicalMaterial key="glass" color="#fffdfa" ior={1.51} roughness={0.115} transmission={0.89} thickness={0.0045}
+                    attenuationColor="#dce9df" attenuationDistance={0.064} clearcoat={0.34} clearcoatRoughness={0.09} />
+                : <meshPhysicalMaterial key="glaze" color="#e0efe9" ior={1.51} roughness={0.14} clearcoat={0.7}
+                    clearcoatRoughness={0.09} transparent opacity={0.28} depthWrite={false} />}
             </mesh>
-            <TurnedPart profile={lidProfile} color={index ? '#69706e' : '#bcab8e'} roughness={0.36} metalness={0.54} />
+            <mesh position={[0, 0.036, 0]} rotation={[0, index ? -0.22 : 0.13, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.0284, 0.0284, 0.025, 32, 1, true, -1.12, 2.24]} />
+              <meshStandardMaterial color="#f0e1c2" roughness={0.88} bumpMap={fine} bumpScale={0.00015} />
+            </mesh>
+            <mesh position={[0, 0.036, 0]} rotation={[0, index ? -0.22 : 0.13, 0]}>
+              <cylinderGeometry args={[0.0286, 0.0286, 0.006, 32, 1, true, -0.72, 1.44]} />
+              <meshStandardMaterial color={index ? '#697970' : '#ab714a'} roughness={0.86} />
+            </mesh>
+            <TurnedPart profile={lidProfile} color={index ? '#69706e' : '#bcab8e'} roughness={0.32} metalness={0.72} />
             <RepeatedParts items={lidRibs} shape={<boxGeometry args={[0.0008, 0.01, 0.0013]} />}
               color={index ? '#858986' : '#d6c3a0'} metalness={0.43} roughness={0.42} />
           </group>
         ))}
-        <group position={[0.016, 0.0082, 0.11]} rotation={[0, pencilAngle, 0]}>
+        <group position={[0.016, 0.0088, 0.14]} rotation={[0, pencilAngle, 0]}>
           <Cyl r={0.0044} h={0.145} position={[0.09, 0, 0]} rotation={[0, 0, -Math.PI / 2]} segments={6} color="#d49c42"
             roughness={0.36} physical={{ ior: 1.48, clearcoat: 0.39, clearcoatRoughness: 0.26 }} />
           <Cyl r={0.0046} h={0.012} position={[0.0115, 0, 0]} rotation={[0, 0, -Math.PI / 2]} segments={28} color="#b5a891" roughness={0.34} metalness={0.65} />
@@ -158,7 +231,7 @@ export function LabBench({ focused, motion }: { focused: boolean; motion: RefObj
             <meshStandardMaterial map={steel} metalness={0.53} roughness={0.35} />
           </mesh>
         </group>
-        <Block size={[0.09, 0.001, 0.06]} position={[0.18, 0.0055, 0.09]} rotation={[0, -0.14, 0]} color="#f7efdf" map={paper} radius={0} roughness={0.9} />
+        <Block size={[0.09, 0.001, 0.06]} position={[0.18, 0.0049, 0.047]} rotation={[0, -0.14, 0]} color="#f7efdf" map={paper} radius={0} roughness={0.9} />
       </group>
     </group>
   )

@@ -1,12 +1,15 @@
 import { useState } from 'react'
+import { Emoji } from '../../Emoji'
 import { getKnowledge, getLesson, knowledgeNodes, lessons, lessonHref, sources, type LessonId } from '../../content/knowledge'
 import { lessonChapters, lessonStatus, useArchive, type Archive, type PracticeKind } from '../../content/learningArchive'
-import { FavoriteButton, graphHref, StatusBadge } from './ArchiveControls'
+import { learningGrowth } from '../../content/learningGrowth'
+import { FavoriteButton, FavoriteIcon, graphHref, StatusBadge } from './ArchiveControls'
 import { RichText } from './ContentBlocks'
 import { FocusLink, KnowledgeLink, LessonLink, useAnchor, useContentHeading } from './FocusLinks'
 import { FilterRow } from './FilterRow'
+import { AchievementsPage, GrowthSummary } from './LearningGrowth'
 
-const sections = { progress: '学习进度', favorites: '收藏', practice: '练习记录' } as const
+const sections = { progress: '学习进度', achievements: '成就', favorites: '收藏', practice: '练习记录' } as const
 type Section = keyof typeof sections
 const practiceLabels = { quiz: '客观题', worksheet: '应用练习', experiment: '实验' } as const
 const favoriteLabels = { knowledge: '知识', lessons: '课程', sources: '参考来源' } as const
@@ -18,31 +21,38 @@ function RecordDate({ at }: { at: number | null }) {
   return <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time>
 }
 
-function ProgressPage({ archive }: { archive: Archive }) {
+function ResumeNote({ archive }: { archive: Archive }) {
   const last = archive.lastLesson && getLesson(archive.lastLesson)
   const after = last ? lessons.indexOf(last) + 1 : 0
   const next = lessons.slice(after).find(({ id }) => !archive.progress[id]?.completedAt)
     ?? lessons.slice(0, after).find(({ id }) => !archive.progress[id]?.completedAt)
+  return <section className="journal-resume">
+    <h3>{last ? '继续学习' : '从这里开始'}</h3>
+    {last ? <FocusLink route="learning" anchor={last.id} href={lessonHref(last.id)} className="journal-resume-link">
+      {last.number} {last.title} <span aria-hidden="true">→</span>
+    </FocusLink> : <p><LessonLink id="C00-L01" /></p>}
+    {last && next && next.id !== last.id && <p>接下来可以学 · <LessonLink id={next.id} /></p>}
+  </section>
+}
+
+function ProgressPage({ archive }: { archive: Archive }) {
   const recent = knowledgeNodes.flatMap(({ id }) => {
     const at = archive.discovered[id]
     return at === undefined ? [] : [{ id, at }]
   }).sort((a, b) => b.at - a.at).slice(0, 5)
   return <>
-    <section className="journal-resume">
-      <h3>{last ? '继续学习' : '从这里开始'}</h3>
-      {last ? <FocusLink route="learning" anchor={last.id} href={lessonHref(last.id)} className="journal-resume-link">
-        {last.number} {last.title} <span aria-hidden="true">→</span>
-      </FocusLink> : <p><LessonLink id="C00-L01" /></p>}
-      {last && next && next.id !== last.id && <p>接下来可以学 · <LessonLink id={next.id} /></p>}
-    </section>
     <div className="journal-chapters">
       {lessonChapters.map((label, index) => {
         const chapter = lessons.filter(({ number }) => number.startsWith(index + '.'))
         const done = chapter.filter(({ id }) => archive.progress[id]?.completedAt).length
-        const current = last && chapter.some(({ id }) => id === last.id)
-        return <details key={label} open={Boolean(current)}>
-          <summary><span>{label}</span><span className="journal-tally">{done} / {chapter.length}</span></summary>
-          <progress aria-label={`${label}完成进度`} value={done} max={chapter.length} />
+        return <details key={label} data-complete={done === chapter.length}>
+          <summary>
+            <span className="journal-chapter-name">
+              <span className="journal-chapter-mark" aria-hidden="true">{done === chapter.length ? '✓' : ''}</span>{label}
+            </span>
+            <span className="journal-tally">{done} / {chapter.length}</span>
+            <progress aria-label={`${label}完成进度`} value={done} max={chapter.length} />
+          </summary>
           <ul>{chapter.map(({ id }) => <li key={id}><LessonLink id={id} /> <StatusBadge label={lessonStatus(archive, id)} /></li>)}</ul>
         </details>
       })}
@@ -75,46 +85,48 @@ function FavoritesPage({ archive }: { archive: Archive }) {
       {(Object.keys(favoriteLabels) as (keyof typeof favoriteLabels)[]).map((key) => <button type="button" key={key}
         aria-pressed={kind === key} onClick={() => choose(key)}>{favoriteLabels[key]} {counts[key]}</button>)}
     </div>
-    {counts[kind] === 0 && <p className="journal-empty">{{
+    {counts[kind] === 0 && <p className="journal-empty"><Emoji>📌</Emoji>{{
       knowledge: '从资源库或知识图谱收藏的知识会出现在这里。',
       lessons: '点亮课程标题旁的爱心，就能在这里找到它。',
       sources: '在课程或知识正文的「参考来源」里，可以收藏论文、书籍和链接。',
     }[kind]}</p>}
-    {kind === 'knowledge' && [...archive.bookmarks].reverse().map((id) => {
-      const node = getKnowledge(id)
-      return node && <article className="journal-entry" key={id}>
-        <p className="focus-eyebrow">{node.module}</p>
+    <div className="journal-card-grid">
+      {kind === 'knowledge' && [...archive.bookmarks].reverse().map((id) => {
+        const node = getKnowledge(id)
+        return node && <article className="journal-entry" key={id}>
+          <p className="focus-eyebrow">{node.module}</p>
+          <div className="favorite-title-row">
+            <h3><KnowledgeLink id={id} /></h3>
+            <FavoriteButton kind="knowledge" id={id} />
+          </div>
+          <p><RichText value={node.summary} /></p>
+          <div className="journal-entry-links"><FocusLink route="graph" href={graphHref(id)} anchor={id}>在图谱中查看</FocusLink></div>
+        </article>
+      })}
+      {kind === 'lessons' && [...archive.lessonFavorites].reverse().map((id) => <article className="journal-entry" key={id}>
         <div className="favorite-title-row">
-          <h3><KnowledgeLink id={id} /></h3>
-          <FavoriteButton kind="knowledge" id={id} />
+          <h3><LessonLink id={id} /></h3>
+          <FavoriteButton kind="lesson" id={id} />
         </div>
-        <p><RichText value={node.summary} /></p>
-        <div className="journal-entry-links"><FocusLink route="graph" href={graphHref(id)} anchor={id}>在图谱中查看</FocusLink></div>
-      </article>
-    })}
-    {kind === 'lessons' && [...archive.lessonFavorites].reverse().map((id) => <article className="journal-entry" key={id}>
-      <div className="favorite-title-row">
-        <h3><LessonLink id={id} /></h3>
-        <FavoriteButton kind="lesson" id={id} />
-      </div>
-      <div className="journal-entry-links"><StatusBadge label={lessonStatus(archive, id)} /></div>
-    </article>)}
-    {kind === 'sources' && [...archive.sourceFavorites].reverse().map((id) => {
-      const source = sources[id]
-      const node = knowledgeNodes.find(({ sourceIds }) => sourceIds.includes(id))
-      const lesson = lessons.find(({ sourceIds }) => sourceIds.includes(id))
-      return <article className="journal-entry" key={id}>
-        <div className="favorite-title-row">
-          <h3>{source.label}</h3>
-          <FavoriteButton kind="source" id={id} />
-        </div>
-        <div className="journal-entry-links">
-          {source.url && <a href={source.url} target="_blank" rel="noreferrer">打开原始链接（需联网）</a>}
-          {node && <KnowledgeLink id={node.id} />}
-          {lesson && <LessonLink id={lesson.id} />}
-        </div>
-      </article>
-    })}
+        <div className="journal-entry-links"><StatusBadge label={lessonStatus(archive, id)} /></div>
+      </article>)}
+      {kind === 'sources' && [...archive.sourceFavorites].reverse().map((id) => {
+        const source = sources[id]
+        const node = knowledgeNodes.find(({ sourceIds }) => sourceIds.includes(id))
+        const lesson = lessons.find(({ sourceIds }) => sourceIds.includes(id))
+        return <article className="journal-entry" key={id}>
+          <div className="favorite-title-row">
+            <h3>{source.label}</h3>
+            <FavoriteButton kind="source" id={id} />
+          </div>
+          <div className="journal-entry-links">
+            {source.url && <a href={source.url} target="_blank" rel="noreferrer">打开原始链接（需联网）</a>}
+            {node && <KnowledgeLink id={node.id} />}
+            {lesson && <LessonLink id={lesson.id} />}
+          </div>
+        </article>
+      })}
+    </div>
   </>
 }
 
@@ -133,7 +145,7 @@ function PracticePage({ archive }: { archive: Archive }) {
         options={recordedLessons.map(({ id, number, title }) => ({ value: id, label: `${number} ${title}` }))}
         onChange={(value) => { chooseLesson(getLesson(value)?.id ?? ''); setLimit(12) }} />}
     </div>
-    {results.length === 0 && <p className="journal-empty">{archive.practice.length
+    {results.length === 0 && <p className="journal-empty"><Emoji>{archive.practice.length ? '🔎' : '📝'}</Emoji>{archive.practice.length
       ? '当前筛选条件下没有练习记录。' : '课程答题会自动记录。保存应用练习或实验结果后，也可以在这里回看。'}</p>}
     {results.slice(0, limit).map((record) => <details key={record.id} className="journal-entry journal-attempt">
       <summary><span>{record.title}</span><span className="journal-tally">{practiceLabels[record.kind]}</span></summary>
@@ -161,27 +173,36 @@ export function JournalScreen({ visible }: { visible: boolean }) {
   const anchor = useAnchor()
   const active = Object.hasOwn(sections, anchor) ? anchor as Section : 'progress'
   const heading = useContentHeading(visible, active)
-  const done = lessons.filter(({ id }) => archive.progress[id]?.completedAt).length
+  const growth = learningGrowth(archive)
   const favorites = archive.bookmarks.length + archive.lessonFavorites.length + archive.sourceFavorites.length
-  return <div className="reading-view journal-reading">
-    <aside className="journal-index">
-      <p className="journal-label">个人知识档案</p>
-      <nav aria-label="手账栏目">
-        {(Object.keys(sections) as Section[]).map((section) => <FocusLink key={section} route="journal"
-          anchor={section} href={`/journal#${section}`} current={section === active}>{sections[section]}</FocusLink>)}
-      </nav>
-      <dl className="journal-overview">
-        <div><dt>完成课程</dt><dd>{done}<span> / {lessons.length}</span></dd></div>
-        <div><dt>已学知识</dt><dd>{archive.learned.length}<span> / {knowledgeNodes.length}</span></dd></div>
-        <div><dt>收藏</dt><dd>{favorites}</dd></div>
-        <div><dt>练习记录</dt><dd>{archive.practice.length}</dd></div>
-      </dl>
-    </aside>
-    <main className="journal-page" key={active}>
-      <h2 ref={heading} tabIndex={-1}>{sections[active]}</h2>
-      {active === 'progress' && <ProgressPage archive={archive} />}
-      {active === 'favorites' && <FavoritesPage archive={archive} />}
-      {active === 'practice' && <PracticePage archive={archive} />}
-    </main>
+  return <div className="reading-view journal-reading" data-section={active}>
+    <nav className="journal-tabs" aria-label="手账栏目">
+      {(Object.keys(sections) as Section[]).map((section) => <FocusLink key={section} route="journal"
+        anchor={section} href={`/journal#${section}`} current={section === active} className={`journal-tab journal-tab--${section}`}>
+        {section === 'favorites' ? <FavoriteIcon filled={false} /> : <span className="journal-tab-icon" aria-hidden="true" />}
+        {sections[section]}
+      </FocusLink>)}
+    </nav>
+    <div className="journal-book" key={active}>
+      <aside className="journal-index" aria-labelledby="journal-overview-title">
+        <h2 id="journal-overview-title" className="journal-label">学习一览</h2>
+        {active === 'progress' && <ResumeNote archive={archive} />}
+        <GrowthSummary growth={growth} />
+        <dl className="journal-overview">
+          <div><dt>完成课程</dt><dd>{growth.completedLessons}<span> / {lessons.length}</span></dd></div>
+          <div><dt>已学知识</dt><dd>{archive.learned.length}<span> / {knowledgeNodes.length}</span></dd></div>
+          <div><dt>收藏</dt><dd>{favorites}</dd></div>
+          <div><dt>练习记录</dt><dd>{archive.practice.length}</dd></div>
+        </dl>
+      </aside>
+      <div className="journal-binding" aria-hidden="true"><i /><i /><i /><i /></div>
+      <main className="journal-page">
+        <h2 ref={heading} tabIndex={-1}>{sections[active]}</h2>
+        {active === 'progress' && <ProgressPage archive={archive} />}
+        {active === 'achievements' && <AchievementsPage achievements={growth.achievements} />}
+        {active === 'favorites' && <FavoritesPage archive={archive} />}
+        {active === 'practice' && <PracticePage archive={archive} />}
+      </main>
+    </div>
   </div>
 }

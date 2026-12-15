@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
+import { SITE_NAME } from '../../site'
 
 type Paint = (context: CanvasRenderingContext2D, width: number, height: number) => void
 
@@ -145,13 +146,43 @@ export const paintRuler: Paint = (ctx, width, height) => {
 
 export const paintCork: Paint = (ctx, width, height) => {
   const random = randomSequence(125)
-  const hues = ['#a57249', '#d5ab7c', '#be8c5d', '#92633e', '#d2a172']
-  ctx.fillStyle = '#bc8b5d'
+  const hues = ['#a97349', '#d8ab77', '#bd8a5c', '#99603c', '#dca46b', '#bd8253', '#c99561']
+  ctx.fillStyle = '#ba8051'
   ctx.fillRect(0, 0, width, height)
 
-  for (let chip = 0; chip < 7600; chip += 1) {
+  // Fine cork granules, with crevices along a few broken edges.
+  for (let chip = 0; chip < 22000; chip += 1) {
+    const x = random() * width
+    const y = random() * height
+    const radius = 0.9 + random() ** 1.6 * 4
+    const angle = random() * Math.PI
+    ctx.beginPath()
+    for (let i = 0; i < 5; i++) {
+      const a = angle + i * Math.PI * 0.4
+      const size = radius * (0.58 + random() * 0.62)
+      ctx.lineTo(x + size * Math.cos(a), y + size * Math.sin(a))
+    }
+    ctx.closePath()
     ctx.fillStyle = hues[Math.floor(random() * hues.length)]
-    ctx.fillRect(random() * width, random() * height, 1 + random() * 3, 1 + random() * 2)
+    ctx.fill()
+    if (chip % 5 === 0) {
+      ctx.strokeStyle = 'rgba(81, 36, 12, 0.24)'
+      ctx.lineWidth = 0.7
+      ctx.stroke()
+    }
+  }
+  for (let i = 0; i < 12500; i++) {
+    ctx.fillStyle = i % 3 ? 'rgba(42, 18, 3, 0.32)' : 'rgba(255, 231, 184, 0.4)'
+    ctx.fillRect(random() * width, random() * height, 0.4 + random() * 1.5, 0.5 + random())
+  }
+  for (const [x, y] of [[width, 0], [0, height]]) {
+    const edge = ctx.createLinearGradient(0, 0, x, y)
+    edge.addColorStop(0, 'rgba(57, 29, 11, 0.76)')
+    edge.addColorStop(0.045, 'rgba(57, 29, 11, 0)')
+    edge.addColorStop(0.965, 'rgba(57, 29, 11, 0)')
+    edge.addColorStop(1, 'rgba(57, 29, 11, 0.52)')
+    ctx.fillStyle = edge
+    ctx.fillRect(0, 0, width, height)
   }
 }
 
@@ -212,46 +243,61 @@ export const paintProjection: Paint = (ctx, width, height) => {
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#635039'
   ctx.font = '34px "Songti SC", SimSun, serif'
-  ctx.fillText('欢迎来到', width * 0.5, height * 0.26)
+  ctx.fillText('欢迎来到', width * 0.5, height * 0.23)
   ctx.fillStyle = '#3d3024'
   ctx.font = 'bold 67px "Songti SC", SimSun, serif'
-  ctx.fillText('游戏设计与游戏化体验', width * 0.5, height * 0.52)
+  ctx.fillText(SITE_NAME, width * 0.5, height * 0.47)
   ctx.fillStyle = '#6f5b43'
-  ctx.font = '30px "Microsoft YaHei", sans-serif'
-  ctx.fillText('学习  ·  实践  ·  案例  ·  研究', width * 0.5, height * 0.78)
+  ctx.font = '34px "Microsoft YaHei", sans-serif'
+  ctx.fillText('游戏设计与游戏化体验', width * 0.5, height * 0.67)
+  ctx.font = '26px "Microsoft YaHei", sans-serif'
+  ctx.fillText('学习  ·  实践  ·  案例  ·  研究', width * 0.5, height * 0.81)
 }
 
-// 显示器：课程页面，左侧目录 + 右侧进度条。
+// A static pixel-art wallpaper, visible through the glass during the camera move.
 export const paintMonitor: Paint = (ctx, width, height) => {
   const sky = ctx.createLinearGradient(0, 0, 0, height)
-  sky.addColorStop(0, '#f4efe6')
-  sky.addColorStop(1, '#ece2d2')
+  sky.addColorStop(0, '#b9c1ca')
+  sky.addColorStop(0.68, '#f3d5b9')
+  sky.addColorStop(1, '#ffe6c1')
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, width, height)
-
-  ctx.fillStyle = '#3f352b'
-  ctx.fillRect(0, 0, width, 26)
-  ctx.fillStyle = '#e9dcc6'
-  for (let dot = 0; dot < 3; dot += 1) {
+  ctx.fillStyle = 'rgba(255,249,228,0.64)'
+  for (const [x, y] of [[112, 183], [709, 94], [590, 244]]) {
+    ctx.fillRect(x, y, 111, 8)
+    ctx.fillRect(x + 20, y - 8, 69, 8)
+    ctx.fillRect(x + 36, y - 16, 30, 8)
+  }
+  for (const [layer, color] of ['#b5aea0', '#85938a', '#566f67'].entries()) {
+    ctx.fillStyle = color
+    for (let x = 0; x < width; x += 9) {
+      const edge = Math.abs(x / width - 0.5) * 2
+      const ridge = 26 + 102 * edge ** 2 + 15 * Math.sin(x * 0.023 + layer) + 7 * Math.sin(x * 0.071)
+      const rise = Math.max(0, Math.round((ridge - layer * 29) / 9) * 9)
+      ctx.fillRect(x, height - rise, 9, rise)
+    }
+  }
+  ctx.save()
+  ctx.translate(width / 2, height * 0.5)
+  ctx.fillStyle = '#5b5352'
+  ctx.strokeStyle = '#5b5352'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 8
+  ctx.beginPath()
+  ctx.moveTo(-45, -38)
+  ctx.bezierCurveTo(-78, -39, -80, -5, -86, 30)
+  ctx.bezierCurveTo(-91, 64, -61, 66, -38, 30)
+  ctx.lineTo(38, 30)
+  ctx.bezierCurveTo(61, 66, 91, 64, 86, 30)
+  ctx.bezierCurveTo(80, -5, 78, -39, 45, -38)
+  ctx.closePath()
+  ctx.stroke()
+  ctx.fillRect(-58, -8, 33, 9)
+  ctx.fillRect(-46, -20, 9, 33)
+  for (const [x, y] of [[32, -4], [46, 10], [46, -18], [60, -4]]) {
     ctx.beginPath()
-    ctx.arc(16 + dot * 14, 13, 4, 0, Math.PI * 2)
+    ctx.arc(x, y, 5.5, 0, Math.PI * 2)
     ctx.fill()
   }
-
-  ctx.fillStyle = '#e2d6c3'
-  ctx.fillRect(0, 26, width * 0.26, height - 26)
-  ctx.fillStyle = '#b7a58b'
-  for (let row = 0; row < 6; row += 1) ctx.fillRect(width * 0.04, 52 + row * 30, width * (0.16 - (row % 3) * 0.03), 8)
-
-  ctx.fillStyle = '#4a3f33'
-  ctx.fillRect(width * 0.32, 52, width * 0.3, 16)
-  ctx.fillStyle = '#c9b79b'
-  for (let row = 0; row < 5; row += 1) ctx.fillRect(width * 0.32, 88 + row * 22, width * (0.56 - (row % 2) * 0.14), 8)
-
-  ctx.fillStyle = '#d9cdb8'
-  ctx.fillRect(width * 0.32, height - 74, width * 0.56, 14)
-  ctx.fillStyle = '#8f9a80'
-  ctx.fillRect(width * 0.32, height - 74, width * 0.38, 14)
-  ctx.fillStyle = '#b86a4c'
-  ctx.fillRect(width * 0.32, height - 44, width * 0.2, 26)
+  ctx.restore()
 }

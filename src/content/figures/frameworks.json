@@ -1,0 +1,301 @@
+{
+  "double-diamond": {
+    "width": 936,
+    "height": 453,
+    "alt": "两个相连的菱形，依次经过发现、定义、发展方案和交付验证",
+    "caption": "第一个钻石用来弄清问题，第二个钻石用来探索和筛选方案。",
+    "source": { "label": "Design Council 原图", "href": "https://www.designcouncil.org.uk/resources/framework-for-innovation/" },
+    "license": { "label": "CC BY 4.0", "href": "https://creativecommons.org/licenses/by/4.0/" }
+  },
+  "mda-perspectives": {
+    "width": 936,
+    "height": 270,
+    "alt": "设计者从左向右看机制、动态与体验，玩家从右向左由体验逐步理解机制",
+    "caption": "设计者从机制推演动态与体验，玩家通常从体验逐步理解动态和机制。",
+    "source": { "label": "Hunicke、LeBlanc 与 Zubek（2004），第 2 页图示", "href": "https://users.cs.northwestern.edu/~hunicke/pubs/MDA.pdf#page=2" }
+  },
+  "six-d-framework": {
+    "width": 616,
+    "height": 758,
+    "alt": "6D 的六个步骤依次为明确项目目标、定义目标行为、了解玩家、设计活动循环、检查趣味和选择工具",
+    "caption": "6D 从明确目标、行为和参与者开始，再安排活动循环、检查趣味，最后选择工具。",
+    "source": { "label": "Bolat（2023）图 1，据 Werbach 与 Hunter 的框架整理", "href": "https://www.istes.org/public/seeder/books/files/5edc58c3e64355a6642f7084f7a5c027.pdf#page=113" },
+    "license": { "label": "CC BY-NC-SA 4.0", "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/" }
+  },
+  "input-action-state": {
+    "width": 1266,
+    "height": 608,
+    "alt": "按空格发出起跳请求。角色在地面时执行跳跃并进入腾空状态。在空中按键不触发新起跳，落地后可以再跳",
+    "caption": "课程示意 · 同样按空格，角色是否起跳取决于当前状态和地面起跳规则。"
+  },
+  "design-pillar-example": {
+    "width": 1266,
+    "height": 608,
+    "alt": "以快速重试为设计支柱，界面直接显示重试，规则恢复回合起点，流程跳过重复说明",
+    "caption": "课程示意 · 把「失败后可以快速重试」落实为入口、状态恢复和操作步骤，再用一次重试检验。"
+  },
+  "game-element-questions": {
+    "width": 1379,
+    "height": 368,
+    "alt": "猜拳五要素：两人参与，目标是赢下本轮，行动是各出一种手势，同时亮拳后按克制规则判定胜、负或平局",
+    "caption": "课程示意 · 用猜拳的一轮行动串起玩家、目标、行动、规则与结果。"
+  },
+  "core-play-loop": {
+    "width": 1379,
+    "height": 380,
+    "alt": "发现缺少材料、采集木材、获得材料并制作工具、新工具提高下一轮采集效率",
+    "caption": "课程示意 · 循环的关键是这一轮的结果改变了下一轮的行动条件。"
+  },
+  "challenge-rhythm": {
+    "width": 1379,
+    "height": 708,
+    "alt": "六个关卡的假设挑战等级依次为一、二、三、二、四、五，第四关留有缓冲",
+    "caption": "课程示意 · 第四关降低了挑战，给玩家练习和喘息的时间。等级是设计假设。"
+  },
+  "growth-curves": {
+    "width": 1379,
+    "height": 708,
+    "alt": "从数值十出发，线性每级加五，指数每级乘一点五，饱和增长逐步接近四十",
+    "caption": "课程示意 · 固定增量、固定增长比例和逐渐接近上限，会放大成不同的后期节奏。"
+  },
+  "balance-feedback-loops": {
+    "width": 1379,
+    "height": 409,
+    "alt": "上图每轮乘一点二，逐步放大变化。下图每轮补足缺口的百分之四十，从五十逐渐接近目标一百",
+    "caption": "课程示意 · 正反馈放大变化，负反馈让数值接近目标。两条曲线各有自己的起点。"
+  },
+  "resource-stock-flow": {
+    "width": 1379,
+    "height": 336,
+    "alt": "库存初始二十，每轮流入八、流出五，三轮后的库存分别为二十三、二十六、二十九",
+    "caption": "课程示意 · 库存是当前剩余量，流入和流出是每轮发生的变化。"
+  },
+  "formal-elements": {
+    "width": 1379,
+    "height": 525,
+    "alt": "同一场营地游戏按八个形式要素拆开，依次是玩家、目标、程序、规则、资源、冲突、边界和结果",
+    "caption": "课程示意 · 用营地任务检查规则以外还要写清的程序、冲突、边界和结果。"
+  },
+  "compare-design-frameworks": {
+    "width": 1379,
+    "height": 370,
+    "alt": "形式要素检查规则有没有说清，MDA 追踪机制怎么改变玩家行为，设计四元组检查声画、故事、技术和玩法能否彼此支持",
+    "caption": "课程示意 · 分析营地原型时，先判断问题出在哪，再选合适的框架。"
+  },
+  "prototype-camp-cycle": {
+    "width": 1379,
+    "height": 344,
+    "alt": "给营地初始库存，玩家在采集和建造中选择，结算回合并更新库存，三轮后检查结果",
+    "caption": "课程示意 · 最小可玩原型只保留起点、选择、库存反馈和结束条件，用它检验玩家能否看懂取舍。"
+  },
+  "gdd-one-page": {
+    "width": 1379,
+    "height": 452,
+    "alt": "一页内依次写下营地设计目标、采集与库存的具体规则、结果如何显示及怎样验收",
+    "caption": "课程示意 · 一份可用的设计文档让另一位同学可以据此实现和测试。"
+  },
+  "level-trigger-plan": {
+    "width": 1379,
+    "height": 373,
+    "alt": "从营地入口到河岸入口，首次进入河岸触发采集提示，前往河岸资源点成功采集后完成教学",
+    "caption": "课程示意 · 将触发位置、进入条件和完成教学的事件标在同一条关卡路线。"
+  },
+  "gathering-interaction": {
+    "width": 1379,
+    "height": 529,
+    "alt": "点击采集后先检查条件，成功分支更新库存并反馈，失败分支给原因并回到等待输入",
+    "caption": "课程示意 · 同一个操作可能对应两种反馈，文档需要说明每一条分支返回哪里。"
+  },
+  "prototype-iteration": {
+    "width": 1379,
+    "height": 380,
+    "alt": "依次记录卡点、提出假设、只修改一种提示、重新完成同一任务，再判断是否保留变化",
+    "caption": "课程示意 · 把反馈拆成不同步骤属于待验证的改动，测试后才有证据判断效果。"
+  },
+  "evaluation-evidence": {
+    "width": 1379,
+    "height": 370,
+    "alt": "把到访和完成情况、操作体验和学习结果分成三条证据线，再用新场景与延迟任务看迁移和保持",
+    "caption": "课程示意 · 参与、体验、学习各回答一个不同的问题，评估时可以组合它们。"
+  },
+  "museum-simulation": {
+    "width": 1379,
+    "height": 368,
+    "alt": "玩家分配保护预算并调整环境，系统记录藏品状态与预算，规则更新进度和风险，最后比较策略并解释取舍",
+    "caption": "教学模拟示意 · 观察、判断、决策和复盘构成练习流程。"
+  },
+  "backward-learning": {
+    "width": 1379,
+    "height": 368,
+    "alt": "逆向设计先确定能预测和解释库存的目标，再用不同初值的库存题评价，最后安排观察结算和无提示练习",
+    "caption": "课程示意 · 以营地库存为例，先确定学习结果和评价证据，再安排练习。",
+    "source": {
+      "label": "Wiggins 与 McTighe，Understanding by Design",
+      "href": "https://files.ascd.org/staticfiles/ascd/pdf/siteASCD/publications/UbD_WhitePaper0312.pdf#page=2"
+    }
+  },
+  "risk-choice": {
+    "width": 1379,
+    "height": 336,
+    "alt": "稳定路线固定得四分，冒险路线各有一半机会加十分或扣两分，两者期望都是四分",
+    "caption": "课程示意 · 平均收益相同的两条路线，最差结果和波动幅度可以不同。"
+  },
+  "camp-inventory-ledger": {
+    "width": 1379,
+    "height": 336,
+    "alt": "初始粮食为六，采集后结算为七，建设后结算为三，最后采集后结算为四",
+    "caption": "课程示意 · 先计算行动变化，再扣每轮的居民消耗。"
+  },
+  "camp-route-layout": {
+    "width": 1379,
+    "height": 494,
+    "alt": "营地连通河岸主路径，河岸岔路连接山坡地标与可选洞穴，探索后可沿途返回",
+    "caption": "课程示意 · 节点图先确定区域如何连接，路宽、距离和可见性还要放进白盒检查。"
+  },
+  "sdt-needs": {
+    "width": 1305,
+    "height": 764,
+    "alt": "自主感、胜任感与关系感三项需要分别指向有意愿的动机和福祉",
+    "caption": "自我决定理论中的三项基本心理需要。图里的三个箭头表示需求与动机及福祉的关系。",
+    "source": {
+      "label": "Richard M. Ryan 自我决定理论演讲图，第 11 页",
+      "href": "https://eras.org.sg/wp-content/uploads/2018/11/Professor-Richard-Ryan-Presentation-Slides.pdf#page=11"
+    }
+  },
+  "gestalt-grouping": {
+    "width": 397,
+    "height": 286,
+    "alt": "六组知觉分组图案分别示范相似、接近、连接、良好延续、共同运动和共同区域",
+    "caption": "依次观察 A 的形状、B 的距离、C 的连接、D 的线条走向、E 的运动方向和 F 的外框。",
+    "source": {
+      "label": "Roelfsema 与 Houtkamp（2011）图 1",
+      "href": "https://link.springer.com/article/10.3758/s13414-011-0200-0#Fig1"
+    },
+    "license": {
+      "label": "CC BY-NC 2.0",
+      "href": "https://creativecommons.org/licenses/by-nc/2.0/"
+    }
+  },
+  "prospect-value": {
+    "width": 720,
+    "height": 621,
+    "alt": "横轴以参考点划分损失和收益，纵轴表示主观价值，损失侧在参考点附近比收益侧更陡峭",
+    "caption": "参考点位于交叉处。图用斜率说明同样大小的损失和收益可能带来不同感受。",
+    "source": {
+      "label": "Kahneman 与 Tversky（1979）图 3",
+      "href": "https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Behavioral_Decision_Theory/Kahneman_Tversky_1979_Prospect_theory.pdf#page=17"
+    }
+  },
+  "bartle-player-types": {
+    "width": 1059,
+    "height": 540,
+    "alt": "横轴从玩家到游戏世界，纵轴从互动到施加行动，四个象限为社交者、探索者、竞争支配倾向和成就者",
+    "caption": "Bartle 的四象限来自早期多人文字游戏，可以先看关注对象，再看参与方式。",
+    "source": {
+      "label": "Richard Bartle 原论文，第 7 页兴趣图",
+      "href": "https://courses.edx.org/assets/courseware/v1/7cba99db738376acb0098e2d9196e15f/asset-v1%3ARITx%2BGAME102x%2B1T2017%2Btype%40asset%2Bblock/hcds.pdf#page=7"
+    }
+  },
+  "qf-player-motivation": {
+    "width": 1400,
+    "height": 568,
+    "alt": "Quantic Foundry 框架有六组动机，每组各有两个子动机",
+    "caption": "同一位玩家可以同时重视多个动机。六组标题下各列出两个具体子动机。",
+    "source": {
+      "label": "Quantic Foundry 玩家动机模型参考图，第 3 页",
+      "href": "https://quanticfoundry.com/wp-content/uploads/2019/04/Gamer-Motivation-Model-Reference.pdf#page=3"
+    }
+  },
+  "flow-challenge-skill": {
+    "width": 1200,
+    "height": 1200,
+    "alt": "挑战为纵轴、技能为横轴。高挑战与相对高的技能位于心流区，挑战高而技能低接近焦虑，反过来接近放松或无聊",
+    "caption": "心流位置在右上方。模型同时展示挑战与技能关系可能对应的其他体验。",
+    "source": {
+      "label": "Oliverbeatson 绘，Wikimedia Commons",
+      "href": "https://commons.wikimedia.org/wiki/File:Challenge_vs_skill.svg"
+    },
+    "license": {
+      "label": "公有领域",
+      "href": "https://commons.wikimedia.org/wiki/File:Challenge_vs_skill.svg#Licensing"
+    }
+  },
+  "yee-motivation": {
+    "width": 968,
+    "height": 440,
+    "alt": "Yee 动机框架分为成就、社交和沉浸三组，并在三组下列出十个子动机",
+    "caption": "成就、社交和沉浸来自 MMORPG 玩家调查，可以同时出现在同一个人身上。",
+    "source": {
+      "label": "Nick Yee（2006）表 1",
+      "href": "https://www.nickyee.com/pubs/Yee%20-%20Motivations%20%282006%29.pdf#page=2"
+    }
+  },
+  "metacognition-levels": {
+    "width": 813,
+    "height": 372,
+    "alt": "对象层向元认知层提供监控信息，元认知层用控制改变对象层的活动",
+    "caption": "先发现自己在哪里卡住，再改变做法。两支箭头区分获取信息和调节行动。",
+    "source": {
+      "label": "Nelson 与 Narens（1994）图 1.1",
+      "href": "https://sites.socsci.uci.edu/~lnarens/1994/Nelson%26Narens_Book%20Chapter_1994.pdf#page=11"
+    }
+  },
+  "self-regulation-cycle": {
+    "width": 1000,
+    "height": 425,
+    "alt": "前瞻、执行与自我反思依次相连，自我反思回到下一轮的前瞻",
+    "caption": "开始前定目标，过程中查看进展，结束后反思并调整下一轮。",
+    "source": {
+      "label": "Panadero（2017）图 2 上部，据 Zimmerman（2000）",
+      "href": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00422/full"
+    },
+    "license": {
+      "label": "CC BY 4.0",
+      "href": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "elemental-tetrad": {
+    "width": 780,
+    "height": 758,
+    "alt": "设计四元组的菱形将较容易被玩家感知的美学放上方，技术在下方，机制与故事在两侧，四者彼此相连",
+    "caption": "线条表示元素会彼此影响。上下位置表示玩家更容易或更难直接感知。",
+    "source": {
+      "label": "拜罗伊特大学课件，第 8 页，据 Jesse Schell（2008）",
+      "href": "https://medienwissenschaft.uni-bayreuth.de/wp-content/uploads/assets/Koubek/forschung/KoubekSpieleontologie.pdf#page=8"
+    }
+  },
+  "gameflow-model": {
+    "width": 810,
+    "height": 522,
+    "alt": "GameFlow 周围有专注、挑战、玩家技能、清晰目标、反馈、控制、沉浸和社会互动八个评价维度",
+    "caption": "GameFlow 把游戏愉悦体验拆成八个可检查的维度。",
+    "source": {
+      "label": "Kaplan 与 Coşgun（2025）图 1，据 Sweetser 与 Wyeth（2005）",
+      "href": "https://www.silc.fhn-shu.com/issues/2025-2/SILC_2025_Vol_13_Issue_2_138-161_24.pdf#page=5"
+    },
+    "license": {
+      "label": "CC BY 4.0",
+      "href": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "octalysis-drives": {
+    "width": 900,
+    "height": 900,
+    "alt": "八角图依次显示使命感、成就、创意与反馈、拥有、社交、稀缺、未知和规避",
+    "caption": "八个角对应八种核心驱动力。可以用它找设计思路，再用测试判断玩家的真实反应。",
+    "source": {
+      "label": "The Octalysis Group 框架原图",
+      "href": "https://octalysisgroup.com/octalysis-framework/"
+    }
+  },
+  "lm-gm-map": {
+    "width": 1239,
+    "height": 630,
+    "alt": "论文把示范、反思、反馈等学习机制放在左侧，把角色扮演、资源管理、奖励等游戏机制放在右侧",
+    "caption": "设计时先看学习者需要做什么，再挑能让这项活动实际发生的游戏机制。",
+    "source": {
+      "label": "Arnab 等（2015）图 2，TU/e 机构库收录版本",
+      "href": "https://pure.tue.nl/ws/portalfiles/portal/7993683/708440109437296.pdf#page=5"
+    }
+  }
+}

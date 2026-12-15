@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { soundEffectsEnabled, useSoundEffects } from '../soundEffects'
+import type { CapsuleSound } from './timeline'
 
 function impactSample(context: AudioContext, pitch: number) {
   const rate = context.sampleRate
@@ -40,10 +41,43 @@ function rollSample(context: AudioContext) {
   return buffer
 }
 
+function mechanismSample(context: AudioContext, kind: 'turn' | 'lift' | 'open' | 'paper') {
+  const strikes = kind === 'turn' ? [0, 0.105, 0.215, 0.335, 0.472, 0.601] : [0, 0.027]
+  const length = kind === 'turn' ? 0.68 : kind === 'open' ? 0.12 : kind === 'lift' ? 0.56 : 0.46
+  const rate = context.sampleRate
+  const buffer = context.createBuffer(1, Math.ceil(rate * length), rate)
+  const samples = buffer.getChannelData(0)
+  let low = 0
+  let tooth = 0
+  for (let index = 0; index < samples.length; index += 1) {
+    const t = index / rate
+    const noise = Math.random() * 2 - 1
+    low += (noise - low) * 0.16
+    if (kind === 'lift') {
+      const envelope = Math.sin(Math.PI * t / length) ** 2
+      samples[index] = low * envelope * (0.37 + Math.sin(t * 72) ** 2 * 0.25)
+      continue
+    }
+    if (kind === 'paper') {
+      const drag = Math.min(1, t * 24) * (1 - t / length) ** 1.4
+      samples[index] = (noise - low) * drag * (0.12 + 0.24 * Math.sin(t * 61) ** 2 + 0.17 * Math.sin(t * 107) ** 2)
+      continue
+    }
+    if (tooth < strikes.length - 1 && t >= strikes[tooth + 1]) tooth += 1
+    const since = t - strikes[tooth]
+    const grit = (noise - low) * Math.exp(-since * (kind === 'open' ? 235 : 118))
+    const knock = Math.sin(since * Math.PI * (kind === 'open' ? 2040 : 590)) * Math.exp(-since * 117)
+    samples[index] = (grit * 0.69 + knock * 0.24) * Math.min(1, since * 3100) * (0.6 + tooth * 0.065)
+  }
+  return buffer
+}
+
 type Sound = {
   context: AudioContext
   taps: AudioBuffer[]
-  roll: AudioBuffer
+  clips: Record<Exclude<CapsuleSound, 'tap'>, AudioBuffer>
+  playing: Set<AudioBufferSourceNode>
+  revision: number
   lastTap: number
   lastRoll: { source: AudioBufferSourceNode; gain: GainNode } | null
   output: GainNode
@@ -69,8 +103,12 @@ export function useCapsuleSound() {
         const context = new Context()
         const output = context.createGain()
         output.connect(context.destination)
-        sound.current = { context, taps: [0.89, 1.02, 1.13].map((pitch) => impactSample(context, pitch)),
-          roll: rollSample(context), lastTap: -Infinity, lastRoll: null, output }
+        sound.current = {
+          context, taps: [0.89, 1.02, 1.13].map((pitch) => impactSample(context, pitch)),
+          clips: { turn: mechanismSample(context, 'turn'), roll: rollSample(context), drop: impactSample(context, 0.62),
+            lift: mechanismSample(context, 'lift'), open: mechanismSample(context, 'open'), paper: mechanismSample(context, 'paper') },
+          playing: new Set(), revision: 0, lastTap: -Infinity, lastRoll: null, output,
+        }
       }
       const player = sound.current
       if (player.context.state !== 'running') {
@@ -92,19 +130,21 @@ export function useCapsuleSound() {
     }
   }, [])
 
-  return useCallback(function play(kind: 'tap' | 'roll', strength: number) {
+  const play = useCallback(function play(kind: CapsuleSound, strength: number) {
     const player = sound.current
     if (!player || !soundEffectsEnabled()) return
     if (player.context.state !== 'running') {
-      if (kind === 'roll' && player.resume) {
+      if (kind !== 'tap' && player.resume) {
         const requested = performance.now()
+        const revision = player.revision
         void player.resume.then(() => {
-          if (sound.current === player && player.context.state === 'running' && performance.now() - requested < 260) play(kind, strength)
+          if (sound.current === player && player.revision === revision && player.context.state === 'running'
+            && performance.now() - requested < 260) play(kind, strength)
         })
       }
       return
     }
-    const { context, output, taps, roll, lastRoll, lastTap } = player
+    const { context, output, taps, clips, lastRoll, lastTap } = player
     const now = context.currentTime
     if (kind === 'tap' && now - lastTap < 0.036) return
 
@@ -116,21 +156,36 @@ export function useCapsuleSound() {
       source.buffer = taps[Math.floor(Math.random() * taps.length)]
       source.playbackRate.value = 0.89 + Math.random() * 0.27
       gain.gain.value = strength * 0.63
-    } else {
+    } else if (kind === 'roll') {
       if (lastRoll) {
         lastRoll.gain.gain.setTargetAtTime(0, now, 0.012)
         lastRoll.source.stop(now + 0.05)
       }
-      source.buffer = roll
+      source.buffer = clips.roll
       source.playbackRate.value = 0.93 + Math.random() * 0.26
       gain.gain.value = strength * 0.54
       player.lastRoll = { source, gain }
+    } else {
+      source.buffer = clips[kind]
+      gain.gain.value = strength * 0.63
     }
+    player.playing.add(source)
     source.onended = () => {
       source.disconnect()
       gain.disconnect()
+      player.playing.delete(source)
       if (player.lastRoll?.source === source) player.lastRoll = null
     }
     source.start()
   }, [])
+
+  const stop = useCallback(() => {
+    const player = sound.current
+    if (!player) return
+    player.revision += 1
+    for (const source of player.playing) source.stop()
+    player.playing.clear()
+    player.lastRoll = null
+  }, [])
+  return { play, stop }
 }

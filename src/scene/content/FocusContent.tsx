@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { MediaRoute } from '../../route'
 import { CONTENT_SURFACES } from '../desk/layout'
-import { FRAME_FILL } from '../shots'
+import { FRAME_FILL, LEARNING_FRAME_CLEARANCE, LEARNING_FRAME_FILL } from '../shots'
 import { LabScreen } from './LabScreen'
 import { GraphScreen } from './GraphScreen'
 import { JournalScreen } from './JournalScreen'
@@ -21,11 +21,13 @@ export function hasFocusContent(route: MediaRoute | 'landing'): route is ScreenR
 export function FocusContent({ route, visible, presented = false, current = true }: {
   route: ScreenRoute; visible: boolean; presented?: boolean; current?: boolean
 }) {
-  const ratio = route === 'lab' ? 1.7 : route === 'graph' ? 1.34 : route === 'journal' ? 1.36
+  const ratio = route === 'lab' ? 1.7 : route === 'graph' ? 1.9 : route === 'journal' ? 1.36
     : CONTENT_SURFACES[route][0] / CONTENT_SURFACES[route][1]
-  const fill = route === 'journal' ? 0.73 : FRAME_FILL
+  const fill = route === 'learning' ? LEARNING_FRAME_FILL : route === 'journal' ? 0.73 : FRAME_FILL
   const width = `${fill * 100}vw`
-  const heightLimit = `${fill * ratio * 100}dvh`
+  const heightLimit = route === 'learning'
+    ? `min(${fill * ratio * 100}dvh, max(${ratio * 50}dvh, calc(${ratio * 100}dvh - ${ratio * LEARNING_FRAME_CLEARANCE}px)))`
+    : `${fill * ratio * 100}dvh`
   return (
     <div className="focus-content" data-visible={visible} data-presentation={presented ? route : undefined} data-current={current}
       inert={!visible} aria-hidden={!visible}>

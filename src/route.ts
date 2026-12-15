@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { SITE_BASE } from './site'
 
 export const MEDIA = {
   learning: '系统学习中心',
@@ -15,11 +16,13 @@ export type Route = 'landing' | MediaRoute
 export type Hoverable = MediaRoute | 'gacha'
 
 export function pathOf(route: Route) {
-  return route === 'landing' ? '/' : `/${route}`
+  return route === 'landing' ? SITE_BASE : `${SITE_BASE}${route}`
 }
 
 function getRoute(): Route {
-  const segment = window.location.pathname.split('/')[1]
+  const pathname = window.location.pathname
+  if (!pathname.startsWith(SITE_BASE)) return 'landing'
+  const segment = pathname.slice(SITE_BASE.length).split('/')[0]
   return Object.hasOwn(MEDIA, segment) ? (segment as MediaRoute) : 'landing'
 }
 

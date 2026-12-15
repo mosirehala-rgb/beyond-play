@@ -1,0 +1,38 @@
+:root[data-animated-cursor] {
+  --cursor-default: none;
+  --cursor-pointer: none;
+  --cursor-text: none;
+}
+
+.site-cursor-layer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.site-cursor-position img {
+  display: none;
+  position: absolute;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+:root[data-animated-cursor="arrow"] .site-cursor-position [data-kind="arrow"] {
+  display: block;
+  left: calc(-1px * var(--cursor-arrow-x));
+  top: calc(-1px * var(--cursor-arrow-y));
+}
+
+:root[data-animated-cursor="link"] .site-cursor-position [data-kind="link"] {
+  display: block;
+  left: calc(-1px * var(--cursor-link-x));
+  top: calc(-1px * var(--cursor-link-y));
+}
+
+:root[data-animated-cursor="text"] .site-cursor-position [data-kind="text"] {
+  display: block;
+  left: calc(-1px * var(--cursor-text-x));
+  top: calc(-1px * var(--cursor-text-y));
+}

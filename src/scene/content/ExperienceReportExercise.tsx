@@ -1,16 +1,20 @@
 import { useState, type FormEvent } from 'react'
+import { reportImages } from '../../content/cases'
 import { getPractice, savePractice, worksheetId } from '../../content/learningArchive'
+import { CasePhoto } from './CaseArt'
 import { usePracticeSource } from './ExperimentSave'
 
 const cases = [
   {
     title: '展馆导览 · 首次寻找实验台',
+    image: reportImages.lab,
     task: '首次参观者从课程页出发，找到实验台并完成一轮练习。',
     observation: '3 名参观者中有 2 名在目录与桌面之间反复切换，其中 1 名完成了任务。',
     quote: '“我以为实验入口就在目录里。”',
   },
   {
     title: '知识卡片 · 收藏后从手账找回',
+    image: reportImages.journal,
     task: '首次使用收藏功能的参观者保存一张知识卡，再从手账打开它。',
     observation: '4 名参观者中有 3 名在点击收藏后又点了一次，2 名从手账打开了知识卡。',
     quote: '“我看见星星变亮了，但不知道去哪里找。”',
@@ -78,6 +82,7 @@ export function ExperienceReportExercise() {
           </select>
         </label>
         <div className="course-report-evidence">
+          <CasePhoto image={selected.image} />
           <p><strong>任务情境</strong> {selected.task}</p>
           <p><strong>模拟观察</strong> {selected.observation}</p>
           <p><strong>玩家自述</strong> {selected.quote}</p>
