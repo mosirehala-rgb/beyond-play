@@ -1,0 +1,294 @@
+:root {
+  --handwritten-font: "Ma Shan Zheng", "STXingkai", "华文行楷", "Kaiti SC", KaiTi, STKaiti, cursive;
+  color-scheme: dark;
+  color: #faedda;
+  background: #1c1714;
+  font: 1rem/1.65 system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+button { font: inherit; cursor: pointer; }
+a { color: inherit; }
+h1, p { margin: 0; }
+:focus-visible { outline: 2px solid #edb77f; outline-offset: 5px; }
+.knowledge-room { --projection-level: 0; }
+
+/* 米白墙面上叠一层光幕照亮的暗墙，进出资源库时一起渐变。 */
+.scene {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 82% 76% at 48% 40%, #fffaf0 0%, #f7f0e2 56%, #ede4d5 100%);
+}
+.scene[data-device-hover="true"] canvas { cursor: pointer; }
+.scene-error { position: fixed; inset: auto 1rem 1rem; color: #352f26; text-align: center; }
+.scene[data-projecting="true"] .scene-error { color: #fff4e2; }
+
+.projection-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--projection-level);
+  background:
+    radial-gradient(ellipse 52% 63% at 50% 48%, #4a4034 0%, #362f28 36%, #252320 65%, transparent 100%),
+    radial-gradient(ellipse 93% 81% at 52% 43%, #211e1a 0%, #151517 79%);
+}
+
+/* 整页胶片颗粒：盖在场景和界面之上 */
+.grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  mix-blend-mode: soft-light;
+  opacity: 0.12;
+}
+
+/* 开场宽景上的等待点击：整屏可点，标签贴在下方 */
+.begin {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 7vh;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.begin span {
+  padding: 6px 14px;
+  border: 1px solid rgb(244 240 232 / 0.5);
+  background: #141210;
+  color: #f4f0e8;
+  font: 16px/1.4 ui-monospace, "Cascadia Mono", Consolas, "Courier New", "Microsoft YaHei", monospace;
+  animation: arrive 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.begin span::after {
+  content: '_';
+  margin-left: 6px;
+  animation: blink 1s steps(1) infinite;
+}
+
+.begin:focus-visible { outline: none; }
+.begin:focus-visible span { outline: 2px solid #f4f0e8; outline-offset: 3px; }
+
+@keyframes blink { 50% { opacity: 0; } }
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.desk-navigation {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+
+.desk-navigation[aria-hidden="true"] { opacity: 0; }
+
+.desk-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0.23rem 0.61rem;
+  border: 1px solid rgb(230 199 157 / 0.36);
+  border-radius: 4px;
+  color: #f9ebd4;
+  background: #443124;
+  box-shadow: 0 3px 10px #38241328;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.desk-tag[data-positioned="true"]:is([data-hovered="true"], :focus-visible) { opacity: 1; }
+
+.desk-quick-nav {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset: auto max(0.7rem, env(safe-area-inset-right)) max(0.7rem, env(safe-area-inset-bottom)) auto;
+  color: #f9ebd4;
+  background: #3e2d23;
+  border: 1px solid #9f7958;
+  border-radius: 0.4rem;
+  box-shadow: 0 0.35rem 1.3rem #3c2a2040;
+}
+.desk-quick-nav summary { cursor: pointer; padding: 0.48rem 0.73rem; min-height: 44px; }
+.desk-quick-nav nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.25rem; padding: 0.3rem 0.45rem 0.55rem; }
+.desk-quick-nav :is(a, button) {
+  display: flex; align-items: center; justify-content: flex-start; min-height: 44px; padding: 0.34rem 0.5rem;
+  text-decoration: none; border: 0; border-radius: 0.25rem; background: #554034; color: #fff3dd; font-size: 0.87rem;
+}
+.desk-quick-nav :is(a, button):hover { background: #6f523a; }
+.scene[data-fallback="true"] .desk-navigation[aria-hidden="false"] {
+  display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.6rem; padding-inline: 1rem;
+}
+.scene[data-fallback="true"] .desk-tag { position: relative; opacity: 1; pointer-events: auto; min-height: 44px; }
+.scene[data-fallback="true"] .desk-quick-nav { display: none; }
+
+@font-face {
+  font-family: "Ma Shan Zheng";
+  src: url('/fonts/ma-shan-zheng-note.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* 扭蛋知识纸条 */
+.gacha-slip-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: clamp(0.75rem, 3vmin, 2rem);
+  animation: fade-in 180ms ease-out both;
+}
+
+.gacha-slip {
+  width: min(43rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(1.2rem, 5vmin, 3rem);
+  border: 1px solid #c9b28e;
+  border-radius: 3px 5px 8px 4px / 5px 3px 4px 6px;
+  background:
+    linear-gradient(176deg, transparent 48%, rgb(99 72 42 / 0.035) 49.6%, rgb(255 253 240 / 0.32) 50.2%, transparent 52%),
+    url('/textures/slip-paper.png') repeat,
+    radial-gradient(ellipse at 34% 20%, #fff4da 0%, #f4e5c7 70%, #e8d2aa 100%);
+  color: #473323;
+  box-shadow: 0 24px 52px rgb(40 26 14 / 0.25), 0 5px 12px rgb(56 38 21 / 0.18), inset 0 1px #fff8e6;
+  font-family: var(--handwritten-font);
+  overflow-wrap: anywhere;
+  animation: slip-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gacha-slip-kicker {
+  margin-bottom: 0.5rem;
+  color: #8c5130;
+  font-size: clamp(1rem, 2.4vmin, 1.25rem);
+  letter-spacing: 0.06em;
+}
+
+.gacha-slip h2 {
+  margin: 0 0 0.8rem;
+  font-size: clamp(1.7rem, 4.7vmin, 2.7rem);
+  font-weight: 400;
+  line-height: 1.22;
+}
+
+.gacha-slip-body { margin-bottom: 0.9rem; font-size: clamp(1.18rem, 2.9vmin, 1.58rem); line-height: 1.55; }
+.gacha-slip-figure { margin: 0 0 0.95rem; text-align: center; }
+
+.gacha-slip-figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: clamp(7.5rem, 34dvh, 16rem);
+  margin-inline: auto;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.gacha-slip-figure figcaption {
+  margin-top: 0.45rem;
+  color: #67452f;
+  font: 0.75rem/1.45 system-ui, sans-serif;
+}
+
+.gacha-slip-figure a { color: inherit; text-underline-offset: 0.15em; }
+.gacha-slip-source { margin-bottom: 0.9rem; color: #745943; font-size: clamp(1rem, 2.05vmin, 1.18rem); }
+.gacha-slip-actions { display: flex; justify-content: flex-end; }
+
+.gacha-slip-actions button {
+  min-height: 44px;
+  padding: 0.2rem 1.1rem;
+  border: 1px solid #8e6244;
+  border-radius: 3px 6px 4px 5px;
+  background: rgb(255 247 228 / 0.45);
+  color: #67452f;
+  font-size: 1.18rem;
+  line-height: 1.25;
+}
+
+.gacha-slip-actions button:hover { background: #fffae9; }
+
+@keyframes fade-in { from { opacity: 0; } }
+
+@keyframes slip-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+
+h1 { font-family: "Songti SC", "Noto Serif CJK SC", SimSun, serif; }
+h1:focus { outline: none; }
+
+.room-header {
+  color: #352f26;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem) 1.6rem;
+}
+
+.room-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(253 248 237 / 0.94), rgb(253 248 237 / 0.74) 52%, transparent);
+  opacity: calc(1 - var(--projection-level));
+}
+
+.knowledge-room[data-dimmed="true"] .room-header { color: #fff4e2; }
+
+.room-header h1 { font-size: 1.35rem; transition: opacity 180ms ease-out; }
+.room-header h1[data-arrived="false"] { opacity: 0; }
+.room-header a { padding: 0.35rem 0.2rem; text-underline-offset: 0.25em; }
+.room-controls { display: flex; align-items: center; gap: 0.4rem 0.75rem; flex: 0 0 auto; }
+.room-controls :is(a, button) { min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
+.room-sound {
+  color: inherit; padding-inline: 0.55rem; font-size: 0.82rem; border: 1px solid #9b775b;
+  border-radius: 0.38rem; background: #94744f14;
+}
+.room-sound:hover { background: #b895682d; }
+.room-sound[aria-pressed="false"] { color: #705c49; }
+.knowledge-room[data-dimmed="true"] .room-sound[aria-pressed="false"] { color: #e8d6bf; }
+
+@media (max-width: 680px), (pointer: coarse) {
+  .desk-quick-nav { display: block; }
+  .room-header { padding: max(0.5rem, env(safe-area-inset-top)) 0.65rem 0.65rem; gap: 0.35rem; }
+  .room-header h1 { font-size: clamp(1rem, 4vw, 1.2rem); line-height: 1.2; }
+  .room-controls { gap: 0.4rem; font-size: 0.84rem; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .room-header { padding-block: 0.25rem 0.5rem; }
+  .room-header h1 { font-size: 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-navigation, .room-header h1 { transition: none; }
+  .begin span, .begin span::after { animation: none; }
+  .gacha-slip-layer, .gacha-slip { animation: none; }
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在工作台上学习游戏设计，体验规则实验并检索百科正文。">
+  <title>游戏设计与游戏化体验</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="knowledge.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"></span>游戏设计与游戏化体验</a>
+      <a id="home-link" class="back-link" href="#" hidden>返回工作台</a>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section id="desk-view" data-view aria-labelledby="desk-title">
+      <h1 id="desk-title" class="sr-only">游戏设计与游戏化体验工作台</h1>
+      <figure class="desk">
+        <div class="scene">
+          <img src="desk-scene.png" width="1672" height="941" alt="暖灯下的工作台，投影仪在电脑左侧，旁边是游戏机、知识图谱和手账。">
+          <nav class="devices" aria-label="工作台设备">
+            <a class="device computer" href="#C02-L01" aria-label="电脑：打开 2.1 规则与机制">
+              <span class="device-icon monitor" aria-hidden="true"></span>
+              <span><strong>电脑</strong><small>课程学习</small></span>
+            </a>
+            <a class="device projector" href="#resources" aria-label="投影仪：打开资源库">
+              <span class="device-icon reel" aria-hidden="true"></span>
+              <span><strong>投影仪</strong><small>资源库</small></span>
+            </a>
+          </nav>
+        </div>
+        <figcaption>点击电脑学习课程，或用投影仪检索百科。</figcaption>
+      </figure>
+    </section>
+
+    <section id="lesson-view" class="lesson-layout" data-view aria-labelledby="lesson-title" hidden>
+      <div class="lesson-intro">
+        <p class="section-label">课程学习 / 游戏机制与玩法</p>
+        <h1 id="lesson-title" tabindex="-1">2.1 规则与机制</h1>
+        <p class="lead">如果输掉猜拳才可以获得积分，你会怎么出拳？</p>
+        <div class="lesson-notes">
+          <h2>从一次出拳看规则与机制</h2>
+          <p>你点下按钮是输入操作，出拳是与系统互动的方式，克制关系和得分条件由规则规定。回合和累计积分记录了当前状态。</p>
+          <p>两组使用相同的出拳选项和胜负判定。试着比较计分规则改变后，哪种出拳能帮你得分。</p>
+        </div>
+      </div>
+
+      <div class="paper experiment" aria-labelledby="experiment-title">
+        <h2 id="experiment-title">猜拳实验</h2>
+        <p class="muted">每组 3 回合，电脑依次出石头、剪刀、布。平局均得 0 分。</p>
+        <div class="scoreboard" aria-label="累计积分">
+          <div class="score current" id="score-a-card">
+            <span>A 组 · 胜利得分</span>
+            <strong><span id="score-a">0</span> <small>分</small></strong>
+          </div>
+          <div class="score" id="score-b-card">
+            <span>B 组 · 失败得分</span>
+            <strong><span id="score-b">0</span> <small>分</small></strong>
+          </div>
+        </div>
+
+        <div id="round" class="round">
+          <div class="round-header">
+            <p id="round-label" class="round-label" tabindex="-1">A 组 · 第 1 / 3 回合</p>
+            <p id="round-rule" class="round-rule">胜利 +1 分</p>
+          </div>
+          <p class="opponent">电脑出 <span id="computer-move">石头</span></p>
+          <fieldset id="moves" class="moves">
+            <legend class="sr-only">请选择你的出拳</legend>
+            <button class="move" type="button" data-move="rock"><span aria-hidden="true">✊</span>石头</button>
+            <button class="move" type="button" data-move="scissors"><span aria-hidden="true">✌</span>剪刀</button>
+            <button class="move" type="button" data-move="paper"><span aria-hidden="true">✋</span>布</button>
+          </fieldset>
+        </div>
+
+        <div id="feedback" class="feedback" role="status" aria-atomic="true">
+          <p id="feedback-title" class="feedback-title"></p>
+          <p id="feedback-detail" class="feedback-detail"></p>
+        </div>
+        <button id="advance" class="primary" type="button" hidden>下一回合</button>
+        <button id="restart" class="primary" type="button" hidden>再做一次</button>
+      </div>
+    </section>
+
+    <section id="search-view" class="paper search-panel" data-view aria-labelledby="search-title" hidden>
+      <p class="section-label">投影仪</p>
+      <h1 id="search-title" tabindex="-1">资源库</h1>
+      <form id="search-form" role="search" aria-label="检索百科">
+        <label class="sr-only" for="search-input">知识点名称或编号</label>
+        <div class="search-controls">
+          <input id="search-input" type="search" placeholder="搜索「游戏的构成要素」" autocomplete="off" enterkeyhint="search">
+          <button class="primary" type="submit">搜索</button>
+        </div>
+      </form>
+      <p id="search-status" class="search-status muted" role="status"></p>
+      <ul id="search-results" class="search-results"></ul>
+    </section>
+
+    <section id="knowledge-view" class="knowledge-layout" data-view aria-labelledby="knowledge-title" hidden>
+      <nav class="breadcrumbs" aria-label="正文位置">
+        <a href="#resources">资源库</a><span aria-hidden="true">/</span><span id="knowledge-category"></span>
+      </nav>
+      <article class="paper knowledge-article" id="knowledge-article">
+        <p id="knowledge-id" class="section-label"></p>
+        <h1 id="knowledge-title" tabindex="-1"></h1>
+        <p class="knowledge-summary" id="knowledge-intro"></p>
+        <div id="knowledge-body"></div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+[
+  {
+    "id": "KN035",
+    "question": "只想挖一块矿，怎么就玩了两小时？",
+    "diagram": {
+      "layout": "loop",
+      "label": "采矿循环。发现新矿后，带着升级的工具再次挖矿。",
+      "steps": [
+        {
+          "key": "mine",
+          "title": "挖矿",
+          "caption": "行动",
+          "image": "mining/strike.svg",
+          "alt": "矿镐敲开岩层，露出青绿色矿石"
+        },
+        {
+          "key": "ore",
+          "title": "获得矿石",
+          "caption": "反馈",
+          "image": "mining/cart.svg",
+          "alt": "挖出的矿石装进了矿车"
+        },
+        {
+          "key": "upgrade",
+          "title": "升级工具",
+          "caption": "成长",
+          "image": "mining/upgrade.svg",
+          "alt": "用矿石强化镐头，一次能挖出更多矿石"
+        },
+        {
+          "key": "explore",
+          "title": "探索新矿",
+          "caption": "新目标",
+          "image": "mining/tunnel.svg",
+          "alt": "轨道通往更深的矿洞，洞内有新的矿脉"
+        }
+      ]
+    },
+    "experiment": {
+      "type": "mining",
+      "costPerLevel": 3,
+      "maxLevel": 20,
+      "maxOre": 10000
+    },
+    "takeaway": "**行动 → 反馈 → 再行动** 这一轮的结果，会改变你下一轮能做什么、想做什么。",
+    "collapseBody": true
+  }
+]

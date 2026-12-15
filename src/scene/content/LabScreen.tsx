@@ -1,0 +1,117 @@
+import { useRef, useState } from 'react'
+import { getKnowledge, getLesson, type LessonId } from '../../content/knowledge'
+import { lessonChapters, useArchive, worksheetId } from '../../content/learningArchive'
+import { JournalLink } from './ArchiveControls'
+import { CourseExperiment, experimentForLesson, experimentIds, experimentTypes } from './Experiments'
+import { FocusLink, LessonLink, useAnchor, useContentHeading } from './FocusLinks'
+import { FilterRow } from './FilterRow'
+
+const normalize = (value: string) => value.normalize('NFKC').toLowerCase()
+
+const catalog = experimentIds.flatMap((id) => {
+  const lesson = getLesson(id)
+  const experiment = experimentForLesson(id)
+  if (!lesson || !experiment) return []
+
+  const chapter = lesson.number.split('.')[0]
+  const chapterTitle = lessonChapters[Number(chapter)]
+  const topics = lesson.nodeIds.flatMap((nodeId) => {
+    const node = getKnowledge(nodeId)
+    return node ? [nodeId, node.title, node.english, ...node.keywords] : []
+  })
+  const { title, type, description } = experiment
+  const searchText = normalize([id, lesson.number, title, experimentTypes[type], description, lesson.title,
+    chapterTitle, lesson.objective, ...topics].join(' '))
+  return [{ id, lesson, title, type, description, chapter, chapterTitle, searchText }]
+})
+
+const availableChapters = [...new Set(catalog.map(({ chapter }) => chapter))]
+
+export function LabScreen({ visible }: { visible: boolean }) {
+  const anchor = useAnchor()
+  const selected = catalog.find(({ id }) => id === anchor)
+  const heading = useContentHeading(visible, anchor)
+  const search = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState('')
+  const [type, setType] = useState('')
+  const [chapter, setChapter] = useState('')
+  const [history, setHistory] = useState('')
+  const practices = useArchive().practice
+  const records = new Map<LessonId, number>()
+  for (const { lessonId, id, kind } of practices) {
+    if (kind === 'quiz' || id === worksheetId(lessonId, 'response')) continue
+    records.set(lessonId, (records.get(lessonId) ?? 0) + 1)
+  }
+
+  if (selected) {
+    const count = records.get(selected.id) ?? 0
+    return <div className="reading-view lab-reading">
+      <header>
+        <div className="lab-screen-links">
+          <FocusLink route="lab" href="/lab">返回实验列表</FocusLink>
+          <JournalLink section="practice">查看练习记录</JournalLink>
+        </div>
+        <h2 ref={heading} tabIndex={-1}>{selected.id === 'C02-L01' ? '设计实验室' : selected.title}</h2>
+        {count > 0 && <p className="lab-result-summary">本练习已保存 {count} 条记录</p>}
+      </header>
+      <section className="reading-article" key={selected.id}>
+        <CourseExperiment id={selected.id} />
+        {selected.id !== 'C02-L01' && <p className="lab-lesson-link"><LessonLink id={selected.id} /></p>}
+      </section>
+    </div>
+  }
+
+  const words = normalize(query).trim().split(/\s+/).filter(Boolean)
+  const matches = catalog.filter((entry) => {
+    if (type && entry.type !== type) return false
+    if (chapter && entry.chapter !== chapter) return false
+    if (history && records.has(entry.id) !== (history === 'saved')) return false
+    return words.every((word) => entry.searchText.includes(word))
+  })
+
+  return <div className="reading-view lab-reading">
+    <header className="lab-catalog-heading">
+      <h2 ref={heading} tabIndex={-1}>实验目录</h2>
+      <JournalLink section="practice">查看练习记录</JournalLink>
+    </header>
+    {anchor && <p className="lab-empty">未找到此编号对应的实验，请从目录选择。</p>}
+    <form role="search" aria-label="检索和筛选实验" className="lab-filters" onSubmit={(event) => event.preventDefault()}>
+      <label className="content-select lab-query">搜索实验
+        <input ref={search} type="search" placeholder="实验名称、课程或关联知识" value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)} />
+      </label>
+      <FilterRow label="类型" value={type} onChange={setType}
+        options={Object.entries(experimentTypes).map(([value, label]) => ({ value, label }))} />
+      <FilterRow label="课程章节" value={chapter} onChange={setChapter}
+        options={availableChapters.map((value) => ({ value, label: lessonChapters[Number(value)] }))} />
+      <FilterRow label="练习记录" value={history} onChange={setHistory}
+        options={[{ value: 'saved', label: '有手账记录' }, { value: 'new', label: '无手账记录' }]} />
+      <div className="lab-result-bar">
+        <p className="lab-result-summary" role="status">{matches.length} 项实验与练习</p>
+        {(query || type || chapter || history) && <button type="button" onClick={() => {
+          setQuery('')
+          setType('')
+          setChapter('')
+          setHistory('')
+          search.current?.focus()
+        }}>清除筛选</button>}
+      </div>
+    </form>
+    {matches.length ? <ul className="lab-results" aria-label="实验与练习">
+      {matches.map(({ id, lesson, title, type, description, chapterTitle }) => <li key={id}>
+        <FocusLink route="lab" href={`/lab#${id}`} anchor={id} className="lab-result-link">
+          <span className="lab-result-number">{lesson.number}</span>
+          <span className="lab-result-text">
+            <strong>{title}</strong>
+            <span className="lab-result-meta">
+              <span className="lab-result-type" data-type={type}>{experimentTypes[type]}</span>
+              <span>{title === lesson.title ? chapterTitle : lesson.title}</span>
+              {records.has(id) && <span className="lab-record-mark">有记录</span>}
+            </span>
+            <span className="lab-result-description">{description}</span>
+          </span>
+        </FocusLink>
+      </li>)}
+    </ul> : <p className="lab-empty">没有找到匹配的实验。可换个关键词或清除筛选。</p>}
+  </div>
+}
