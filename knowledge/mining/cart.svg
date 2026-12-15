@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 160" fill="none" stroke="#4c382b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="109" cy="140" rx="89" ry="9" fill="#926332" opacity=".16" stroke="none"/>
+  <path d="m29 135 152-12 17 6-156 13Z" fill="#af7a4c"/>
+  <path d="m49 136-15-6 12-2 15 7m40-3-17-7 13-1 17 7m41-4-15-6 13-1 14 6" fill="#dda460"/>
+  <path d="m23 141 171-14 5 6-175 15Z" fill="#89928b"/>
+  <path d="m30 142 162-13" stroke="#f1e3b7" stroke-width="1.6"/>
+  <!-- The same mineral as the seam, now collected in the cart -->
+  <path fill="#663f32" d="m41 67 72-9 60 3-34 32Z"/>
+  <g stroke="#35483e">
+    <path fill="#59ad98" d="M63 83 51 44l9-10 17 5 14 32Zm61-9 15-35 16-8 10 14-14 31Z"/>
+    <path fill="#98d9ba" d="m51 44 9-10 17 5-12 12Zm88-5 16-8-6 19-13 2Z" stroke-width="1.5"/>
+    <path d="m65 51 12 24m72-25-8 24m8-24 16-5" stroke-width="1.8"/>
+    <path fill="#439a89" d="m84 71 2-42 18-17 18 16 3 37-24 10Z"/>
+    <path fill="#adedd1" d="m86 29 18-17-1 24-17 3Z" stroke-width="1.6"/>
+    <path fill="#73cdb5" d="m104 12 18 16-19 8Z" stroke-width="1.6"/>
+    <path fill="#287566" d="m103 36 19-8 3 37-21 2Z" stroke-width="1.6"/>
+    <path fill="#7bceb4" d="M75 74 69 59l13-11 19 7 8 18Zm27-3 12-19 19-3 12 23Z"/>
+    <path d="m69 59 16 4-3-15m3 15 3 9m27-18 10 8 8-13m-8 13-1 10" stroke-width="1.6"/>
+    <path d="m89 42 2-10 6-5m17 10 4-2m23 12 5-3M57 49l4 9" stroke="#e7ffe3" stroke-width="3"/>
+  </g>
+  <path d="m42 73 97-7 34 3-13 42-28 10-74 6Z" fill="#b86937"/>
+  <path d="m139 66 34 3-13 42-28 10Z" fill="#85452c"/>
+  <path d="m48 92 88-7 31-7m-114 31 80-6 31-8" stroke-width="2"/>
+  <path d="m59 84 28-2m9 0 20-2m-56 16 53-4m-42 21 39-3" stroke="#f4b45f" stroke-width="2"/>
+  <path d="m69 87 14-1m17 11 15-1m-40 6 13-1m60-9 12-4" stroke="#86432a" stroke-width="1.5"/>
+  <path fill="#697876" d="m48 75 11-1 13 50-12 1Zm76-5 12-1-7 51-11 1Z"/>
+  <path d="m54 79 10 42m63-46-6 42" stroke="#bec7ab" stroke-width="2"/>
+  <path d="m36 66 104-8 38 1-2 11-34 6-103 6Z" fill="#718382"/>
+  <path d="m36 66 104-8 38 1-35 7-105 6Z" fill="#becab6" stroke-width="1.8"/>
+  <path d="m142 66-1 10m-80 40 66-5 33-10-1 11-30 10-67 6Z" fill="#61706c"/>
+  <path d="m31 89 18-1 4 14-20 1Z" fill="#ac8350"/>
+  <g fill="#f0cc88" stroke-width="1.4">
+    <circle cx="53" cy="76" r="2.4"/><circle cx="127" cy="71" r="2.4"/>
+    <circle cx="148" cy="70" r="2.2"/><circle cx="63" cy="101" r="2.2"/><circle cx="126" cy="96" r="2.2"/>
+  </g>
+  <g fill="#536663">
+    <circle cx="77" cy="124" r="15"/><circle cx="137" cy="119" r="15"/>
+    <path d="M65 123a12 12 0 0 1 20-8m40 3a12 12 0 0 1 20-8" stroke="#aab7a5" stroke-width="2"/>
+    <circle cx="77" cy="124" r="6" fill="#e6a64f"/><circle cx="137" cy="119" r="6" fill="#e6a64f"/>
+  </g>
+  <path fill="#f5b443" stroke="#a36026" stroke-width="1.5" d="m36 18 3 10 9 3-9 3-3 10-3-10-9-3 9-3Zm145 12 3 10 9 3-9 3-3 10-3-10-9-3 9-3Zm-51-20 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+</svg>
