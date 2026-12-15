@@ -1,0 +1,171 @@
+.focus-surface.focus-surface--learning {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  background: #fbf9f0;
+}
+
+.course-browser {
+  --course-ink: #293c35;
+  --course-green: #3a604c;
+  --course-border: #bac8b5;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  color: var(--course-ink);
+}
+
+.course-browser-chrome { background: #dce6dc; border-bottom: 1px solid #b6c4b6; }
+.course-browser-tabs { display: flex; align-items: end; gap: 0.28rem; padding: 0.38rem 0.55rem 0; min-width: 0; }
+.course-browser-tab {
+  min-width: 0;
+  max-width: 25rem;
+  min-height: 2.1rem;
+  padding: 0.34rem 0.8rem 0.28rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 0.55rem 0.55rem 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #4a6051;
+  font-size: 0.87em;
+  font-weight: 650;
+  text-decoration: none;
+}
+.course-browser-tab[aria-current="page"], .course-browser-tab:hover { background: #f7faf3; color: #284438; border-color: #c5d2c2; }
+.course-browser-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.43rem 0.63rem;
+  background: #f7faf3;
+  font-size: 0.88em;
+}
+.course-browser-toolbar a { flex: 0 0 auto; color: #385445; text-underline-offset: 0.18em; }
+.course-browser-back { display: inline-flex; align-items: center; gap: 0.26rem; padding: 0.26rem 0.36rem; }
+.course-browser-address {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.34rem 0.7rem;
+  border: 1px solid #d4dfd1;
+  border-radius: 0.45rem;
+  background: #edf3ea;
+  color: #456053;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.course-browser-address span { color: #687f70; margin-inline: 0.18em; }
+.course-browser-body { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; min-width: 0; min-height: 0; }
+
+.course-map { display: grid; align-content: start; gap: 0.92rem; }
+.course-map-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+  align-items: center;
+  gap: 0.8rem 1.4rem;
+  padding: clamp(0.9rem, 3vmin, 1.65rem);
+  border: 1px solid #b5c9b4;
+  border-radius: 0.55rem;
+  background: linear-gradient(125deg, #f0f4e6, #e1ebdf);
+}
+.course-map-hero p { margin-top: 0.45rem; color: #42574a; }
+.course-map-progress { display: grid; gap: 0.45rem; align-content: start; }
+.course-map-progress > span { display: flex; justify-content: space-between; gap: 0.4rem; font-variant-numeric: tabular-nums; }
+.course-map-progress progress { width: 100%; height: 0.52rem; accent-color: var(--course-green); }
+.course-map-progress .focus-action { justify-self: stretch; gap: 0.55rem; margin-top: 0.15rem; background: var(--course-green); }
+.course-map-progress .focus-action:hover { background: #2b4c3c; }
+.course-map .filter-row { grid-template-columns: 3em minmax(0, 1fr); }
+.course-chapter-map > header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.3rem 1rem; }
+.course-chapter-map > header h3 { margin: 0; }
+.course-chapter-map > header p { color: #536457; font-size: 0.87em; }
+.course-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.2rem), 1fr));
+  gap: 0.55rem;
+  padding: 0;
+  margin: 0.7rem 0 0;
+  list-style: none;
+}
+.course-levels .course-level {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.62rem;
+  min-height: 4.55rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.64rem 0.72rem;
+  border: 1px solid var(--course-border);
+  border-radius: 0.47rem;
+  background: #f6f5ec;
+  text-align: start;
+  text-decoration: none;
+  color: #425249;
+}
+.course-levels .course-level:disabled { opacity: 1; }
+.course-levels li[data-state="open"] .course-level { background: #e4efe1; border-color: #5d8870; color: #244938; }
+.course-levels li[data-state="complete"] .course-level { background: #edf4e9; color: #2f503e; }
+.course-levels a.course-level:hover { background: #dbeadb; border-color: #406951; }
+.course-level-number {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e5e8da;
+  color: #526358;
+  font-weight: 730;
+  font-variant-numeric: tabular-nums;
+}
+.course-levels li[data-state="open"] .course-level-number { background: var(--course-green); color: #fffef5; }
+.course-levels li[data-state="complete"] .course-level-number { background: #cfe2ce; color: #28543f; }
+.course-level-label { display: grid; gap: 0.14rem; min-width: 0; overflow-wrap: anywhere; }
+.course-level-status { font-size: 0.82em; line-height: 1.35; font-weight: 500; }
+.course-level-mark { font-size: 1.1em; font-weight: 720; }
+.course-levels li[data-state="locked"] .course-level-mark {
+  width: 0.72rem;
+  height: 0.57rem;
+  margin-inline-start: 0.14rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.12rem;
+  position: relative;
+}
+.course-levels li[data-state="locked"] .course-level-mark::before {
+  position: absolute;
+  content: '';
+  inset: -0.43rem 0.08rem auto;
+  height: 0.4rem;
+  border: 1.5px solid currentColor;
+  border-bottom: 0;
+  border-radius: 0.4rem 0.4rem 0 0;
+}
+
+.course-stage-label { display: flex; flex-wrap: wrap; gap: 0.38rem; color: #42634f; font-size: 0.86em; font-weight: 650; }
+.course-stage-label span { padding: 0.16rem 0.54rem; border-radius: 0.26rem; background: #e5efdf; }
+.course-reading .lesson-actions { align-items: center; }
+.course-reading > .reading-links { margin-top: 1.1rem; }
+.course-locked { display: grid; align-content: center; gap: 0.8rem; }
+.course-locked .reading-options { align-items: center; }
+.course-reading .lesson-completion {
+  margin-block: 1.0rem;
+  padding: 0.82rem;
+  border: 1px solid #b8cbb1;
+  border-radius: 0.48rem;
+  background: #edf3e7;
+}
+.course-reading .lesson-completion h3 { margin-top: 0; }
+.course-quiz-count { color: #385647; margin-bottom: 0.7rem; }
+.course-completion-message:not(:empty) { margin: 0.45rem 0 0.55rem; color: #345b46; font-weight: 650; }
+.course-reading .lesson-completion .reading-options { align-items: center; }
+.course-reading .lesson-completion .focus-action { gap: 0.45rem; }
+
+@media (max-width: 680px) and (orientation: portrait) {
+  .focus-surface.focus-surface--learning { height: min(74dvh, calc(100dvh - 6rem)); }
+  .course-browser-tab, .course-browser-toolbar a { min-height: 2.5rem; align-content: center; }
+  .course-map-hero { grid-template-columns: minmax(0, 1fr); }
+  .course-browser-back { min-width: 2.35rem; justify-content: center; }
+}
