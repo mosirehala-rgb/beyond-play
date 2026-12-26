@@ -3,10 +3,11 @@ import { useThree } from '@react-three/fiber'
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, type ReactNode } from 'react'
 import { Float32BufferAttribute, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, type Texture } from 'three'
 import { sitePath } from '../../site'
+import { HandheldControls } from './HandheldControls'
 import { usePaintedTexture } from './textures'
 
 // The rebuilt assets use meter units and front-facing +Z coordinates.
-const monitorUrl = sitePath('models/monitor.glb?v=6')
+const monitorUrl = sitePath('models/monitor.glb?v=7')
 const switchUrl = sitePath('models/switch.glb?v=4')
 
 type ModelSlotProps = { fallback: ReactNode; children: ReactNode }
@@ -134,9 +135,9 @@ export function MonitorModel({ screen, focused }: { screen: Texture; focused: bo
   return <primitive object={model} position={[0, 0, -0.03]} />
 }
 
-export function SwitchModel() {
+export function SwitchModel({ focused }: { focused: boolean }) {
   const model = useModel(switchUrl)
-  return <primitive object={model} />
+  return <group><primitive object={model} /><HandheldControls model={model} enabled={focused} /></group>
 }
 
 useGLTF.preload(monitorUrl)

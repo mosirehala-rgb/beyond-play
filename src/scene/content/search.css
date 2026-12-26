@@ -1,0 +1,83 @@
+.site-search-form { min-width: 0; }
+.site-search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.site-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 280px;
+  min-width: 0;
+  min-height: 48px;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding-right: var(--space-2);
+  box-shadow: var(--shadow);
+  color-scheme: light;
+}
+
+.site-search-field:is(:focus-within, [data-filled="true"]) { max-width: 100%; }
+.site-search-field:focus-within { outline: 2px solid var(--focus); }
+.focus-surface .site-search-trigger {
+  color: var(--muted);
+  background: none;
+  flex: 0 0 44px;
+  align-self: stretch;
+  place-items: center;
+  padding: 0;
+  display: grid;
+}
+.site-search-trigger .bp-icon { width: 20px; height: 20px; }
+.site-search-trigger:hover, .site-search-field:focus-within .site-search-trigger { color: var(--brand); }
+
+.search-caption {
+  pointer-events: none;
+  position: absolute;
+  left: 44px;
+  color: var(--muted);
+  font-size: var(--body);
+  line-height: 1.3;
+  transform-origin: left center;
+}
+
+.site-search-field:is(:focus-within, [data-filled="true"]) .search-caption {
+  transform: translateY(-11px) scale(.8125);
+  color: var(--focus);
+}
+
+.site-search-field input {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  outline: 0;
+  font: inherit;
+  font-size: var(--body);
+  padding: var(--space-4) 0 0;
+  color: inherit;
+}
+.site-search-field input::placeholder { color: var(--muted); opacity: 0; }
+.site-search-field input:focus::placeholder { opacity: .8; }
+
+.knowledge-search .site-search-row > button {
+  min-height: 48px;
+  flex: none;
+  color: var(--surface);
+  background: var(--brand);
+  font-size: var(--small);
+}
+.knowledge-search .site-search-row > button:hover { background: var(--brand-hover); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-search-field { transition: max-width var(--motion-emphasis) cubic-bezier(.22, .86, .24, 1.04); }
+  .search-caption { transition: transform var(--motion-base) var(--ease-settle), color var(--motion-fast); }
+  .site-search-field:focus-within .bp-icon { animation: search-press var(--motion-base) var(--ease); }
+  .site-search-field input::placeholder { transition: opacity var(--motion-fast); }
+}
+@keyframes search-press { 35% { transform: scale(.88); } 75% { transform: scale(1.06); } }

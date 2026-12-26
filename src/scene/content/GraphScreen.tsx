@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type Ref } from 'react'
 import { Emoji } from '../../Emoji'
+import { Icon } from '../../ui/Icon'
 import { getKnowledge, knowledgeHref, knowledgeNodes, searchKnowledge, type KnowledgeId, type KnowledgeNode } from '../../content/knowledge'
-import { knowledgeNeighbors } from '../../content/knowledgeGraph'
+import { knowledgeRelations } from '../../content/knowledgeGraph'
 import { discoverKnowledge, knowledgeStatus, lessonStatus, useArchive, type Archive } from '../../content/learningArchive'
 import { goTo } from '../../route'
 import { useReducedMotion } from '../../useReducedMotion'
@@ -10,6 +11,7 @@ import { RichText } from './ContentBlocks'
 import { FocusLink, LessonLink, useAnchor } from './FocusLinks'
 import { graphPageSize, graphTiming, KnowledgeGraphBoard } from './KnowledgeGraphBoard'
 import { SearchForm } from './SearchForm'
+import { StudyScreenHeader } from './StudyScreenHeader'
 import { FilterRow } from './FilterRow'
 
 const domains = [...new Set(knowledgeNodes.map(({ domain }) => domain))]
@@ -22,14 +24,16 @@ function GraphNeighborhood({ node, archive, centerPaper, closingTo, opening, onR
   closingTo?: KnowledgeId; opening: boolean
 }) {
   const [page, setPage] = useState(0)
-  const neighbors = knowledgeNeighbors(node.id)
+  const neighbors = knowledgeRelations(node.id)
   const start = page * graphPageSize
   const end = Math.min(start + graphPageSize, neighbors.length)
   return <article id={node.id} className="graph-neighborhood">
-    <KnowledgeGraphBoard node={node} ids={neighbors.slice(start, end)} archive={archive} centerPaper={centerPaper}
+    <KnowledgeGraphBoard node={node} relations={neighbors.slice(start, end)} archive={archive} centerPaper={centerPaper}
       closingTo={closingTo} opening={opening} onRecenter={onRecenter} />
     <div className="graph-board-footer">
       <div className="graph-legend" aria-label="图例">
+        <span><i className="graph-hierarchy-key" data-relation="parent" aria-hidden="true">→</i>上级指向中心</span>
+        <span><i className="graph-hierarchy-key" data-relation="child" aria-hidden="true">→</i>中心指向下级</span>
         <span><i className="graph-thread-key" aria-hidden="true" />直接关联</span>
         <span><i className="graph-cross-thread-key" aria-hidden="true" />纸条之间的关联</span>
         <span className="favorite-indicator"><FavoriteIcon filled />已收藏</span>
@@ -66,6 +70,7 @@ export function GraphScreen({ visible }: { visible: boolean }) {
   const requested = getKnowledge(anchor)
   const node = requested ?? firstNode
   const requestedId = requested?.id
+  const [revision, resetBoard] = useState(0)
   const [browsing, setBrowsing] = useState(false)
   const [query, setQuery] = useState('')
   const [domain, setDomain] = useState('')
@@ -142,7 +147,23 @@ export function GraphScreen({ visible }: { visible: boolean }) {
     setLimit(resultPageSize)
   }
 
-  return <div className="reading-view graph-reading">
+  function resetGraph() {
+    nextFocus.current = null
+    setTransition(null)
+    setBrowsing(false)
+    setQuery('')
+    clearFilters()
+    resetBoard(value => value + 1)
+    goTo('graph')
+    toolbar.current?.closest('.focus-surface')?.scrollTo(0, 0)
+  }
+
+  return <div className="study-workspace">
+    <StudyScreenHeader label="图谱页面">
+      <button type="button" onClick={resetGraph}>恢复默认</button>
+      <JournalLink section="progress">手账进度</JournalLink>
+    </StudyScreenHeader>
+    <div className="reading-view graph-reading">
     <div ref={toolbar} className="graph-toolbar" role="group" aria-label="图谱工具" tabIndex={-1}>
       <SearchForm id="graph-search" label="检索知识点" placeholder="游戏要素 / Game Elements" query={query}
         actionLabel="定位知识点" onQuery={(value) => {
@@ -152,14 +173,13 @@ export function GraphScreen({ visible }: { visible: boolean }) {
         const match = exact && results.includes(exact) ? exact : results.length === 1 ? results[0] : undefined
         if (match) focusNode(match.id)
       }} />
-      <button type="button" onClick={() => {
+      <button type="button" className="study-outline-button" onClick={() => {
         setBrowsing(!showResults)
         if (showResults) setQuery('')
       }}>{showResults ? '返回关系图' : '浏览知识点'}</button>
-      <JournalLink section="progress">手账里的学习进度</JournalLink>
     </div>
     {anchor && !requested && <p role="status">没有找到这个知识点，试试重新检索。</p>}
-    {showResults && <div className="graph-scope" aria-label="缩小检索范围">
+    {showResults && <div className="graph-directory"><div className="graph-scope study-filters" aria-label="缩小检索范围">
       <FilterRow label="知识领域" value={domain} options={domains.map((value) => ({ value, label: value }))}
         onChange={(value) => {
           setBrowsing(true)
@@ -181,24 +201,22 @@ export function GraphScreen({ visible }: { visible: boolean }) {
             setLearnedOnly(false)
             setFavoriteOnly(false)
             setLimit(resultPageSize)
-          }}>全部</button>
+          }}>{!learnedOnly && !favoriteOnly && <Icon name="check" />}全部</button>
           <button type="button" aria-pressed={learnedOnly} onClick={() => {
             setBrowsing(true)
             setLearnedOnly(!learnedOnly)
             setLimit(resultPageSize)
-          }}>已学</button>
+          }}>{learnedOnly && <Icon name="check" />}已学</button>
           <button type="button" aria-pressed={favoriteOnly} onClick={() => {
             setBrowsing(true)
             setFavoriteOnly(!favoriteOnly)
             setLimit(resultPageSize)
-          }}>已收藏</button>
+          }}>{favoriteOnly && <Icon name="check" />}已收藏</button>
           {(domain || module || learnedOnly || favoriteOnly) && <button type="button" onClick={clearFilters}>清除筛选</button>}
         </div>
       </div>
-    </div>}
-    {!showResults ? <GraphNeighborhood key={node.id} node={node} archive={archive} centerPaper={centerPaper}
-      closingTo={transition?.stage === 'closing' && transition.from === node.id ? transition.to : undefined}
-      opening={transition?.stage === 'opening' && transition.to === node.id} onRecenter={recenter} /> : <>
+    </div>
+    <div className="graph-result-list">
       <p className="focus-eyebrow graph-result-status" role="status">{results.length
         ? `找到 ${results.length} 个知识点`
         : <><Emoji>🔎</Emoji>没有匹配的知识点。</>}</p>
@@ -214,7 +232,11 @@ export function GraphScreen({ visible }: { visible: boolean }) {
           打开正文<span className="graph-visually-hidden"> · {title}</span>
         </FocusLink>
       </li>)}</ul>
-      {limit < results.length && <button type="button" className="graph-more" onClick={() => setLimit(limit + resultPageSize)}>显示更多知识点</button>}
-    </>}
+      {limit < results.length && <button type="button" className="study-outline-button" onClick={() => setLimit(limit + resultPageSize)}>显示更多知识点</button>}
+    </div></div>}
+    {!showResults && <GraphNeighborhood key={node.id + '-' + revision} node={node} archive={archive} centerPaper={centerPaper}
+      closingTo={transition?.stage === 'closing' && transition.from === node.id ? transition.to : undefined}
+      opening={transition?.stage === 'opening' && transition.to === node.id} onRecenter={recenter} />}
+    </div>
   </div>
 }

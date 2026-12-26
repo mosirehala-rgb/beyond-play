@@ -10,9 +10,10 @@ const figures: Record<keyof typeof frameworkFigures, {
 }> = frameworkFigures
 
 export function RichText({ value }: { value: string }) {
-  return value.split(/(\*\*[^*]+\*\*|\[\[(?:KN\d+|C\d+-L\d+)\]\])/).map((part, index) => {
+  return value.split(/(\*\*[^*]+\*\*|==[^=]+==|\[\[(?:KN\d+|C\d+-L\d+)\]\])/).map((part, index) => {
     if (/^\[\[KN\d+\]\]$/.test(part)) return <KnowledgeLink key={index} id={part.slice(2, -2) as KnowledgeId} />
     if (/^\[\[C\d+-L\d+\]\]$/.test(part)) return <LessonLink key={index} id={part.slice(2, -2) as LessonId} />
+    if (part.startsWith('==') && part.endsWith('==')) return <mark className="lesson-keyword" key={index}>{part.slice(2, -2)}</mark>
     return part.startsWith('**') && part.endsWith('**') ? <strong key={index}>{part.slice(2, -2)}</strong> : part
   })
 }

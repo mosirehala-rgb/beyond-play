@@ -1,7 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { NeutralToneMapping, Vector3 } from 'three'
-import { Grain } from '../Grain'
 import { GachaControls } from '../gacha/GachaControls'
 import type { GachaDraw, PlayCapsuleSound } from '../gacha/timeline'
 import type { Hoverable, MediaRoute, Route } from '../route'
@@ -127,7 +126,6 @@ export function RoomScene({ route, wide, interactive, arrived, gacha, gachaReady
           <GachaKnobTracker button={gachaKnob} active={gachaReady && !capsuleDraw} />
         </Canvas>
       </CanvasBoundary>
-      <Grain />
       {hasFocusContent(route) && route !== 'journal' && route !== 'lab' && <FocusContent key={route} route={route} visible={arrived} />}
       {presentedMedia.map((name) => (route === name || presentation[name] !== 'hidden') &&
         <FocusContent key={name} route={name} presented current={route === name}

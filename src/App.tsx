@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Emoji } from './Emoji'
 import { FACTS, createFactBag } from './gacha/facts'
 import { GachaSlip } from './gacha/GachaSlip'
 import { capsules } from './gacha/capsuleMotion'
@@ -18,6 +17,8 @@ import { GrowthFeedback } from './scene/content/LearningGrowth'
 import { useDeskSound } from './scene/useDeskSound'
 import { SITE_NAME } from './site'
 import { playMechanicalSound, toggleSoundEffects, useSoundEffects } from './soundEffects'
+import { Icon } from './ui/Icon'
+import { Feedback } from './ui/Feedback'
 import { useReducedMotion } from './useReducedMotion'
 
 // off：黑场与墙面开关；lighting：开关按下，黑幕从中心揭开；
@@ -27,9 +28,6 @@ type Power = 'off' | 'lighting' | 'typing' | 'standby' | 'on'
 const startPrompt = '点击任意位置开始'
 const typingDuration = 720
 const guidePreference = 'knowledge-room:desk-guide-seen'
-const roomEmoji = {
-  landing: '🏡', learning: '🎓', library: '📚', cases: '🎮', lab: '🧪', journal: '📔', graph: '🧩',
-} as const
 const gachaCues: readonly [number, CapsuleSound, number][] = [
   [gachaTiming.roll, 'roll', 0.88], [gachaTiming.release + 0.07, 'tap', 0.85],
   [gachaTiming.lip, 'tap', 0.66], [gachaTiming.landing, 'drop', 1],
@@ -123,6 +121,11 @@ export default function App() {
 
   useEffect(() => {
     if (!capsuleDraw || !gacha || route !== 'landing') return
+    if (reduced && !capsuleDraw.reduced) {
+      stopCapsule()
+      setCapsuleDraw({ ...capsuleDraw, reduced: true })
+      return
+    }
     const currentDraw = capsuleDraw
     const reveal = currentDraw.reduced ? 0.24 : gachaTiming.reveal
     const cues = currentDraw.reduced ? [[0.13, 'paper', 0.55] as const] : gachaCues
@@ -138,7 +141,7 @@ export default function App() {
       else setSlip(currentDraw.fact)
     }
     return () => cancelAnimationFrame(frame)
-  }, [capsuleDraw, gacha, route, playCapsule])
+  }, [capsuleDraw, gacha, route, playCapsule, reduced, stopCapsule])
 
   useEffect(() => {
     document.title = route === 'landing' ? SITE_NAME : `${MEDIA[route]} | ${SITE_NAME}`
@@ -193,7 +196,11 @@ export default function App() {
       {power === 'on' && (
         <header className="room-header" inert={slip !== null}>
           <h1 ref={title} tabIndex={-1} data-arrived={arrived}>
-            <Emoji>{roomEmoji[route]}</Emoji>{route === 'landing' ? SITE_NAME : MEDIA[route]}
+            <svg className="room-mark" viewBox="0 0 172 180" aria-hidden="true" focusable="false" fill="currentColor">
+              <path d="M1.5 73.5H95V139.5H142V179H1.5Z" />
+              <path d="M95 73.5H45.5A49.5 55.5 0 0 0 95 129Z" fill="var(--brand)" />
+              <path fillRule="evenodd" d="M92.5 1.5H170V78H92.5ZM98.5 7H164.5V72.5H98.5Z" />
+            </svg>{route === 'landing' ? SITE_NAME : MEDIA[route]}
           </h1>
           <div className="room-controls">
             {interactive && !gacha && (
@@ -201,13 +208,13 @@ export default function App() {
                 aria-controls={guideVisible ? 'desk-guide' : undefined} onClick={() => {
                   if (guideVisible) closeGuide()
                   else setGuideRequested(true)
-                }}>导览</button>
+                }}><Icon name="settings" />导览</button>
             )}
             <button className="room-sound" type="button" aria-label="背景音乐" aria-pressed={music.enabled} onClick={music.toggle}>
-              音乐{music.enabled ? '开' : '关'}
+              <span className="block-switch" aria-hidden="true" />音乐{music.enabled ? '开' : '关'}
             </button>
             <button className="room-sound" type="button" aria-label="交互音效" aria-pressed={effects} onClick={toggleSoundEffects}>
-              音效{effects ? '开' : '关'}
+              <span className="block-switch" aria-hidden="true" />音效{effects ? '开' : '关'}
             </button>
             {(route !== 'landing' || gacha) && (
               <a ref={back} href={pathOf('landing')} onClick={(event) => {
@@ -215,7 +222,7 @@ export default function App() {
                 event.preventDefault()
                 if (gacha) closeSlip()
                 else goTo('landing')
-              }}>返回全景</a>
+              }}><Icon name="back" />返回全景</a>
             )}
           </div>
         </header>
@@ -255,6 +262,7 @@ export default function App() {
         <GachaSlip fact={FACTS[slip]} onClose={closeSlip} onReplay={resetDraw} />
       )}
       <GrowthFeedback />
+      <Feedback />
     </div>
   )
 }

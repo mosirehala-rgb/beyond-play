@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { notify } from '../../ui/Feedback'
+import { useReducedMotion } from '../../useReducedMotion'
 import { getKnowledge, getLesson, sources, type KnowledgeId, type LessonId } from '../../content/knowledge'
 import { knowledgeStatus, toggleArchiveItem, useArchive } from '../../content/learningArchive'
 import { FocusLink } from './FocusLinks'
@@ -45,17 +47,34 @@ export function FavoriteIcon({ filled }: { filled: boolean }) {
 export function FavoriteButton({ kind, id }:
   { kind: 'knowledge'; id: KnowledgeId } | { kind: 'lesson'; id: LessonId } | { kind: 'source'; id: string }) {
   const archive = useArchive()
-  const [status, setStatus] = useState('')
+  const reduced = useReducedMotion()
+  const [burst, setBurst] = useState(0)
   const field = ({ knowledge: 'bookmarks', lesson: 'lessonFavorites', source: 'sourceFavorites' } as const)[kind]
   const isFavorite = archive[field].some((favoriteId) => favoriteId === id)
   const name = kind === 'knowledge' ? getKnowledge(id)?.title : kind === 'lesson' ? getLesson(id)?.title : sources[id]?.label
   const action = { knowledge: '收藏知识', lesson: '收藏课程', source: '收藏来源' }[kind]
-  const saveError = '当前浏览器无法保存记录。'
+  function toggle() {
+    if (!toggleArchiveItem(field, id)) {
+      notify({ text: '当前浏览器无法保存记录。', tone: 'error' })
+      return
+    }
+    setBurst(value => value + 1)
+    notify({ text: isFavorite ? '已取消收藏' : '已收藏到手账', detail: name, tone: isFavorite ? 'neutral' : 'saved' })
+  }
+
   return <span className="favorite-control">
-    <button type="button" className="favorite-heart-button" aria-pressed={isFavorite} aria-label={name ? `${action} · ${name}` : action}
-      onClick={() => setStatus(toggleArchiveItem(field, id) ? (isFavorite ? '已取消收藏。' : '已收藏到手账。') : saveError)}>
-      <FavoriteIcon filled={isFavorite} />
+    <button type="button" className="favorite-heart-button" aria-pressed={isFavorite}
+      aria-label={name ? `${action} · ${name}` : action} onClick={toggle}>
+      <span key={burst} className="favorite-glyph" data-animate={burst > 0 && !reduced}>
+        <FavoriteIcon filled={isFavorite} />
+      </span>
+      {burst > 0 && isFavorite && !reduced && <span className="favorite-burst" aria-hidden="true" key={'burst-' + burst}>
+        <span className="favorite-ring" />
+        {Array.from({ length: 8 }, (_, index) => <span className="favorite-spoke" key={index}
+          style={{ transform: 'rotate(' + index * 45 + 'deg)' }}>
+          <i /><i />
+        </span>)}
+      </span>}
     </button>
-    {status && <span role="status" className="archive-feedback" data-error={status === saveError}>{status}</span>}
   </span>
 }

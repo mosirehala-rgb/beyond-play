@@ -7,7 +7,7 @@ import { createServer } from 'vite'
 const server = await createServer({ configFile: false, server: { middlewareMode: true, watch: null, hmr: false } })
 const assetRoot = new URL('../public', import.meta.url)
 try {
-  const [{ designCases, reportImages }, { knowledgeNodes, lessons }, { CaseBlocks, CasePhoto }, { searchLibrary }] =
+  const [{ designCases, reportImages, getCase, getCaseStudy }, { knowledgeNodes, lessons }, { CaseBlocks, CasePhoto }, { searchLibrary }] =
     await Promise.all([
       server.ssrLoadModule('/src/content/cases.ts'),
       server.ssrLoadModule('/src/content/knowledge.ts'),
@@ -37,22 +37,22 @@ try {
     if (item.id === 'KN279') assert(html.includes('/wukong-2.webp'))
   }
   for (const id of ['KN181', 'KN204', 'KN206', 'KN246', 'KN256', 'KN289', 'KN291', 'KN298']) {
-    assert(ids.has(id), 'Missing inline example for ' + id)
+    assert(getCase(id), 'Missing inline example for ' + id)
   }
   for (const [id, excludedHeading] of [
     ['KN181', '常见误区'], ['KN206', '6.'], ['KN246', '8. 元分析'],
   ]) {
-    const item = designCases.find(entry => entry.id === id)
+    const item = getCaseStudy(id)
     assert(!item.blocks.some(block => block.kind === 'subheading' && block.text.startsWith(excludedHeading)), id)
   }
   for (const lesson of lessons) {
-    const study = designCases.find(c => c.id === lesson.id)
+    const study = getCaseStudy(lesson.id)
     assert(study && lesson.body.includes(study.illustrationBlock), lesson.id)
     const html = renderToStaticMarkup(createElement(CaseBlocks, { blocks: lesson.body, study }))
     assert(html.includes(study.image.src), lesson.id)
   }
   for (const node of knowledgeNodes) {
-    const study = designCases.find(c => c.id === node.id)
+    const study = getCaseStudy(node.id)
     if (!study) continue
     const html = node.sections.map(({ blocks }) => renderToStaticMarkup(createElement(CaseBlocks, { blocks, study }))).join('')
     assert(html.includes(study.image.src), node.id)

@@ -1,3 +1,4 @@
+import { BlockRange } from '../../ui/BlockRange'
 import { useState } from 'react'
 import { ExperimentSave } from './ExperimentSave'
 
@@ -37,10 +38,10 @@ export function ChallengeExercise() {
       <p>记录 A 组，改动一个参数再记录 B 组。两组使用相同的 5 个模拟起跳点。</p>
       <div className="exercise-settings">
         <label>向前速度 <span>{speed} 米/秒</span>
-          <input type="range" min={2} max={6} step={0.25} value={speed} onChange={(event) => setSpeed(event.currentTarget.valueAsNumber)} />
+          <BlockRange min={2} max={6} step={0.25} value={speed} onChange={(event) => setSpeed(event.currentTarget.valueAsNumber)} />
         </label>
         <label>平台间距 <span>{gap} 米</span>
-          <input type="range" min={1} max={5} step={0.25} value={gap} onChange={(event) => setGap(event.currentTarget.valueAsNumber)} />
+          <BlockRange min={1} max={5} step={0.25} value={gap} onChange={(event) => setGap(event.currentTarget.valueAsNumber)} />
         </label>
       </div>
       <div className="challenge-track" aria-hidden="true">

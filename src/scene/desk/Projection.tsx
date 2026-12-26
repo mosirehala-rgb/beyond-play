@@ -6,7 +6,7 @@ import type { Hoverable } from '../../route'
 import { useReducedMotion } from '../../useReducedMotion'
 import type { ShotMotion } from '../CameraRig'
 import { DESK_TOP, DESK_WIDTH, PLACEMENT, PROJECTOR_LENS, SCREEN } from './layout'
-import { paintProjection, usePaintedTexture } from './textures'
+import { paintProjection, usePaintedTexture, useTextTexture } from './textures'
 
 const beamVertex = `
   uniform float uLift;
@@ -207,6 +207,7 @@ function beamGeometry(lens: Vector3, target: Vector3, spread: number) {
 
 export function Projection({ wide, focus, stage }: { wide: boolean; focus: Hoverable | null; stage: RefObject<ShotMotion> }) {
   const projection = usePaintedTexture(paintProjection, 1024, 562)
+  useTextTexture(projection, paintProjection, '欢迎来到游戏之外游戏设计与游戏化体验')
   const glow = usePaintedTexture(paintGlow, 512, 288)
   const reduced = useReducedMotion()
   const shaft = useRef<Group>(null)

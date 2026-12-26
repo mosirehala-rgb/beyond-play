@@ -1,4 +1,5 @@
 import type { CSSProperties, Ref } from 'react'
+import { useLayoutMotion } from '../../ui/useLayoutMotion'
 import storedCovers from '../../generated/library-book-covers.json'
 import { sitePath } from '../../site'
 import { FocusLink, KnowledgeLink, LessonLink } from './FocusLinks'
@@ -52,13 +53,14 @@ function PublicationPreview({ item }: { item: PublicationResource }) {
 export function LibraryBookshelf({ items, order, onOrder }: {
   items: PublicationResource[]; order: ShelfOrder; onOrder: (order: ShelfOrder) => void
 }) {
+  const list = useLayoutMotion<HTMLUListElement>()
   return <section className="library-bookshelf" aria-label="文献展架">
     <div className="shelf-sort" role="group" aria-label="文献排序">
       <span aria-hidden="true">排序</span>
       {(Object.keys(shelfOrders) as ShelfOrder[]).map((value) => <button type="button" key={value}
         aria-pressed={order === value} onClick={() => onOrder(value)}>{shelfOrders[value]}</button>)}
     </div>
-    <ul className="shelf-grid">
+    <ul ref={list} className="shelf-grid">
       {items.map((item) => <li key={item.id}>
         <FocusLink route="library" href={`/library#${item.id}`} anchor={item.id} className="shelf-item">
           <PublicationPreview item={item} />
@@ -76,7 +78,6 @@ export function LibraryBookshelf({ items, order, onOrder }: {
 export function LibraryPublicationDetail({ item, heading }: { item: PublicationResource; heading: Ref<HTMLHeadingElement> }) {
   const cover = item.type === 'book' ? bookCovers[item.id] : undefined
   return <article className="reading-view reading-article library-publication">
-    <FocusLink route="library" href="/library">返回检索</FocusLink>
     <header className="shelf-publication-header">
       <PublicationPreview item={item} />
       <div className="shelf-publication-info">

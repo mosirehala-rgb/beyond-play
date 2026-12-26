@@ -1,0 +1,357 @@
+.bp-icon {
+  fill: currentColor;
+  vertical-align: middle;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+symbol .accent {
+  fill: var(--brand);
+}
+
+symbol .steel-fill {
+  fill: var(--steel);
+}
+
+symbol .icon-cutout {
+  fill: var(--surface);
+}
+
+symbol .soft-depth {
+  fill: var(--ink);
+  opacity: .11;
+}
+
+symbol .device-highlight {
+  fill: #364656;
+}
+
+symbol .screen-fill {
+  fill: #eeece5;
+}
+
+symbol .pixel-bg {
+  fill: #d9e3e8;
+}
+
+symbol .screen-glow {
+  fill: var(--surface);
+}
+
+symbol .muted-detail {
+  fill: #9aaab4;
+}
+
+symbol .connection-fill {
+  fill: #8195a3;
+}
+
+symbol .beam-fill {
+  fill: var(--brand);
+  opacity: .12;
+}
+
+symbol .beam-core {
+  fill: var(--brand);
+  opacity: .16;
+}
+
+symbol [class*="anim-"] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a, .desk-tag, .desk-guide dl > div):is(:hover, :focus-visible, [data-hovered="true"]) .bp-icon {
+    --glyph-screen: screen-in;
+    --glyph-beam: beam-reveal;
+    --glyph-buttons: button-bounce;
+    --glyph-dial: dial-turn;
+    --glyph-nodes: nodes-pop;
+    --glyph-connections: connections-in;
+    --glyph-bookmark: bookmark-slide;
+    --glyph-capsules: capsules-jiggle;
+    --glyph-knob: dial-turn;
+    --glyph-block-a: block-rise;
+    --glyph-block-c: nodes-pop;
+    --glyph-gear: gear-turn;
+    --glyph-wave: wave-in;
+    --glyph-pencil: pencil-mark;
+    --glyph-module-a: module-left;
+    --glyph-module-b: module-right;
+    --glyph-link: nodes-pop;
+    --glyph-orbit: orbit-nudge;
+    --glyph-block-b: nodes-pop;
+  }
+
+  symbol .anim-screen {
+    animation: var(--glyph-screen, none) .42s var(--ease);
+  }
+
+  symbol .anim-beam {
+    animation: var(--glyph-beam, none) .52s var(--ease);
+  }
+
+  symbol .anim-buttons {
+    animation: var(--glyph-buttons, none) .42s var(--ease);
+  }
+
+  symbol .anim-dial {
+    animation: var(--glyph-dial, none) .46s var(--ease);
+  }
+
+  symbol .anim-nodes {
+    animation: var(--glyph-nodes, none) .48s var(--ease);
+  }
+
+  symbol .anim-connections {
+    animation: var(--glyph-connections, none) .42s var(--ease);
+  }
+
+  symbol .anim-bookmark {
+    animation: var(--glyph-bookmark, none) .42s var(--ease);
+  }
+
+  symbol .anim-capsules {
+    animation: var(--glyph-capsules, none) .52s var(--ease);
+  }
+
+  symbol .anim-knob {
+    animation: var(--glyph-knob, none) .4s var(--ease);
+  }
+
+  symbol .anim-block-a {
+    animation: var(--glyph-block-a, none) .48s var(--ease);
+  }
+
+  symbol .anim-block-c {
+    animation: var(--glyph-block-c, none) .38s var(--ease);
+  }
+
+  symbol .anim-gear {
+    animation: var(--glyph-gear, none) .48s var(--ease);
+  }
+
+  symbol .anim-wave {
+    animation: var(--glyph-wave, none) .38s var(--ease);
+  }
+
+  symbol .anim-pencil {
+    animation: var(--glyph-pencil, none) .46s var(--ease);
+  }
+
+  symbol .anim-module-a {
+    animation: var(--glyph-module-a, none) .42s var(--ease);
+  }
+
+  symbol .anim-module-b {
+    animation: var(--glyph-module-b, none) .42s var(--ease);
+  }
+
+  symbol .anim-link {
+    animation: var(--glyph-link, none) .42s var(--ease);
+  }
+
+  symbol .anim-orbit {
+    animation: var(--glyph-orbit, none) .46s var(--ease);
+  }
+
+  symbol .anim-block-b {
+    animation: var(--glyph-block-b, none) .38s var(--ease);
+  }
+
+  @keyframes screen-in {
+    0% {
+      opacity: .4;
+      transform: translateY(2px);
+    }
+
+    55% {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes beam-reveal {
+    0% {
+      opacity: 0;
+      transform-origin: 0;
+      transform: scaleX(.25);
+    }
+
+    70% {
+      opacity: 1;
+      transform-origin: 0;
+      transform: scaleX(1.07);
+    }
+
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes button-bounce {
+    0%, 100% {
+      transform: none;
+    }
+
+    45% {
+      transform: scale(.82);
+    }
+
+    70% {
+      transform: scale(1.09);
+    }
+  }
+
+  @keyframes dial-turn {
+    0%, 100% {
+      transform: rotate(0);
+    }
+
+    50% {
+      transform: rotate(34deg);
+    }
+  }
+
+  @keyframes nodes-pop {
+    0% {
+      opacity: .7;
+      transform: scale(.85);
+    }
+
+    65% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes connections-in {
+    0% {
+      opacity: .25;
+    }
+
+    65% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes bookmark-slide {
+    0%, 100% {
+      transform: none;
+    }
+
+    55% {
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes capsules-jiggle {
+    0%, 100% {
+      transform: none;
+    }
+
+    30% {
+      transform: translateY(-2px) rotate(-8deg);
+    }
+
+    65% {
+      transform: translateY(1px) rotate(7deg);
+    }
+  }
+
+  @keyframes block-rise {
+    0%, 100% {
+      transform: none;
+    }
+
+    55% {
+      transform: translateY(-4px) scale(1.03);
+    }
+  }
+
+  @keyframes gear-turn {
+    0%, 100% {
+      transform: rotate(0);
+    }
+
+    60% {
+      transform: rotate(26deg);
+    }
+  }
+
+  @keyframes wave-in {
+    0% {
+      opacity: .7;
+      transform: scaleY(.5);
+    }
+
+    60% {
+      transform: scaleY(1.1);
+    }
+
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pencil-mark {
+    0%, 100% {
+      transform: none;
+    }
+
+    40% {
+      transform: translate(-3px, 2px) rotate(-6deg);
+    }
+
+    70% {
+      transform: translate(1px, -1px);
+    }
+  }
+
+  @keyframes module-left {
+    0%, 100% {
+      transform: none;
+    }
+
+    50% {
+      transform: translate(-2px, -2px);
+    }
+  }
+
+  @keyframes module-right {
+    0%, 100% {
+      transform: none;
+    }
+
+    50% {
+      transform: translate(2px, 2px);
+    }
+  }
+
+  @keyframes orbit-nudge {
+    0%, 100% {
+      transform: none;
+    }
+
+    55% {
+      transform: rotate(8deg);
+    }
+  }
+}

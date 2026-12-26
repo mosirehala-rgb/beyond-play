@@ -1,3 +1,4 @@
+import { BlockRange } from '../../ui/BlockRange'
 import { useState } from 'react'
 import { ExperimentSave } from './ExperimentSave'
 
@@ -28,13 +29,13 @@ export function ResourceFlowExercise() {
       <div className="exercise-settings">
         <label htmlFor="resource-production">每轮产出
           <span aria-hidden="true">{production} 单位</span>
-          <input id="resource-production" type="range" min={0} max={20} value={production}
+          <BlockRange id="resource-production" min={0} max={20} value={production}
             aria-valuetext={`${production} 单位`}
             onChange={(event) => setProduction(event.currentTarget.valueAsNumber)} />
         </label>
         <label htmlFor="resource-demand">每轮计划消耗
           <span aria-hidden="true">{demand} 单位</span>
-          <input id="resource-demand" type="range" min={0} max={20} value={demand}
+          <BlockRange id="resource-demand" min={0} max={20} value={demand}
             aria-valuetext={`${demand} 单位`}
             onChange={(event) => setDemand(event.currentTarget.valueAsNumber)} />
         </label>

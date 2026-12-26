@@ -1,0 +1,79 @@
+:root {
+  --brand: #B63B35;
+  --brand-hover: #982C28;
+  --brand-pressed: #802722;
+  --brand-tint: #F3DAD5;
+  --paper: #F7F3E8;
+  --surface: #FFFCF5;
+  --ink: #0F1A26;
+  --steel: #8EA3B4;
+  --steel-tint: #E1E9EC;
+  --muted: #57636A;
+  --success: #34624F;
+  --success-tint: #DFEBDD;
+  --warn: #865A16;
+  --warn-tint: #F4E7CC;
+  --focus: #235B85;
+  --mono: ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --display: clamp(32px,3vw,48px);
+  --h1: 32px;
+  --h2: 24px;
+  --h3: 18px;
+  --body: 16px;
+  --small: 13px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --popup-radius: 14px;
+  --popup-shadow: 0 14px 44px #0F1A2630,0 3px 10px #0F1A2610;
+  --radius: 8px;
+  --radius-card: 12px;
+  --radius-large: 16px;
+  --motion-fast: 140ms;
+  --motion-base: 220ms;
+  --motion-emphasis: 380ms;
+  --motion-sequence: 620ms;
+  --ease: cubic-bezier(.2,.75,.25,1);
+  --motion-anticipate: 90ms;
+  --motion-flip: 460ms;
+  --motion-gacha: 760ms;
+  --motion-favorite: 760ms;
+  --ease-enter: cubic-bezier(.18,.82,.22,1);
+  --ease-exit: cubic-bezier(.4,0,.78,.3);
+  --ease-flip: cubic-bezier(.42,0,.2,1);
+  --ease-settle: cubic-bezier(.22,.8,.26,1);
+  --block-radius: 9px;
+  --block-face-radius: 5px;
+  --block-thumb-radius: 8px;
+  --block-rail-fill: #E3DBCD;
+  --block-idle-fill: var(--paper);
+  --block-active-fill: var(--brand);
+  --block-thumb-fill: var(--paper);
+  --block-thumb-pressed: #EDE2D1;
+  --block-rail-edge: #CBBFAF;
+  --block-active-edge: var(--brand-hover);
+  --block-thumb-edge: #BBAFA0;
+  --block-rail-shadow: 0 2px 0 var(--block-rail-edge),0 3px 6px #0F1A260D;
+  --block-active-shadow: 0 2px 0 var(--block-active-edge),0 3px 6px #80272218;
+  --block-thumb-shadow: 0 2px 0 var(--block-thumb-edge),0 3px 6px #0F1A2618;
+  --block-thumb-hover-shadow: 0 2px 0 var(--block-thumb-edge),0 4px 8px #0F1A2620;
+  --block-thumb-pressed-shadow: 0 1px 0 var(--block-thumb-edge),0 2px 3px #0F1A2614;
+  --block-rail-pressed-shadow: 0 1px 0 var(--block-rail-edge),0 2px 3px #0F1A2610;
+  --block-active-pressed-shadow: 0 1px 0 var(--block-active-edge),0 2px 3px #80272214;
+  --block-grip: #756557;
+  --text-font: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --shadow: 0 3px 10px #0F1A2610;
+  --gutter: var(--space-4);
+}
+
+@media (min-width: 680px) {
+  :root { --gutter: var(--space-6); }
+}
+
+@media (min-width: 1100px) {
+  :root { --gutter: var(--space-8); }
+}

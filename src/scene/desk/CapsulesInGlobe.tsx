@@ -29,8 +29,8 @@ export function CapsuleShell({ top, color }: { top?: boolean; color?: string }) 
   }, [top, color])
   return <>
     <latheGeometry args={[top ? snapCap : cup, color ? 48 : 32]} />
-    <meshPhysicalMaterial color={tint} ior={1.49} roughness={top ? 0.2 : 0.32}
-      clearcoat={top ? 0.78 : 0.44} clearcoatRoughness={top ? 0.115 : 0.2} />
+    <meshPhysicalMaterial color={tint} ior={1.49} roughness={0.65}
+      clearcoat={0} specularIntensity={0.25} />
   </>
 }
 
@@ -106,7 +106,7 @@ export function CapsulesInGlobe({ lifted, draw, reduced, play }: {
     }
     if (reduced) return
     jostleCapsules(setup.pile, force)
-    const settleAt = drawing ? gachaTiming.release - 0.24 : 0.82
+    const settleAt = drawing ? gachaTiming.release - 0.12 : 0.82
     motion.current = { elapsed: 0, end: drawing ? gachaTiming.release : settleAt + 0.48, settleAt, pending: 0, secondJolt: drawing }
     invalidate()
   }, [draw, lifted, reduced, setup, play, invalidate])

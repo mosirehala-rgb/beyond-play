@@ -13,7 +13,7 @@ const pageLength = 0.208
 const rings = Array.from({ length: 14 }, (_, index) => [-0.00165, 0.00165].map((offset) => ({
   at: [spine, 0.021, -0.0975 + index * 0.015 + offset] as Point3,
 }))).flat()
-const handwriting = '"Ma Shan Zheng", "STXingkai", "Kaiti SC", KaiTi, cursive'
+const handwriting = '"Noto Sans SC", "PingFang SC", sans-serif'
 
 function paintCover(ctx: CanvasRenderingContext2D, width: number, height: number) {
   const hide = ctx.createRadialGradient(width * 0.4, height * 0.35, 10, width * 0.46, height / 2, height * 0.61)
@@ -214,7 +214,7 @@ export function Journal({ focused, motion }: { focused: boolean; motion: RefObje
     if (!focused) return
     let active = true
     // Canvas textures keep the first paint until the font is ready and the pages are redrawn.
-    void document.fonts.load('25px "Ma Shan Zheng"', '学习手账实验笔记').then((faces) => {
+    void document.fonts.load('25px "Noto Sans SC"', '学习手账实验笔记').then((faces) => {
       if (!active || !faces.length) return
       for (const [texture, paint] of [[first, coverPage], [left, leftPage], [right, rightPage]] as const) {
         const canvas = texture.image as HTMLCanvasElement

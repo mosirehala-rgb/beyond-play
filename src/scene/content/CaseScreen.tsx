@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Emoji } from '../../Emoji'
+import { DeviceIcon, Icon } from '../../ui/Icon'
 import { caseHref, designCases, getCase } from '../../content/cases'
 import { getKnowledge } from '../../content/knowledge'
 import { CaseBlocks, CaseImage } from './CaseArt'
@@ -8,10 +8,10 @@ import { FocusLink, KnowledgeLink, LessonLink, useAnchor, useContentHeading } fr
 import { SearchForm } from './SearchForm'
 
 const caseDock = [
-  { route: 'learning', label: '课程', symbol: '▤' },
-  { route: 'graph', label: '图谱', symbol: '◇' },
-  { route: 'library', label: '资源', symbol: '▥' },
-  { route: 'journal', label: '手账', symbol: '✎' },
+  { route: 'learning', label: '课程' },
+  { route: 'graph', label: '图谱' },
+  { route: 'library', label: '资源' },
+  { route: 'journal', label: '手账' },
 ] as const
 const clock = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false })
 
@@ -37,7 +37,7 @@ export function CaseScreen({ visible }: { visible: boolean }) {
   const anchor = useAnchor()
   const heading = useContentHeading(visible, anchor)
   const [query, setQuery] = useState('')
-  const [previewId, setPreviewId] = useState(anchor || 'falling-blocks')
+  const [previewId, setPreviewId] = useState(() => getCase(anchor)?.id ?? 'falling-blocks')
   const rail = useRef<HTMLUListElement>(null)
   const animateTo = useRef<string | null>(null)
   const centering = useRef(false)
@@ -47,7 +47,7 @@ export function CaseScreen({ visible }: { visible: boolean }) {
     if (!words.length) return designCases
     return designCases.filter((item) => {
       const knowledge = item.nodeIds.map((id) => `${id} ${getKnowledge(id)?.title ?? ''}`).join(' ')
-      const searchable = `${item.title} ${item.topic} ${item.id} ${knowledge} ${JSON.stringify(item.blocks)}`.normalize('NFKC').toLowerCase()
+      const searchable = `${item.title} ${item.sourceTitles.join(" ")} ${item.topic} ${item.id} ${knowledge} ${JSON.stringify(item.blocks)}`.normalize('NFKC').toLowerCase()
       return words.every((word) => searchable.includes(word))
     })
   }, [query])
@@ -76,6 +76,28 @@ export function CaseScreen({ visible }: { visible: boolean }) {
     return () => { observer.disconnect() }
   }, [anchor, index, item, matches, visible])
 
+  useEffect(() => {
+    const row = rail.current
+    if (!row) return
+    let timer = 0
+    function scroll(event: WheelEvent) {
+      const amount = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX
+      if (!amount) return
+      event.preventDefault()
+      centering.current = false
+      const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? row!.clientWidth : 1
+      row!.style.scrollSnapType = 'none'
+      row!.scrollLeft += amount * unit
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => { row!.style.scrollSnapType = '' }, 140)
+    }
+    row.addEventListener('wheel', scroll, { passive: false })
+    return () => {
+      window.clearTimeout(timer)
+      row.removeEventListener('wheel', scroll)
+    }
+  }, [anchor, Boolean(item)])
+
   function select(next: number, focus = false) {
     const entry = matches[next]
     if (!entry || next === index) return
@@ -84,21 +106,22 @@ export function CaseScreen({ visible }: { visible: boolean }) {
     if (focus) rail.current?.children[next]?.querySelector('a')?.focus({ preventScroll: true })
   }
 
+  const experiment = detail?.lessons.find(id => experimentForLesson(id))
   if (anchor) return <article className="case-detail">
     <header className="case-detail-heading">
       <FocusLink route="cases" href="/cases" className="case-back">
-        <span aria-hidden="true">←</span> 返回案例馆
+        <Icon name="back" /> 返回案例馆
       </FocusLink>
       <h2 ref={heading} tabIndex={-1}>{detail?.title ?? '没有找到这个案例'}</h2>
-      {detail && <p><Emoji>🔎</Emoji>{detail.topic}</p>}
+      {detail && <p>{detail.topic}</p>}
     </header>
     {detail && <div className="case-analysis">
       <CaseBlocks blocks={detail.blocks} study={detail} analysis />
       <ul className="case-related">
-        {detail.lesson && <li><LessonLink id={detail.lesson} /></li>}
+        {detail.lessons.map(id => <li key={id}><LessonLink id={id} /></li>)}
         {detail.nodeIds.map((id) => <li key={id}><KnowledgeLink id={id} /></li>)}
-        {detail.lesson && experimentForLesson(detail.lesson) && <li><FocusLink route="lab"
-          href={`/lab#${detail.lesson}`} anchor={detail.lesson}>打开关联实验</FocusLink></li>}
+        {experiment && <li><FocusLink route="lab"
+          href={`/lab#${experiment}`} anchor={experiment}>打开关联实验</FocusLink></li>}
       </ul>
     </div>}
   </article>
@@ -106,7 +129,7 @@ export function CaseScreen({ visible }: { visible: boolean }) {
   return <div className="case-browser">
     <header className="case-home-header">
       <div className="case-home-marks" aria-hidden="true">
-        <span>✦</span><span>▦</span><span>◈</span>
+        <DeviceIcon route="cases" />
       </div>
       <SearchForm id="case-search" label="检索案例" placeholder="作品名称、设计主题或关联知识" query={query} onQuery={(value) => {
         animateTo.current = null
@@ -153,21 +176,21 @@ export function CaseScreen({ visible }: { visible: boolean }) {
           </FocusLink>
         </li>)}
       </ul>
-    </> : <p role="status"><Emoji>🔎</Emoji>没有找到匹配的案例。</p>}
+    </> : <p role="status">没有找到匹配的案例。</p>}
     <nav className="case-home-dock" aria-label="案例馆快捷入口">
-      {caseDock.map(({ route, label, symbol }) => <FocusLink key={route} route={route} href={`/${route}`}>
-        <span className="case-dock-icon" aria-hidden="true">{symbol}</span><span>{label}</span>
+      {caseDock.map(({ route, label }) => <FocusLink key={route} route={route} href={`/${route}`}>
+        <span className="case-dock-icon" aria-hidden="true"><DeviceIcon route={route} /></span><span>{label}</span>
       </FocusLink>)}
     </nav>
     {item && (
       <div className="case-browser-footer">
         <div className="case-controls">
-          <button type="button" disabled={index === 0} aria-label="上一个案例" onClick={() => select(index - 1)}>‹</button>
+          <button type="button" disabled={index === 0} aria-label="上一个案例" onClick={() => select(index - 1)}><Icon name="back" /></button>
           <span>{index + 1} / {matches.length}</span>
-          <button type="button" disabled={index === matches.length - 1} aria-label="下一个案例" onClick={() => select(index + 1)}>›</button>
+          <button type="button" disabled={index === matches.length - 1} aria-label="下一个案例" onClick={() => select(index + 1)}><Icon name="arrow" /></button>
         </div>
         <FocusLink route="cases" href={caseHref(item.id)} anchor={item.id} className="case-open">
-          查看案例 <span aria-hidden="true">→</span>
+          查看案例 <Icon name="arrow" />
         </FocusLink>
       </div>
     )}

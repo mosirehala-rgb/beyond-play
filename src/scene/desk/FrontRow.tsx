@@ -40,7 +40,7 @@ export function Handheld({ focused }: { focused: boolean }) {
         </group>
         <group position={[0, 0.068, 0.004]} rotation={[-HANDHELD_PITCH, 0, 0]}>
           <ModelSlot fallback={<HandheldFallback />}>
-            <SwitchModel />
+            <SwitchModel focused={focused} />
           </ModelSlot>
         </group>
       </group>

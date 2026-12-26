@@ -1,22 +1,20 @@
 .library-article[data-presentation] {
   container-type: inline-size;
-  padding-block: clamp(1rem, 2.5vmin, 2rem);
-  --ink: #513925;
-  --rust: #94471c;
-  --rule: #b891606e;
+  padding-block: var(--space-4);
+  --rust: var(--brand);
+  --rule: var(--steel-tint);
 }
 .library-article[data-presentation] > header {
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.45em 0.8em;
-  margin-bottom: 0.6em;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-6);
 }
 .library-article[data-presentation] > header > a { font-size: 0.88em; }
 .library-article[data-presentation] > header h2 { text-wrap: balance; }
 .library-article[data-presentation] .focus-eyebrow {
   grid-column: 2 / -1;
-  padding-left: 1em;
-  border-left: 1px solid var(--rule);
+
 }
 .library-article[data-presentation] > header .favorite-title-row {
   grid-column: 1 / 3;
@@ -57,17 +55,17 @@
 .diagram-art {
   position: relative;
   width: min(78%, 14em);
-  margin: 0 auto 0.18em;
+  margin: 0 auto var(--space-1);
 }
 .diagram-art img { position: relative; display: block; width: 100%; height: auto; }
-.diagram-caption { display: flex; justify-content: center; align-items: center; gap: 0.6em; line-height: 1.45; }
+.diagram-caption { display: flex; justify-content: center; align-items: center; gap: var(--space-2); line-height: 1.45; }
 .diagram-caption strong { position: relative; font-size: 1.08em; }
-.diagram-caption span { color: #77593d; font-size: max(0.8em, 0.78rem); }
+.diagram-caption span { color: var(--muted); font-size: max(0.8em, 0.78rem); }
 .knowledge-diagram [aria-current] .diagram-art::before {
   content: "";
   position: absolute;
   inset: -5% 3% 0;
-  background: radial-gradient(ellipse, #ffcd62a8, #ffd67950 55%, transparent 71%);
+  background: var(--brand-tint);
 }
 .knowledge-diagram [aria-current] strong, .knowledge-diagram [data-from] strong {
   color: var(--rust);
@@ -77,7 +75,7 @@
   position: absolute;
   inset: auto -0.2em -0.18em;
   height: 0.32em;
-  background: #dd8e34;
+  background: var(--brand);
   clip-path: polygon(0 50%, 28% 5%, 90% 10%, 100% 44%, 20% 87%, 3% 100%);
 }
 .diagram-art > span {
@@ -86,9 +84,9 @@
   top: 0;
   font-weight: 700;
   color: #fff8eb;
-  background: #386657;
-  padding: 0.12em 0.6em;
-  border-radius: 1em;
+  background: var(--success);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
   font-size: max(0.85em, 0.8rem);
 }
 .diagram-arrow, .diagram-return svg, .mining-actions svg {
@@ -110,7 +108,7 @@
 [data-from] > .diagram-arrow { color: var(--rust); stroke-width: 3; }
 .diagram-return {
   position: relative;
-  margin: 0.42em calc(50% / var(--steps)) 0;
+  margin: var(--space-2) calc(50% / var(--steps)) 0;
   height: 1.6em;
   color: #9c7241;
 }
@@ -123,7 +121,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 0.55em 1em;
+  gap: var(--space-2) var(--space-4);
   padding: 0.85em 1.15em 0.7em;
   background: #bc8b4520;
   border-block: 1px solid var(--rule);
@@ -131,23 +129,23 @@
   font-variant-numeric: tabular-nums;
 }
 .mining-experiment dl { margin: 0; display: flex; align-items: center; }
-.mining-experiment dl div { display: flex; gap: 0.6em; align-items: center; }
-.mining-experiment dl div + div { border-left: 1px solid var(--rule); padding-left: 1.8cqi; margin-left: 1.8cqi; }
+.mining-experiment dl div { display: flex; gap: var(--space-2); align-items: center; }
+.mining-experiment dl div + div { border-left: 1px solid var(--rule); padding-left: var(--space-4); margin-left: var(--space-4); }
 .mining-experiment dt { font-size: 0.9em; font-weight: 600; }
 .mining-experiment dd { margin: 0; font-size: 1.6em; font-weight: 700; line-height: 1.15; }
 .mining-experiment dl div:first-child dd { color: #306859; }
 .mining-experiment p { grid-column: 1 / -1; grid-row: 2; padding-right: 7em; font-size: 0.91em; }
 .mining-experiment small { grid-area: 2 / 2; justify-self: end; font-size: max(0.75em, 0.75rem); color: #765537; }
-.mining-actions { display: flex; align-items: center; gap: 0.5em; }
+.mining-actions { display: flex; align-items: center; gap: var(--space-2); }
 .mining-actions button {
-  gap: 0.45em;
+  gap: var(--space-2);
   min-height: 2.75rem;
-  padding: 0.42em 1.05em;
+  padding: var(--space-2) var(--space-4);
   background: #6c5032;
   color: #fff7e5;
 }
 .mining-actions button:nth-child(2) { background: #456351; }
-.mining-actions button:last-child { padding-inline: 0.45em; color: var(--ink); background: transparent; }
+.mining-actions button:last-child { padding-inline: var(--space-2); color: var(--ink); background: transparent; }
 .mining-experiment .mining-actions button:disabled {
   opacity: 1;
   background: #ebe0cc;
@@ -161,56 +159,56 @@
 .mining-actions button span { font-size: 0.86em; font-weight: 500; }
 .mining-actions svg { width: 1em; stroke-width: 1.8; }
 .presentation-takeaway {
-  padding-left: 0.85em;
-  margin: 1em 0;
+  padding-left: var(--space-4);
+  margin: var(--space-4) 0;
   border-left: 0.24em solid #b77137;
 }
-.presentation-takeaway strong { display: inline-block; margin-right: 0.6em; }
-.presentation-reading { border-block: 1px solid var(--rule); padding: 0.3em 0; }
-.presentation-reading summary { cursor: pointer; color: var(--ink); font-weight: 650; padding-block: 0.55em; }
-.presentation-reading[open] { padding-bottom: 1em; }
+.presentation-takeaway strong { display: inline-block; margin-right: var(--space-2); }
+.presentation-reading { border-block: 1px solid var(--rule); padding: var(--space-1) 0; }
+.presentation-reading summary { cursor: pointer; color: var(--ink); font-weight: 650; padding-block: var(--space-2); }
+.presentation-reading[open] { padding-bottom: var(--space-4); }
 .presentation-reading > .reading-sources { color: var(--ink); overflow-wrap: anywhere; }
-.presentation-reading > .reading-sources h3 { margin-top: 0.3em; }
-.presentation-links { display: flex; flex-wrap: wrap; gap: 0.65em 1.6em; margin: 1em 0; }
+.presentation-reading > .reading-sources h3 { margin-top: var(--space-1); }
+.presentation-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: var(--space-4) 0; }
 
 @container (29rem < width <= 49rem) {
-  .mining-experiment { padding: 0.6em; font-size: 0.85rem; gap: 0.3em; }
-  .mining-actions { gap: 0.3em; }
-  .mining-actions button { padding-inline: 0.6em; }
-  .mining-experiment dl div { gap: 0.32em; }
-  .mining-experiment dl div + div { padding-left: 1cqi; margin-left: 1cqi; }
-  .diagram-caption { gap: 0.35em; }
+  .mining-experiment { padding: var(--space-2); font-size: 0.85rem; gap: var(--space-1); }
+  .mining-actions { gap: var(--space-1); }
+  .mining-actions button { padding-inline: var(--space-2); }
+  .mining-experiment dl div { gap: var(--space-2); }
+  .mining-experiment dl div + div { padding-left: var(--space-2); margin-left: var(--space-2); }
+  .diagram-caption { gap: var(--space-2); }
   .diagram-return { height: 1.2em; }
 }
 @media (min-width: 681px) and (max-width: 900px), (orientation: landscape) and (max-height: 430px) {
-  .library-article[data-presentation] { padding-block-start: 0.5rem; }
+  .library-article[data-presentation] { padding-block-start: var(--space-2); }
 }
 @container (29rem < width <= 40rem) {
-  .library-article[data-presentation] > header { gap: 0 0.5em; margin-bottom: 0.3em; }
+  .library-article[data-presentation] > header { gap: 0 var(--space-2); margin-bottom: var(--space-1); }
   .library-article[data-presentation] > header h2 { font-size: 1.38em; }
-  .library-article[data-presentation] .archive-actions button { padding-inline: 0.55em; }
-  .knowledge-diagram { margin-block: 0.25em; }
+  .library-article[data-presentation] .archive-actions button { padding-inline: var(--space-2); }
+  .knowledge-diagram { margin-block: var(--space-1); }
   .diagram-caption { flex-wrap: wrap; }
   .diagram-caption strong { font-size: 0.92em; }
-  .mining-experiment { font-size: 0.81rem; padding: 0.28em 0.42em; gap: 0.12em; }
-  .mining-actions button { padding-inline: 0.35em; }
+  .mining-experiment { font-size: 0.81rem; padding: var(--space-1) var(--space-2); gap: var(--space-1); }
+  .mining-actions button { padding-inline: var(--space-2); }
   .mining-actions svg { display: none; }
   .mining-experiment dd { font-size: 1.3em; }
 }
 @container (max-width: 29rem) {
-  .mining-experiment { grid-template-columns: 1fr; padding: 0.8em; }
+  .mining-experiment { grid-template-columns: 1fr; padding: var(--space-4); }
   .mining-experiment dl div + div { margin: 0; padding: 0; border: none; }
   .mining-experiment p { padding: 0; text-align: center; }
   .mining-experiment small { grid-area: auto; justify-self: center; }
-  .diagram-caption { flex-wrap: wrap; gap: 0.24em 0.4em; }
+  .diagram-caption { flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
   .diagram-caption strong { font-size: 1em; }
-  .library-article[data-presentation] > header { grid-template-columns: auto 1fr; gap: 0.2em 0.6em; }
+  .library-article[data-presentation] > header { grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-2); }
   .library-article[data-presentation] > header .favorite-title-row { justify-content: space-between; }
   .library-article[data-presentation] > header h2 { font-size: min(1.42em, 7cqi); }
   .library-article[data-presentation] .archive-actions { grid-column: 1 / -1; justify-content: start; }
   .library-article[data-presentation] > header > [role="status"] { text-align: left; }
   .presentation-question { font-size: 1.08em; }
-  .knowledge-diagram[data-count="4"] ol { grid-template-columns: 1fr 1fr; row-gap: 2.2em; }
+  .knowledge-diagram[data-count="4"] ol { grid-template-columns: 1fr 1fr; row-gap: var(--space-8); }
   .knowledge-diagram[data-count="4"]:not([data-layout="comparison"]) li:nth-child(3) { grid-area: 2 / 2; }
   .knowledge-diagram[data-count="4"] li:nth-child(2) .diagram-arrow {
     top: calc(100% + 1.1em); left: 50%; width: 1.65em; transform: translate(-50%, -50%) rotate(90deg);
@@ -233,23 +231,23 @@
   .mining-experiment dl { justify-content: space-around; }
   .mining-experiment dl div { flex-direction: column; gap: 0; }
   .mining-experiment dd { font-size: 1.35em; }
-  .mining-actions { gap: 0.35em; flex-wrap: wrap; }
-  .mining-actions button { flex: auto; padding: 0.35em 0.36em; gap: 0.3em; }
+  .mining-actions { gap: var(--space-2); flex-wrap: wrap; }
+  .mining-actions button { flex: auto; padding: var(--space-2) var(--space-2); gap: var(--space-1); }
   .presentation-takeaway strong { display: block; }
 }
 @container (max-width: 18rem) {
-  .mining-experiment { padding: 0.5em; }
+  .mining-experiment { padding: var(--space-2); }
   .mining-actions svg { display: none; }
-  .mining-actions button { padding-inline: 0.22em; }
-  .diagram-art > span { right: -10%; padding: 0.08em 0.35em; }
+  .mining-actions button { padding-inline: var(--space-1); }
+  .diagram-art > span { right: -10%; padding: var(--space-1) var(--space-2); }
 }
 @media (max-width: 430px) and (max-height: 740px) {
-  .library-article[data-presentation] { padding-block-start: 0.5rem; }
-  .library-article[data-presentation] > header { margin-bottom: 0.3em; row-gap: 0; }
-  .knowledge-diagram { margin-block: 0.26em; }
+  .library-article[data-presentation] { padding-block-start: var(--space-2); }
+  .library-article[data-presentation] > header { margin-bottom: var(--space-1); row-gap: 0; }
+  .knowledge-diagram { margin-block: var(--space-1); }
   .diagram-art { max-width: max(6rem, 15dvh); }
-  .mining-experiment { row-gap: 0.3em; padding-block: 0.5em; }
-  .mining-experiment dl div { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.24em; }
+  .mining-experiment { row-gap: var(--space-1); padding-block: var(--space-2); }
+  .mining-experiment dl div { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: var(--space-1); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .diagram-art > span { animation: diagram-gain 360ms ease-out; }

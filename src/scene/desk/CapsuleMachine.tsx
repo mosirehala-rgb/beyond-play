@@ -2,15 +2,15 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { BufferGeometry, ExtrudeGeometry, Float32BufferAttribute, MathUtils, Path, Shape, Vector2, Vector3, type Group, type MeshPhysicalMaterial } from 'three'
 import { GLASS_THICKNESS, GLOBE_CENTER_Y, GLOBE_HEIGHT_RADIUS, GLOBE_RADIUS } from '../../gacha/capsuleMotion'
-import { drawSeconds, type GachaDraw, type PlayCapsuleSound } from '../../gacha/timeline'
+import { drawSeconds, gachaTiming, type GachaDraw, type PlayCapsuleSound } from '../../gacha/timeline'
 import { CapsulePrize } from './CapsulePrize'
 import { CapsulesInGlobe } from './CapsulesInGlobe'
 import { U, type Point3 } from './layout'
 import { Block, Cyl, RepeatedParts, TurnedPart } from './Parts'
 import { paintFineRelief, usePaintedTexture } from './textures'
 
-const enamel = { ior: 1.49, clearcoat: 0.69, clearcoatRoughness: 0.17 }
-const enamelRed = '#b54531'
+const enamel = { ior: 1.49, clearcoat: 0, specularIntensity: 0.28 }
+const enamelRed = '#B63B35'
 const brass = { color: '#e5bd84', metalness: 0.88, roughness: 0.245 }
 const wheelFace: Point3 = [Math.PI / 2, 0, 0]
 const baseProfile = [
@@ -199,15 +199,17 @@ export function CapsuleMachine({ draw, playCapsule, focused, lifted, reduced }: 
 
   useFrame(() => {
     if (!knob.current) return
-    const turn = draw && !draw.reduced ? MathUtils.clamp(drawSeconds(draw) / 0.68, 0, 1) : 0
+    const elapsed = draw && !draw.reduced && !reduced ? drawSeconds(draw) : 0
+    const turn = MathUtils.clamp((elapsed - gachaTiming.windup) / (gachaTiming.release - gachaTiming.windup), 0, 1)
+    const windup = elapsed < gachaTiming.release ? Math.sin(Math.PI * Math.min(1, elapsed / (2 * gachaTiming.windup))) : 0
     const steps = turn * 6
     const step = Math.floor(steps)
-    const angle = -(step + MathUtils.smoothstep(steps - step, 0, 0.82)) * Math.PI / 3
+    const angle = 0.18 * windup - (step + MathUtils.smoothstep(steps - step, 0, 0.82)) * Math.PI / 3
     if (knob.current.rotation.z !== angle) {
       knob.current.rotation.z = angle
       gl.shadowMap.needsUpdate = true
     }
-    if (turn > 0 && turn < 1) invalidate()
+    if (elapsed > 0 && elapsed < gachaTiming.release) invalidate()
   })
 
   return (

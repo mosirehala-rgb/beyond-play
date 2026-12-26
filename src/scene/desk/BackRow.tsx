@@ -3,7 +3,7 @@ import { PlaneGeometry, QuadraticBezierCurve3, SphereGeometry, Vector3, type Tex
 import { CONTENT_SURFACES, U, type Point3 } from './layout'
 import { ModelSlot, MonitorModel } from './Models'
 import { Block, Cyl, FaceFrame, RepeatedParts, TurnedPart } from './Parts'
-import { paintCork, paintFineRelief, paintMonitor, paintTimber, paintWoodRelief, usePaintedTexture } from './textures'
+import { paintCork, paintFineRelief, paintMonitor, paintTimber, paintWoodRelief, usePaintedTexture, useTextTexture } from './textures'
 
 function Mouse() {
   const shell = useMemo(() => {
@@ -117,14 +117,15 @@ const graphNotes = boardCards.map(({ title, line }) => (ctx: CanvasRenderingCont
   ctx.fillRect(0, 0, w, 66)
   ctx.fillStyle = '#47382d'
   ctx.textAlign = 'center'
-  ctx.font = 'bold 62px "Microsoft YaHei", sans-serif'
+  ctx.font = 'bold 62px "Noto Sans SC", "PingFang SC", sans-serif'
   ctx.fillText(title, w / 2, h * 0.52)
-  ctx.font = '33px "Microsoft YaHei", sans-serif'
+  ctx.font = '33px "Noto Sans SC", "PingFang SC", sans-serif'
   ctx.fillText(line, w / 2, h * 0.79)
 })
 
 function GraphNote({ index, shade, fibers }: { index: number; shade: Texture; fibers: Texture }) {
   const texture = usePaintedTexture(graphNotes[index], 384, 256)
+  useTextTexture(texture, graphNotes[index], boardCards[index].title)
   const sheet = useMemo(() => {
     const geometry = new PlaneGeometry(0.119, 0.084, 20, 14)
     const positions = geometry.attributes.position

@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, type MouseEvent, type RefObject } from 'react'
 import { MathUtils, Vector3 } from 'three'
 import { MEDIA, pathOf, type Hoverable, type MediaRoute } from '../route'
+import { DeviceIcon } from '../ui/Icon'
 import { isNarrowDesk, type Point3 } from './desk/layout'
 
 const tags = {
@@ -81,7 +82,7 @@ export function DeskNavigation({ elements, visible, hovered, onOpenGacha, onOpen
           }
           return (
             <button className="desk-tag" type="button" key={name} ref={registerGacha} data-hovered={hovered === name}
-              onClick={onOpenGacha}>{label}</button>
+              onClick={onOpenGacha}><DeviceIcon route={name} />{label}</button>
           )
         }
         const register = (node: HTMLElement | null) => {
@@ -90,7 +91,7 @@ export function DeskNavigation({ elements, visible, hovered, onOpenGacha, onOpen
         }
         return (
           <a className="desk-tag" key={name} ref={register} data-hovered={hovered === name}
-            href={pathOf(name)} aria-label={MEDIA[name]} onClick={(event) => follow(event, name)}>{label}</a>
+            href={pathOf(name)} aria-label={MEDIA[name]} onClick={(event) => follow(event, name)}><DeviceIcon route={name} />{label}</a>
         )
       })}
     </nav>
@@ -98,8 +99,8 @@ export function DeskNavigation({ elements, visible, hovered, onOpenGacha, onOpen
       <summary>桌面入口</summary>
       <nav aria-label="快捷桌面入口">
         {tagNames.map((name) => name === 'gacha'
-          ? <button key={name} type="button" onClick={onOpenGacha}>{tags[name].label}</button>
-          : <a key={name} href={pathOf(name)} onClick={(event) => follow(event, name)}>{tags[name].label}</a>)}
+          ? <button key={name} type="button" onClick={onOpenGacha}><DeviceIcon route={name} />{tags[name].label}</button>
+          : <a key={name} href={pathOf(name)} onClick={(event) => follow(event, name)}><DeviceIcon route={name} />{tags[name].label}</a>)}
       </nav>
     </details>}
     </>

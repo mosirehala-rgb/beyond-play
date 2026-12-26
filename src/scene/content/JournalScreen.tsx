@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Emoji } from '../../Emoji'
+import { Icon } from '../../ui/Icon'
 import { getKnowledge, getLesson, knowledgeNodes, lessons, lessonHref, sources, type LessonId } from '../../content/knowledge'
 import { lessonChapters, lessonStatus, useArchive, type Archive, type PracticeKind } from '../../content/learningArchive'
 import { learningGrowth } from '../../content/learningGrowth'
@@ -35,6 +35,29 @@ function ResumeNote({ archive }: { archive: Archive }) {
   </section>
 }
 
+function KnowledgeCard({ node }: { node: NonNullable<ReturnType<typeof getKnowledge>> }) {
+  const [open, setOpen] = useState(false)
+  const short = node.summary.length <= 140
+  const links = <p className="journal-entry-links">
+    <KnowledgeLink id={node.id} />
+    <FocusLink route="graph" href={graphHref(node.id)} anchor={node.id}>在图谱中查看</FocusLink>
+  </p>
+  if (!short) return <details className="journal-entry">
+    <summary>{node.title}</summary>
+    <p><RichText value={node.summary} /></p>
+    {links}
+  </details>
+  return <article className="knowledge-card" data-open={open}>
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <span className="knowledge-front" aria-hidden={open}>{node.title}<Icon name="arrow" /></span>
+      <span className="knowledge-back" aria-hidden={!open}>
+        <strong>{node.title}</strong><span>{node.summary}</span>
+      </span>
+    </button>
+    {open && links}
+  </article>
+}
+
 function ProgressPage({ archive }: { archive: Archive }) {
   const recent = knowledgeNodes.flatMap(({ id }) => {
     const at = archive.discovered[id]
@@ -62,12 +85,7 @@ function ProgressPage({ archive }: { archive: Archive }) {
       {archive.learned.length === 0 && <p>在资源库或图谱标记「已学」，这里会收录对应的知识卡片。</p>}
       {[...archive.learned].reverse().map((id) => {
         const node = getKnowledge(id)
-        return node && <details key={id} className="journal-entry">
-          <summary><span>{node.title}</span></summary>
-          <p><RichText value={node.summary} /></p>
-          <p className="journal-entry-links"><KnowledgeLink id={id} />
-            <FocusLink route="graph" href={graphHref(id)} anchor={id}>在图谱中查看</FocusLink></p>
-        </details>
+        return node && <KnowledgeCard key={id} node={node} />
       })}
     </section>
     {recent.length > 0 && <section className="journal-subsection">
@@ -79,13 +97,13 @@ function ProgressPage({ archive }: { archive: Archive }) {
 
 function FavoritesPage({ archive }: { archive: Archive }) {
   const [kind, choose] = useState<keyof typeof favoriteLabels>('knowledge')
-  const counts = { knowledge: archive.bookmarks.length, lessons: archive.lessonFavorites.length, sources: archive.sourceFavorites.length }
+  const collections = { knowledge: archive.bookmarks, lessons: archive.lessonFavorites, sources: archive.sourceFavorites }
   return <>
     <div className="reading-options journal-filters" aria-label="收藏分类">
       {(Object.keys(favoriteLabels) as (keyof typeof favoriteLabels)[]).map((key) => <button type="button" key={key}
-        aria-pressed={kind === key} onClick={() => choose(key)}>{favoriteLabels[key]} {counts[key]}</button>)}
+        aria-pressed={kind === key} onClick={() => choose(key)}>{favoriteLabels[key]}</button>)}
     </div>
-    {counts[kind] === 0 && <p className="journal-empty"><Emoji>📌</Emoji>{{
+    {collections[kind].length === 0 && <p className="journal-empty">{{
       knowledge: '从资源库或知识图谱收藏的知识会出现在这里。',
       lessons: '点亮课程标题旁的爱心，就能在这里找到它。',
       sources: '在课程或知识正文的「参考来源」里，可以收藏论文、书籍和链接。',
@@ -145,7 +163,7 @@ function PracticePage({ archive }: { archive: Archive }) {
         options={recordedLessons.map(({ id, number, title }) => ({ value: id, label: `${number} ${title}` }))}
         onChange={(value) => { chooseLesson(getLesson(value)?.id ?? ''); setLimit(12) }} />}
     </div>
-    {results.length === 0 && <p className="journal-empty"><Emoji>{archive.practice.length ? '🔎' : '📝'}</Emoji>{archive.practice.length
+    {results.length === 0 && <p className="journal-empty">{archive.practice.length
       ? '当前筛选条件下没有练习记录。' : '课程答题会自动记录。保存应用练习或实验结果后，也可以在这里回看。'}</p>}
     {results.slice(0, limit).map((record) => <details key={record.id} className="journal-entry journal-attempt">
       <summary><span>{record.title}</span><span className="journal-tally">{practiceLabels[record.kind]}</span></summary>
@@ -174,12 +192,11 @@ export function JournalScreen({ visible }: { visible: boolean }) {
   const active = Object.hasOwn(sections, anchor) ? anchor as Section : 'progress'
   const heading = useContentHeading(visible, active)
   const growth = learningGrowth(archive)
-  const favorites = archive.bookmarks.length + archive.lessonFavorites.length + archive.sourceFavorites.length
   return <div className="reading-view journal-reading" data-section={active}>
     <nav className="journal-tabs" aria-label="手账栏目">
       {(Object.keys(sections) as Section[]).map((section) => <FocusLink key={section} route="journal"
         anchor={section} href={`/journal#${section}`} current={section === active} className={`journal-tab journal-tab--${section}`}>
-        {section === 'favorites' ? <FavoriteIcon filled={false} /> : <span className="journal-tab-icon" aria-hidden="true" />}
+        {section === 'favorites' ? <FavoriteIcon filled={false} /> : <Icon name={section === "progress" ? "journal" : section === "achievements" ? "check" : "lab"} />}
         {sections[section]}
       </FocusLink>)}
     </nav>
@@ -191,7 +208,6 @@ export function JournalScreen({ visible }: { visible: boolean }) {
         <dl className="journal-overview">
           <div><dt>完成课程</dt><dd>{growth.completedLessons}<span> / {lessons.length}</span></dd></div>
           <div><dt>已学知识</dt><dd>{archive.learned.length}<span> / {knowledgeNodes.length}</span></dd></div>
-          <div><dt>收藏</dt><dd>{favorites}</dd></div>
           <div><dt>练习记录</dt><dd>{archive.practice.length}</dd></div>
         </dl>
       </aside>

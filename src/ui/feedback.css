@@ -1,0 +1,250 @@
+.feedback-region {
+  z-index: 15;
+  inset: auto max(var(--gutter), env(safe-area-inset-right)) max(var(--gutter), env(safe-area-inset-bottom)) auto;
+  align-items: start;
+  gap: var(--space-4);
+  max-width: min(360px, calc(100vw - 2 * var(--gutter)));
+  pointer-events: none;
+  display: flex;
+  position: fixed;
+}
+
+.feedback-region[data-tone] {
+  background: var(--surface);
+  color: var(--ink);
+  padding: var(--space-4);
+  border-radius: var(--popup-radius);
+  box-shadow: var(--popup-shadow);
+  pointer-events: auto;
+}
+
+.feedback-region strong {
+  align-items: center;
+  gap: var(--space-2);
+  display: flex;
+}
+
+.feedback-region small {
+  margin-top: var(--space-1);
+  font-size: var(--small);
+  color: var(--muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  overflow: hidden;
+}
+
+.feedback-region .bp-icon {
+  fill: var(--brand);
+  width: 20px;
+  height: 20px;
+}
+
+.feedback-region[data-tone="error"] strong {
+  color: var(--warn);
+}
+
+.feedback-region button {
+  background: var(--steel-tint);
+  color: var(--ink);
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  border: 0;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.feedback-region button:hover {
+  background: var(--brand-tint);
+}
+
+.knowledge-room:has(.growth-feedback) .feedback-region {
+  bottom: 180px;
+}
+
+.favorite-control {
+  position: relative;
+}
+
+.favorite-control .favorite-heart-button {
+  position: relative;
+  overflow: visible;
+}
+
+.favorite-glyph {
+  display: flex;
+}
+
+.favorite-heart-button[aria-pressed="true"] .favorite-glyph {
+  color: var(--brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feedback-region[data-tone] {
+    animation: feedback-in var(--motion-base) var(--ease-enter);
+  }
+
+  .favorite-glyph[data-animate="true"] {
+    animation: fave-unset .26s var(--ease);
+  }
+
+  [aria-pressed="true"] .favorite-glyph[data-animate="true"] {
+    animation: fave-heart var(--motion-favorite) var(--ease);
+  }
+
+  .favorite-spoke {
+    --particle: var(--brand);
+  }
+
+  .favorite-spoke:nth-child(odd) {
+    --particle: var(--steel);
+  }
+
+  .favorite-burst {
+    z-index: 1;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+  }
+
+  .favorite-ring {
+    border: 17px solid var(--brand);
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    animation: .56s cubic-bezier(.25, .8, .35, 1) both fave-ring;
+    position: absolute;
+    top: -17px;
+    left: -17px;
+  }
+
+  .favorite-spoke {
+    width: 0;
+    height: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .favorite-spoke i {
+    background: var(--particle);
+    border-radius: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    animation: .62s cubic-bezier(.2, .8, .3, 1) .2s both fave-dot;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .favorite-spoke i:first-child {
+    --side: -4px;
+    --distance: 25px;
+  }
+
+  .favorite-spoke i:last-child {
+    --side: 4px;
+    --distance: 20px;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+  }
+
+  @keyframes fave-heart {
+    0%, 24% {
+      transform: scale(0);
+    }
+
+    51% {
+      transform: scale(.86, 1.13);
+    }
+
+    66% {
+      transform: scale(1.2, 1.08);
+    }
+
+    84% {
+      transform: scale(.98, 1.02);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes fave-ring {
+    0% {
+      opacity: 1;
+      border-width: 17px;
+      border-color: var(--brand);
+      transform: scale(.15);
+    }
+
+    40% {
+      border-width: 17px;
+      border-color: #d17c70;
+      transform: scale(1);
+    }
+
+    75% {
+      opacity: 1;
+      border-width: 2px;
+    }
+
+    100% {
+      opacity: 0;
+      border-width: 0;
+      border-color: #d17c70;
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes fave-dot {
+    0% {
+      transform: translate(12px,var(--side)) scale(1);
+      opacity: 0;
+    }
+
+    12% {
+      opacity: 1;
+    }
+
+    48% {
+      transform: translate(18px,calc(var(--side) * .45)) scale(.85);
+      opacity: 1;
+    }
+
+    100% {
+      transform: translate(var(--distance),calc(var(--side) * 1.6)) scale(0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes fave-unset {
+    0% {
+      transform: scale(1.08);
+    }
+
+    45% {
+      transform: scale(.74);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

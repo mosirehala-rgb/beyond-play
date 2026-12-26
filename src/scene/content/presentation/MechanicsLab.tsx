@@ -1,3 +1,4 @@
+import { BlockRange } from '../../../ui/BlockRange'
 import { useEffect, useRef, useState } from 'react'
 import type { Feature } from './config'
 import { Illustration } from './Illustration'
@@ -10,7 +11,7 @@ function Range({ name, value, max, min = 0, step = 1, unit = '', set }: {
   name: string; value: number; max: number; min?: number; step?: number; unit?: string; set: (value: number) => void
 }) {
   return <label className="lab-range">{name}<b>{value}{unit}</b>
-    <input type="range" min={min} max={max} step={step} value={value}
+    <BlockRange min={min} max={max} step={step} value={value}
       onChange={event => set(event.currentTarget.valueAsNumber)} />
   </label>
 }

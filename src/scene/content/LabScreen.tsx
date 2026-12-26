@@ -5,6 +5,7 @@ import { lessonChapters, useArchive, worksheetId } from '../../content/learningA
 import { JournalLink } from './ArchiveControls'
 import { CourseExperiment, experimentForLesson, experimentIds, experimentTypes } from './Experiments'
 import { FocusLink, LessonLink, useAnchor, useContentHeading } from './FocusLinks'
+import { StudyScreenHeader } from './StudyScreenHeader'
 import { FilterRow } from './FilterRow'
 import { SearchForm } from './SearchForm'
 
@@ -45,22 +46,23 @@ export function LabScreen({ visible }: { visible: boolean }) {
     records.set(lessonId, (records.get(lessonId) ?? 0) + 1)
   }
 
+  const header = <StudyScreenHeader label="实验室页面" context={selected && experimentTypes[selected.type]}>
+    {selected && <FocusLink route="lab" href="/lab">← 返回实验目录</FocusLink>}
+    <JournalLink section="practice">练习记录</JournalLink>
+  </StudyScreenHeader>
+
   if (selected) {
     const count = records.get(selected.id) ?? 0
-    return <div className="reading-view lab-reading lab-detail">
+    return <div className="study-workspace lab-screen">{header}<div className="reading-view lab-reading lab-detail">
       <header>
-        <div className="lab-screen-links">
-          <FocusLink route="lab" href="/lab">返回实验列表</FocusLink>
-          <JournalLink section="practice">查看练习记录</JournalLink>
-        </div>
-        <h2 ref={heading} tabIndex={-1}>{selected.id === 'C02-L01' ? '设计实验室' : selected.title}</h2>
+        <h2 ref={heading} tabIndex={-1} className="study-page-title">{selected.title}</h2>
         {count > 0 && <p className="lab-result-summary">本练习已保存 {count} 条记录</p>}
       </header>
       <section className="reading-article" key={selected.id}>
         <CourseExperiment id={selected.id} />
         {selected.id !== 'C02-L01' && <p className="lab-lesson-link"><LessonLink id={selected.id} /></p>}
       </section>
-    </div>
+    </div></div>
   }
 
   const words = normalize(query).trim().split(/\s+/).filter(Boolean)
@@ -71,23 +73,21 @@ export function LabScreen({ visible }: { visible: boolean }) {
     return words.every((word) => entry.searchText.includes(word))
   })
 
-  return <div className="reading-view lab-reading">
-    <header className="lab-catalog-heading">
-      <h2 ref={heading} tabIndex={-1}><Emoji>🧰</Emoji>实验目录</h2>
-      <JournalLink section="practice">查看练习记录</JournalLink>
-    </header>
+  return <div className="study-workspace lab-screen">{header}<div className="reading-view lab-reading">
+    <h2 ref={heading} tabIndex={-1} className="study-page-title">实验目录</h2>
     {anchor && <p className="lab-empty">未找到此编号对应的实验，请从目录选择。</p>}
-    <SearchForm id="lab-search" label="搜索实验" placeholder="实验名称、课程或关联知识" className="lab-search"
-      inputRef={search} query={query} onQuery={setQuery} />
     <div className="lab-catalog">
-      <aside className="lab-filters" aria-label="实验筛选">
+      <aside className="lab-filters study-filters" aria-label="实验筛选">
+      <SearchForm id="lab-search" label="搜索实验" placeholder="实验名称、课程或关联知识" className="lab-search"
+      inputRef={search} query={query} onQuery={setQuery} />
+
         <FilterRow label="类型" value={type} onChange={setType}
           options={Object.entries(experimentTypes).map(([value, label]) => ({ value, label }))} />
         <FilterRow label="课程章节" value={chapter} onChange={setChapter}
           options={availableChapters.map((value) => ({ value, label: lessonChapters[Number(value)] }))} />
         <FilterRow label="练习记录" value={history} onChange={setHistory}
           options={[{ value: 'saved', label: '有手账记录' }, { value: 'new', label: '无手账记录' }]} />
-        {(query || type || chapter || history) && <button type="button" onClick={() => {
+        {(query || type || chapter || history) && <button type="button" className="study-outline-button" onClick={() => {
           setQuery('')
           setType('')
           setChapter('')
@@ -116,5 +116,5 @@ export function LabScreen({ visible }: { visible: boolean }) {
         </ul> : <p className="lab-empty"><Emoji>🔎</Emoji>没有找到匹配的实验。可换个关键词或清除筛选。</p>}
       </div>
     </div>
-  </div>
+  </div></div>
 }

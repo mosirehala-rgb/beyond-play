@@ -37,7 +37,7 @@ export function CapsulePrize({ draw }: { draw: GachaDraw | null }) {
       return
     }
 
-    const opening = MathUtils.smoothstep(elapsed, gachaTiming.open, gachaTiming.reveal - 0.1)
+    const opening = MathUtils.smoothstep(elapsed, gachaTiming.open, gachaTiming.reveal - 0.06)
     const lift = MathUtils.smoothstep(elapsed, gachaTiming.lift, gachaTiming.open - 0.08)
     const retreat = MathUtils.smoothstep(opening, 0.59, 1)
     capsule.scale.setScalar(1)
@@ -50,7 +50,9 @@ export function CapsulePrize({ draw }: { draw: GachaDraw | null }) {
     } else {
       const rolling = MathUtils.smoothstep(elapsed, gachaTiming.landing, gachaTiming.lift)
       capsule.position.lerpVectors(landing, rest, rolling)
-      capsule.position.y += Math.sin(rolling * Math.PI) * 0.009
+      capsule.position.y += Math.sin(rolling * Math.PI) * 0.012
+      const impact = Math.max(0, 1 - rolling * 4)
+      capsule.scale.set(1 + 0.06 * impact, 1 - 0.12 * impact, 1 + 0.06 * impact)
     }
     capsule.quaternion.setFromAxisAngle(rollAxis, (capsule.position.z - outlet.z) / CAPSULE_RADIUS)
 

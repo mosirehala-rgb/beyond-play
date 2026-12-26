@@ -34,11 +34,11 @@ export function isNarrowDesk(width: number, height: number) {
 export const SCREEN = {
   center: [0, 1.645 * U, -0.66 * U] as Point3,
   width: 1.42 * U,
-  height: 0.6 * 1.3 * U,
+  height: 0.78 * U,
 }
 
 export const CONTENT_SURFACES = {
-  learning: [0.621, 0.317],
+  learning: [0.603, 0.3],
   cases: [0.151, 0.0849],
   library: [SCREEN.width / U, SCREEN.height / U],
 } as const

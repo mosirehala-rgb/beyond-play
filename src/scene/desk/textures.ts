@@ -1,6 +1,26 @@
+import { useThree } from '@react-three/fiber'
 import { useEffect, useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { SITE_NAME } from '../../site'
+
+const textFont = '"Noto Sans SC", "PingFang SC", sans-serif'
+
+export function useTextTexture(texture: CanvasTexture, paint: Paint, sample: string) {
+  const invalidate = useThree(state => state.invalidate)
+  useEffect(() => {
+    let current = true
+    document.fonts.load('16px "Noto Sans SC"', sample).then(faces => {
+      if (!current || !faces.length) return
+      const canvas = texture.image as HTMLCanvasElement
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      paint(ctx, canvas.width, canvas.height)
+      texture.needsUpdate = true
+      invalidate()
+    }).catch(() => { /* Use the initial fallback font. */ })
+    return () => { current = false }
+  }, [texture, paint, sample, invalidate])
+}
 
 type Paint = (context: CanvasRenderingContext2D, width: number, height: number) => void
 
@@ -241,16 +261,19 @@ export const paintProjection: Paint = (ctx, width, height) => {
   ctx.fillRect(0, 0, width, height)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#635039'
-  ctx.font = '34px "Songti SC", SimSun, serif'
-  ctx.fillText('欢迎来到', width * 0.5, height * 0.23)
-  ctx.fillStyle = '#3d3024'
-  ctx.font = 'bold 67px "Songti SC", SimSun, serif'
-  ctx.fillText(SITE_NAME, width * 0.5, height * 0.47)
-  ctx.fillStyle = '#6f5b43'
-  ctx.font = '34px "Microsoft YaHei", sans-serif'
-  ctx.fillText('游戏设计与游戏化体验', width * 0.5, height * 0.67)
-  ctx.font = '26px "Microsoft YaHei", sans-serif'
+  ctx.fillStyle = '#665c4e'
+  ctx.font = '400 30px ' + textFont
+  ctx.fillText('欢迎来到', width * 0.5, height * 0.225)
+  ctx.fillStyle = '#151515'
+  ctx.font = '500 66px ' + textFont
+  ctx.fillText(SITE_NAME, width * 0.5, height * 0.45)
+  ctx.fillStyle = '#d4c7ae'
+  ctx.fillRect(width * 0.39, height * 0.572, width * 0.22, 3)
+  ctx.fillStyle = '#151515'
+  ctx.font = '400 32px ' + textFont
+  ctx.fillText('游戏设计与游戏化体验', width * 0.5, height * 0.675)
+  ctx.fillStyle = '#665c4e'
+  ctx.font = '400 25px ' + textFont
   ctx.fillText('学习  ·  实践  ·  案例  ·  研究', width * 0.5, height * 0.81)
 }
 

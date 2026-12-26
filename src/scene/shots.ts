@@ -27,7 +27,9 @@ function front(origin: Point3, center: Point3, dimensions: Point3, facing: Point
 
 export const FRAME_FILL = 0.78
 export const LEARNING_FRAME_FILL = 0.9
-export const LEARNING_FRAME_CLEARANCE = 120
+export const LEARNING_FRAME_CLEARANCE = 128
+export const JOURNAL_FRAME_FILL = 0.86
+export const JOURNAL_FRAME_CLEARANCE = 112
 
 export function fitFrame(frame: Frame, width: number, height: number): Vector3 {
   const eye = new Vector3(...frame.position)
@@ -87,7 +89,7 @@ export const SHOTS: Record<Route, Shot> = {
     phone: { position: [0.03, 3.6, 6.4], target: [0, 2.4, -0.14], fov: 33, fit: 5.67 },
   },
   learning: {
-    ...front(PLACEMENT.learning, [0, 0.3435, -0.0125], [...CONTENT_SURFACES.learning, 0], face, 24),
+    ...front(PLACEMENT.learning, [0, 0.342, -0.0125], [...CONTENT_SURFACES.learning, 0], face, 24),
     fill: LEARNING_FRAME_FILL,
     verticalClearance: LEARNING_FRAME_CLEARANCE,
   },
@@ -97,7 +99,11 @@ export const SHOTS: Record<Route, Shot> = {
   },
   cases: { ...handheldShot(PLACEMENT.cases), phone: handheldShot(NARROW_HANDHELD) },
   lab: front(PLACEMENT.lab, [0, 0.048, 0], [0.55, 0.096, 0.38], overhead),
-  journal: front(PLACEMENT.journal, [-0.079, 0.027, -0.007], [0.32, 0.035, 0.235], overhead),
+  journal: {
+    ...front(PLACEMENT.journal, [-0.079, 0.027, -0.007], [0.32, 0.035, 0.235], overhead),
+    fill: JOURNAL_FRAME_FILL,
+    verticalClearance: JOURNAL_FRAME_CLEARANCE,
+  },
   graph: front(PLACEMENT.graph, [0, 0.204, -0.007], [0.49, 0.38, 0.025], [0, 0.09, 1], 24),
 }
 

@@ -1,10 +1,10 @@
-import { imagesForBlock, type designCases } from '../../content/cases'
+import { imagesForBlock, type designCases, type getCaseStudy } from '../../content/cases'
 import type { CaseImageData } from '../../content/caseImages'
 import type { ContentBlock } from '../../content/knowledge'
 import { sitePath } from '../../site'
 import { ContentBlocks } from './ContentBlocks'
 
-type Study = (typeof designCases)[number]
+type Study = NonNullable<ReturnType<typeof getCaseStudy>> & Partial<Pick<typeof designCases[number], 'extraIllustrations'>>
 
 export function CaseImage({ image, decorative = false }: {
   image?: CaseImageData; decorative?: boolean
@@ -33,7 +33,8 @@ export function CaseBlocks({ blocks, study, analysis = false }: {
   blocks: ContentBlock[]; study?: Study; analysis?: boolean
 }) {
   const galleries = new Map<number, CaseImageData[]>()
-  const byBlock = blocks.map(block => imagesForBlock(block) ?? (block === study?.illustrationBlock ? study.images : undefined))
+  const byBlock = blocks.map(block => imagesForBlock(block) ?? (block === study?.illustrationBlock ? study.images : undefined)
+    ?? study?.extraIllustrations?.find(item => item.block === block)?.images)
   const subjectImages = study?.images ?? []
   const hasIndividualPhotos = byBlock.some(images => images?.length && images.length < subjectImages.length)
   if (analysis && subjectImages.length && !hasIndividualPhotos) galleries.set(0, subjectImages)
@@ -43,15 +44,27 @@ export function CaseBlocks({ blocks, study, analysis = false }: {
     const offset = analysis && index > 0 && blocks[index - 1].kind === 'subheading' ? index - 1 : index
     galleries.set(offset, images)
   })
+  if (analysis && subjectImages.length) {
+    const shown = new Set([...galleries.values()].flat().map(image => image.src))
+    const missing = subjectImages.filter(image => !shown.has(image.src))
+    if (missing.length) galleries.set(0, [...missing, ...galleries.get(0) ?? []])
+  }
   if (!galleries.size) return <ContentBlocks blocks={blocks} />
   const offsets = [...galleries.keys()].sort((a, b) => a - b)
   return <>
     <ContentBlocks blocks={blocks.slice(0, offsets[0])} />
-    {offsets.map((offset, index) => (
-      <div className="case-story" key={offset}>
-        <div className="case-gallery">{galleries.get(offset)?.map(image => <CasePhoto key={image.src} image={image} />)}</div>
-        <ContentBlocks blocks={blocks.slice(offset, offsets[index + 1] ?? blocks.length)} />
+    {offsets.map((offset, index) => {
+      const segment = blocks.slice(offset, offsets[index + 1] ?? blocks.length)
+      const photos = galleries.get(offset) ?? []
+      const lead = segment[0]?.kind === 'subheading' ? 2 : 1
+      const paired = !analysis && photos.length === 1 && segment[lead - 1]?.kind === 'paragraph'
+      const gallery = <div className="case-gallery">{photos.map(image => <CasePhoto key={image.src} image={image} />)}</div>
+      return <div className="case-story" key={offset}>
+        {paired ? <div className="case-story-pair">{gallery}
+          <div className="case-story-description"><ContentBlocks blocks={segment.slice(0, lead)} /></div>
+        </div> : gallery}
+        <ContentBlocks blocks={paired ? segment.slice(lead) : segment} />
       </div>
-    ))}
+    })}
   </>
 }

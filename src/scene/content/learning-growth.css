@@ -1,36 +1,25 @@
-.journal-tabs .journal-tab.journal-tab--achievements { --tab-paper: #dfebbc; }
-.journal-tab--achievements .journal-tab-icon {
-  display: grid;
-  place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-size: 0.95em;
-  line-height: 1;
-}
-.journal-tab--achievements .journal-tab-icon::before { content: '✦'; font-size: 0.7em; }
 .journal-growth {
-  margin-bottom: 0.8rem;
-  padding: 0.6rem 0.72rem;
-  border: 1px solid #a7b28e;
-  border-radius: 0.58rem 0.45rem 0.62rem 0.48rem;
-  background: #eff2da;
-  color: #34452d;
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
 }
-.journal-growth-heading { display: flex; align-items: center; gap: 0.65rem; }
+.journal-growth-heading { display: flex; align-items: center; gap: var(--space-4); }
 .journal-reading .journal-growth h3 { margin: 0; font-size: 1.3em; line-height: 1.15; }
-.journal-growth p { font-size: 0.8em; color: #485840; }
+.journal-growth p { font-size: 0.8em; color: var(--muted); }
 .journal-growth-seal, .journal-award-seal, .growth-feedback-seal {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
   width: 2.82rem;
   aspect-ratio: 1;
-  border: 3px double currentColor;
-  border-radius: 50%;
+  border: 0;
+  border-radius: var(--radius-card);
   font-size: 1.25em;
   line-height: 1;
 }
-.journal-growth-seal { background: #cfdfaa; color: #4f6739; }
+.journal-growth-seal { background: var(--brand-tint); color: var(--brand); }
 .journal-growth progress, .journal-achievement-progress progress {
   display: block;
   inline-size: 100%;
@@ -40,16 +29,16 @@
   accent-color: #648847;
   overflow: hidden;
 }
-.journal-growth progress { margin: 0.6rem 0 0.25rem; }
-.journal-growth progress::-webkit-progress-bar, .journal-achievement-progress progress::-webkit-progress-bar { background: #dddabf; }
-.journal-growth progress::-webkit-progress-value, .journal-achievement-progress progress::-webkit-progress-value { background: #708b50; }
-.journal-growth progress::-moz-progress-bar, .journal-achievement-progress progress::-moz-progress-bar { background: #708b50; }
-.journal-achievement-progress { display: grid; gap: 0.23rem; margin: 0 0 0.9rem; color: #4f523f; font-size: 0.88em; }
+.journal-growth progress { margin: var(--space-4) 0 var(--space-2); }
+.journal-growth progress::-webkit-progress-bar, .journal-achievement-progress progress::-webkit-progress-bar { background: var(--steel-tint); }
+.journal-growth progress::-webkit-progress-value, .journal-achievement-progress progress::-webkit-progress-value { background: var(--brand); }
+.journal-growth progress::-moz-progress-bar, .journal-achievement-progress progress::-moz-progress-bar { background: var(--brand); }
+.journal-achievement-progress { display: grid; gap: var(--space-2); margin: 0 0 var(--space-6); color: #4f523f; font-size: 0.88em; }
 .journal-reading .journal-achievements {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  gap: 0.62rem;
+  gap: var(--space-4);
   list-style: none;
   padding: 0;
   margin: 0;
@@ -60,51 +49,49 @@
   display: flex;
   align-items: start;
   min-width: 0;
-  gap: 0.5rem;
-  padding: 0.56rem;
-  border: 1px solid #dccba7;
-  border-radius: 0.72rem 0.53rem 0.63rem 0.52rem;
-  color: #403529;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  color: var(--ink);
 }
 .journal-award[data-tone="gold"] { --seal-fill: #f1ddb0; --seal-ink: #705729; }
 .journal-award[data-tone="blue"] { --seal-fill: #cedde6; --seal-ink: #3b5b70; }
 .journal-award[data-tone="rose"] { --seal-fill: #ead2da; --seal-ink: #753f56; }
-.journal-award[data-earned="true"] { background: #fff7dc; border-color: #cfb67c; box-shadow: 0 0.12rem 0.3rem #6953351d; }
-.journal-award[data-earned="false"] { background: #faf1db; border-style: dashed; }
+.journal-award[data-earned="true"] { background: var(--success-tint); }
+.journal-award[data-earned="false"] { background: var(--paper); }
 .journal-award-seal { width: 2.48rem; background: var(--seal-fill); color: var(--seal-ink); }
-.journal-award[data-earned="false"] .journal-award-seal { background: #eee5cf; color: #74674b; }
+.journal-award[data-earned="false"] .journal-award-seal { background: var(--steel-tint); color: var(--muted); }
 .journal-award-text { min-width: 0; overflow-wrap: anywhere; }
 .journal-reading .journal-award h3 { margin: 0; font-size: 1.06em; line-height: 1.35; }
 .journal-award p { font-size: 0.82em; line-height: 1.45; }
-.journal-award .journal-award-state { margin-top: 0.24rem; color: #625339; font-size: 0.8em; }
+.journal-award .journal-award-state { margin-top: var(--space-1); color: var(--muted); font-size: 0.8em; }
 .journal-award[data-earned="true"] .journal-award-state { color: var(--seal-ink); }
-.journal-growth-rules ul { margin: 0.45rem 0; padding-inline-start: 1.3rem; }
+.journal-growth-rules ul { margin: var(--space-2) 0; padding-inline-start: var(--space-6); }
 .growth-live { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .growth-feedback {
   position: fixed;
   z-index: 12;
-  inset: auto clamp(0.7rem, 4vw, 2.4rem) clamp(0.7rem, 4vh, 2rem) auto;
+  inset: auto var(--gutter) var(--gutter) auto;
   display: flex;
   align-items: flex-start;
-  gap: 0.68rem;
-  width: min(23rem, calc(100vw - 1.4rem));
-  padding: 0.8rem;
-  border: 1px solid #9caa84;
-  border-radius: 0.68rem;
-  box-shadow: 0 0.3rem 1.25rem #3e372b48;
-  background: #f0f2df;
-  color: #35442e;
-  font-size: 0.92rem;
+  gap: var(--space-2);
+  width: min(23rem, calc(100vw - 2 * var(--gutter)));
+  padding: var(--space-4);
+  border-radius: var(--popup-radius);
+  box-shadow: var(--popup-shadow);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--small);
   line-height: 1.5;
 }
-.growth-feedback-seal { width: 2.38rem; background: #dce7bf; color: #4a6239; }
+.growth-feedback-seal { width: 2.38rem; background: var(--success-tint); color: var(--success); }
 .growth-feedback-seal .site-emoji { margin: 0; }
-.growth-feedback[data-milestone="true"] { border-color: #b49a53; background: #fff4d4; color: #4e3e24; }
-.growth-feedback[data-milestone="true"] .growth-feedback-seal { background: #f5d98b; color: #74581e; }
+.growth-feedback[data-milestone="true"] { background: var(--surface); color: var(--ink); }
+.growth-feedback[data-milestone="true"] .growth-feedback-seal { background: var(--warn-tint); color: var(--warn); }
 .growth-feedback-content { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .growth-feedback-activity { font-weight: 580; }
 .growth-feedback-activity strong { white-space: nowrap; }
-.growth-feedback a { display: inline-block; margin-top: 0.25rem; min-height: 1.6rem; text-underline-offset: 0.2em; }
+.growth-feedback a { display: inline-block; margin-top: var(--space-1); min-height: 1.6rem; text-underline-offset: 0.2em; }
 .growth-feedback button {
   flex: 0 0 auto;
   width: 2rem;
@@ -120,14 +107,6 @@
 
 @container journal (min-width: 49rem) {
   .journal-reading .journal-achievements { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@container journal (max-width: 25rem) {
-  .journal-tabs .journal-tab { flex: 1 1 auto; gap: 0.24rem; padding-inline: 0.34rem; font-size: 0.78em; }
-}
-
-@container journal (max-width: 21rem) {
-  .journal-tabs .journal-tab-icon, .journal-tabs .favorite-heart-icon { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

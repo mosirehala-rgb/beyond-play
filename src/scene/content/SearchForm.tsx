@@ -1,5 +1,8 @@
 import { useRef, type ReactNode, type RefObject } from 'react'
 
+import { Icon } from '../../ui/Icon'
+import './search.css'
+
 export function SearchForm({ id, label, query, onQuery, onSearch, actionLabel = '搜索',
   placeholder, trailing, children, className, inputRef }: {
   id: string; label: string; query: string; onQuery: (query: string) => void; onSearch?: () => void
@@ -9,7 +12,7 @@ export function SearchForm({ id, label, query, onQuery, onSearch, actionLabel = 
   const composing = useRef(false)
   const localInput = useRef<HTMLInputElement>(null)
   const field = inputRef ?? localInput
-  const icon = <span className="site-search-icon" aria-hidden="true" />
+  const icon = <Icon name="search" />
   return <form className={className ? `site-search-form ${className}` : 'site-search-form'} role="search" aria-label={label} onSubmit={(event) => {
     event.preventDefault()
     if (composing.current) return
@@ -17,10 +20,11 @@ export function SearchForm({ id, label, query, onQuery, onSearch, actionLabel = 
     else field.current?.focus()
   }}>
     <div className="site-search-row">
-      <div className="site-search-field">
+      <div className="site-search-field" data-filled={Boolean(query)}>
         {onSearch
           ? <button className="site-search-trigger" type="submit" aria-label={actionLabel} title={actionLabel}>{icon}</button>
           : <label className="site-search-trigger" htmlFor={id} aria-hidden="true">{icon}</label>}
+        <label className="search-caption" htmlFor={id}>{label}</label>
         <input ref={field} id={id} type="search" aria-label={label} value={query} placeholder={placeholder}
           onCompositionStart={() => { composing.current = true }}
           onCompositionEnd={() => { composing.current = false }}

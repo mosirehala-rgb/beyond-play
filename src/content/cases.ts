@@ -113,9 +113,56 @@ const encyclopediaCases = knowledgeNodes.flatMap((node): Case[] => {
     illustrationBlock: examples[0].blocks[0], nodeIds: [node.id] }]
 })
 
-export const designCases = [...classicCases, ...courseCases, ...encyclopediaCases].map((entry) => ({
+const studies = [...classicCases, ...courseCases, ...encyclopediaCases].map((entry) => ({
   ...entry, images: caseImages(entry.id),
 })).map(entry => ({ ...entry, image: entry.images.at(0) }))
-const casesById = new Map(designCases.map((item) => [item.id, item]))
+const originalStudies = new Map(studies.map(entry => [entry.id, entry]))
+type Study = typeof studies[number]
+const groups = new Map<string, Study[]>()
+for (const study of studies) {
+  const name = study.image?.game ?? study.title.trim()
+  const group = groups.get(name)
+  if (group) group.push(study)
+  else groups.set(name, [study])
+}
+
+export const designCases = [...groups.values()].map(([first, ...others]) => {
+  const blocks = [...first.blocks]
+  const nodes = [...first.nodeIds]
+  const lessons = first.lesson ? [first.lesson] : []
+  const extraIllustrations: { block: ContentBlock; images: Study['images'] }[] = []
+  const topics = new Map<string, Study[]>()
+  for (const entry of others) {
+    const topic = topics.get(entry.topic)
+    if (topic) topic.push(entry)
+    else topics.set(entry.topic, [entry])
+  }
+  for (const [text, items] of topics) {
+    const heading: ContentBlock = { kind: 'subheading', text }
+    blocks.push(heading)
+    const seen = new Set<string>()
+    for (const entry of items) {
+      nodes.push(...entry.nodeIds)
+      if (entry.lesson && !lessons.includes(entry.lesson)) lessons.push(entry.lesson)
+      const start = entry.blocks[0]
+      const repeated = start?.kind === 'subheading' && seen.has(start.text)
+      if (start?.kind === 'subheading') seen.add(start.text)
+      blocks.push(...(repeated ? entry.blocks.slice(1) : entry.blocks))
+      if (entry.illustrationBlock) {
+        const block = repeated && entry.illustrationBlock === start ? heading : entry.illustrationBlock
+        const gallery = extraIllustrations.find(item => item.block === block)
+        if (gallery) gallery.images.push(...entry.images)
+        else extraIllustrations.push({ block, images: [...entry.images] })
+      }
+    }
+  }
+  return {
+    ...first, title: first.image?.game ?? first.title, blocks, lessons, nodeIds: [...new Set(nodes)],
+    sourceTitles: [...new Set([first, ...others].map(entry => entry.title))], extraIllustrations,
+    aliases: others.map(entry => entry.id),
+  }
+})
+const casesById = new Map(designCases.flatMap(item => [item.id, ...item.aliases].map(id => [id, item] as const)))
 export const getCase = (id: string) => casesById.get(id)
+export const getCaseStudy = (id: string) => originalStudies.get(id)
 export const caseHref = (id: string) => `/cases#${id}`

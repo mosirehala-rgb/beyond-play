@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Emoji } from '../Emoji'
+import { Icon } from '../ui/Icon'
 import { factImages } from './factImages'
 import type { GachaFact } from './facts'
 
@@ -37,7 +37,7 @@ export function GachaSlip({ fact, onClose, onReplay }: { fact: GachaFact; onClos
           }
         }}
       >
-        <p className="gacha-slip-kicker"><Emoji>💡</Emoji>趣味知识</p>
+        <p className="gacha-slip-kicker"><Icon name="capsule" />趣味知识</p>
         <h2 id="gacha-slip-title">{fact.title}</h2>
         <p className="gacha-slip-body">{fact.body}</p>
         {image && (
