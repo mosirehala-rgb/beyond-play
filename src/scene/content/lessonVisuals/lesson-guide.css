@@ -15,7 +15,10 @@
   color: var(--surface);
   background: var(--ink);
 }
-.lesson-guide .lesson-switches button:enabled:hover { background: var(--brand-tint); color: var(--ink); }
+.lesson-guide .lesson-switches button:enabled:hover:not([aria-pressed="true"]) {
+  background: var(--brand-tint);
+  color: var(--ink);
+}
 .course-reading .lesson-guide h3 { margin: 0 0 var(--space-4); font-size: 1.1em; font-weight: 600; }
 .lesson-demonstration {
   display: grid;

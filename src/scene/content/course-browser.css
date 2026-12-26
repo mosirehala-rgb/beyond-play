@@ -378,7 +378,7 @@
 .course-application button[type="submit"]:hover { background: var(--brand-hover); }
 .course-application-actions p { color: var(--study-muted); font-size: 0.875rem; }
 
-.course-browser .lesson-actions > button:last-of-type, .course-browser .lesson-completion > .reading-options > button {
+.course-browser :is(.lesson-actions > button:last-of-type, .lesson-completion > .reading-options > button) {
   border-color: var(--study-ink);
   color: var(--surface);
   background: var(--brand);
@@ -393,7 +393,11 @@
 .course-browser .reading-question p:empty { display: none; }
 .course-browser .reading-question p strong { margin-inline-end: var(--space-2); color: var(--success); }
 .course-browser .reading-question p[data-correct="false"] strong { color: var(--warn); }
-.course-browser .lesson-completion .reading-options button:enabled:hover { background: var(--brand-hover); }
+.course-browser :is(.lesson-actions > button:last-of-type, .lesson-completion > .reading-options > button):enabled:hover {
+  color: var(--surface);
+  background: var(--brand-hover);
+}
+.course-browser :is(.lesson-actions > button:last-of-type, .lesson-completion > .reading-options > button):enabled:active { background: var(--brand-pressed); }
 
 @container course (width < 65rem) {
   .course-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }

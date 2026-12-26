@@ -138,7 +138,7 @@
   font-weight: 500;
 }
 
-.study-screen .reading-options > button:is([aria-pressed="true"],:hover:enabled) {
+.study-screen .reading-options > button:where([aria-pressed="true"], :hover:enabled) {
   color: var(--brand-pressed);
   background: var(--brand-tint);
 }
