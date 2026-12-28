@@ -111,6 +111,16 @@
   color: var(--surface);
   background: var(--ink);
 }
+.reading-options.multi-choice > button[aria-pressed] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+:is(#lesson-practice, .lab-detail) .multi-choice > button[aria-pressed="true"] {
+  color: var(--brand-pressed);
+  background: var(--brand-tint);
+}
+.multi-choice .filter-stack { margin-inline-start: var(--space-2); }
 :is(#lesson-practice, .lab-detail) :is(.experiment-save button, button[type="submit"]) {
   background: var(--brand);
   color: var(--surface);

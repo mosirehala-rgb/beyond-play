@@ -163,6 +163,10 @@ export function searchLibrary({ query, type, domain, module, audience }: Library
 // slicing happen within a type so an adjacent shelf never leaks into a page.
 type Match = ReturnType<typeof searchLibrary>['results'][number]
 
+const pageSizes: Record<Resource['type'], number> = {
+  knowledge: 10, book: 12, paper: 12, lesson: 8, reference: 8,
+}
+
 export function catalogPages(results: Match[], compare: (a: PublicationResource, b: PublicationResource) => number) {
   const groups = new Map<Resource['type'], Match[]>()
   for (const match of results) {
@@ -178,9 +182,11 @@ export function catalogPages(results: Match[], compare: (a: PublicationResource,
       group.sort(({ resource: a }, { resource: b }) => isPublication(a) && isPublication(b) ? compare(a, b) : 0)
     }
     const firstPage = pages.length + 1
+    const limit = pageSizes[type]
     for (let start = 0; start < group.length;) {
-      // Share the final nine between two pages instead of leaving one item alone.
-      const size = group.length - start === 9 ? 5 : 8
+      // Balance the final two pages if the last item would be alone.
+      const remaining = group.length - start
+      const size = remaining === limit + 1 ? Math.ceil(remaining / 2) : limit
       pages.push({ items: group.slice(start, start + size), firstPage })
       start += size
     }

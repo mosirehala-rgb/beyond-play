@@ -2,7 +2,8 @@ import type { CSSProperties, Ref } from 'react'
 import { useLayoutMotion } from '../../ui/useLayoutMotion'
 import storedCovers from '../../generated/library-book-covers.json'
 import { sitePath } from '../../site'
-import { FocusLink, KnowledgeLink, LessonLink } from './FocusLinks'
+import { FocusLink } from './FocusLinks'
+import { RelatedCards } from './RelatedCards'
 import { libraryTypes, type PublicationResource } from './libraryCatalog'
 import './library-bookshelf.css'
 
@@ -104,12 +105,8 @@ export function LibraryPublicationDetail({ item, heading }: { item: PublicationR
       </div>
     </header>
     {(item.nodeIds.length > 0 || item.courseIds.length > 0) && <nav className="reading-links" aria-label="关联学习内容">
-      {item.nodeIds.length > 0 && <><h3>关联知识</h3><ul>
-        {item.nodeIds.map((id) => <li key={id}><KnowledgeLink id={id} /></li>)}
-      </ul></>}
-      {item.courseIds.length > 0 && <><h3>关联课程</h3><ul>
-        {item.courseIds.map((id) => <li key={id}><LessonLink id={id} /></li>)}
-      </ul></>}
+      <RelatedCards nodes={item.nodeIds} />
+      <RelatedCards lessons={item.courseIds} />
     </nav>}
   </article>
 }

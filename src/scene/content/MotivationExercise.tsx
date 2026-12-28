@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ExperimentSave } from './ExperimentSave'
+import { MultiChoice } from './FilterRow'
 
 const reasons = [
   { label: '享受探索的过程', feedback: '兴趣和乐趣来自活动本身，属于内在动机。' },
@@ -34,10 +35,8 @@ function Reasons() {
     <fieldset className="reading-question course-exercise">
       <legend>你为什么想玩？</legend>
       <p>想象你正在探索一座虚拟博物馆。选出吸引你的理由，可以多选。</p>
-      <div className="reading-options">
-        {reasons.map(({ label }) => <button key={label} type="button" aria-pressed={selected.includes(label)}
-          onClick={() => setSelected((current) => current.includes(label) ? current.filter((item) => item !== label) : [...current, label])}>{label}</button>)}
-      </div>
+      <MultiChoice options={reasons.map(({ label }) => label)} selected={selected} onToggle={label =>
+        setSelected(current => current.includes(label) ? current.filter(item => item !== label) : [...current, label])} />
       <div role="status">
         {selected.length > 0 && <ul>{reasons.filter(({ label }) => selected.includes(label)).map(({ label, feedback }) =>
           <li key={label}><strong>{label}。</strong>{feedback}</li>)}</ul>}
@@ -60,10 +59,9 @@ function NeedCard({ card }: { card: typeof needCards[number] }) {
   return (
     <fieldset className="reading-question">
       <legend>{card.prompt}</legend>
-      <div className="reading-options">
-        {needs.map((need) => <button key={need} type="button" aria-pressed={selected.includes(need)} onClick={() => toggle(need)}>{need}</button>)}
+      <MultiChoice options={needs} selected={selected} onToggle={toggle}>
         <button type="button" disabled={selected.length === 0 || checked} onClick={() => setChecked(true)}>检查匹配</button>
-      </div>
+      </MultiChoice>
       <p role="status">{checked && (correct
         ? <><strong>匹配正确。</strong>{card.explanation}</>
         : <>再试一次。这里最直接支持 {card.answer.join('和')}。{card.explanation}</>)}</p>

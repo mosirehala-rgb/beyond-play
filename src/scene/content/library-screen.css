@@ -69,8 +69,6 @@
 
 .library-result-title { grid-row: 1; font-size: var(--h3); font-weight: 650; line-height: 1.45; }
 .library-result-title a { text-decoration: none; }
-.library-result:has(.library-result-title a):is(:hover,:focus-within) .library-result-title a { color: var(--brand-hover); }
-.library-result-title a:is(:hover,:focus-visible) { color: var(--brand); text-decoration: underline; text-underline-offset: .2em; }
 .library-resource-type { color: var(--focus); font-weight: 600; }
 .library-result-detail { color: var(--muted); font-size: var(--small); line-height: 1.5; }
 .library-result-detail a { text-underline-offset: .2em; }
@@ -79,13 +77,6 @@
 .library-browser .library-article > header { border: 0; padding: 0; margin-bottom: var(--space-8); }
 .library-article .focus-eyebrow, .knowledge-english, .library-article .reading-lead { color: var(--muted); }
 .knowledge-english { overflow-wrap: anywhere; font-size: var(--body); }
-.library-article .library-related-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
-  gap: var(--space-4);
-  display: grid;
-}
-.library-related-list > li { overflow-wrap: anywhere; align-content: start; gap: var(--space-2); display: grid; }
-.library-related-list > li > a { width: fit-content; }
 .library-article > section { margin-block: var(--space-12); }
 
 /* Keep controls and pagination in view while either column scrolls. */
@@ -107,10 +98,15 @@
     scrollbar-gutter: stable;
     padding-block-end: var(--space-2);
   }
+  /* Leave room for the lift inside the scrolling panel without shifting the grid. */
+  .library-catalog {
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+    padding: var(--space-2);
+  }
   .library-filters { align-content: start; gap: var(--space-4); }
   .library-catalog-heading { min-height: 52px; align-items: center; overflow: hidden; scrollbar-gutter: stable; }
   .library-catalog .library-result { padding-block: var(--space-4); gap: var(--space-1); }
-  @media (height < 860px) {
+  @media (height < 1000px) {
     .library-browser .library-search { row-gap: var(--space-4); padding-block: var(--space-4); }
     .library-result-meta { line-height: 1.25; }
     .library-catalog .library-result { padding: var(--space-2) var(--space-4); }
@@ -147,7 +143,56 @@
   .library-filters .filter-options > button { min-height: 44px; }
 }
 
+/* Stretch the existing anchor so keyboard, modified clicks and history stay native.
+   References without a URL use their linked knowledge entry. */
+.library-result, .library-related-list > li {
+  position: relative;
+  isolation: isolate;
+}
+.library-result-title > a::after,
+.library-result:not(:has(.library-result-title a)) .library-result-detail > a::after,
+.library-related-list > li > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-card);
+}
+.library-result:has(.library-result-title a) .library-result-detail > a {
+  position: relative;
+  z-index: 2;
+}
+
+:is(.library-result, .library-related-list > li, .shelf-grid .shelf-item):is(:hover, :focus-visible, :where(:has(a:focus-visible))) {
+  background-color: color-mix(in srgb, var(--brand-tint) 20%, var(--surface));
+  box-shadow: 0 5px 12px #0F1A2617, 0 1px 3px #0F1A260A;
+}
+.library-result-detail a:is(:hover, :focus-visible) {
+  color: var(--brand-hover);
+}
+:is(.library-result, .library-related-list > li, .shelf-grid .shelf-item):active {
+  background-color: color-mix(in srgb, var(--brand-tint) 35%, var(--surface));
+  box-shadow: var(--shadow);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .library-result { transition: box-shadow var(--motion-fast), transform var(--motion-base) var(--ease); }
-  .library-result:is(:hover,:focus-within) { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .library-result, .library-related-list > li, .shelf-grid .shelf-item {
+    --card-lift: 3px;
+    transition: background-color var(--motion-fast), box-shadow var(--motion-base) var(--ease),
+      transform var(--motion-base) var(--ease-enter);
+  }
+  :is(.library-result, .library-related-list > li, .shelf-grid .shelf-item):hover:not(:active) {
+    transform: translateY(calc(-1 * var(--card-lift)));
+  }
+  /* Keep the original bottom edge clickable after the card rises. */
+  .library-result:hover .library-result-title > a::after,
+  .library-result:hover:not(:has(.library-result-title a)) .library-result-detail > a::after,
+  .library-related-list > li:hover > a::after {
+    bottom: calc(-1 * var(--card-lift));
+  }
+  .shelf-grid .shelf-item:hover::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--card-lift);
+  }
 }

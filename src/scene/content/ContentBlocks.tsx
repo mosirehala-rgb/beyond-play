@@ -3,6 +3,7 @@ import frameworkFigures from '../../content/figures/frameworks.json'
 import { sitePath } from '../../site'
 import { KnowledgeLink, LessonLink } from './FocusLinks'
 import { FavoriteButton } from './ArchiveControls'
+import { RelatedCards } from './RelatedCards'
 
 type FigureLink = { label: string; href: string }
 const figures: Record<keyof typeof frameworkFigures, {
@@ -91,10 +92,10 @@ export function References({ ids, showIds = true, inline = false }: { ids: strin
             <div>
               {showIds && <><strong>{id}</strong>{' '}</>}
               {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a> : source.label}
-              {source.nodeIds?.map((nodeId) => <span key={nodeId}> · <KnowledgeLink id={nodeId} /></span>)}
             </div>
             <FavoriteButton kind="source" id={id} />
           </div>
+          {source.nodeIds && <RelatedCards nodes={source.nodeIds} />}
         </li>
   })}</ul>
   return inline

@@ -4,17 +4,18 @@ import { useCallback, useEffect, useRef, useState, type Ref } from 'react'
 import { Icon } from '../../ui/Icon'
 import { getKnowledge, knowledgeHref, knowledgeNodes, modulesByDomain, searchKnowledge, type KnowledgeId, type KnowledgeNode } from '../../content/knowledge'
 import { knowledgeRelations } from '../../content/knowledgeGraph'
-import { discoverKnowledge, knowledgeStatus, lessonStatus, useArchive, type Archive } from '../../content/learningArchive'
+import { discoverKnowledge, knowledgeStatus, useArchive, type Archive } from '../../content/learningArchive'
 import { goTo } from '../../route'
 import { useReducedMotion } from '../../useReducedMotion'
-import { FavoriteButton, FavoriteIcon, JournalLink, KnowledgeLearningActions, StatusBadge } from './ArchiveControls'
+import { FavoriteButton, FavoriteIcon, JournalLink, KnowledgeLearningActions } from './ArchiveControls'
 import { ReadingText } from './ContentBlocks'
 import { readingEmphasis } from './readingEmphasis'
-import { FocusLink, LessonLink, useAnchor } from './FocusLinks'
+import { FocusLink, useAnchor } from './FocusLinks'
+import { RelatedCards } from './RelatedCards'
 import { graphPageSize, graphTiming, KnowledgeGraphBoard } from './KnowledgeGraphBoard'
 import { SearchForm } from './SearchForm'
 import { StudyScreenHeader } from './StudyScreenHeader'
-import { FilterIcon } from './FilterRow'
+import { FilterRow, FilterStack } from './FilterRow'
 import { KnowledgeFilters } from './KnowledgeFilters'
 
 const firstNode = getKnowledge('KN005') ?? knowledgeNodes[0]
@@ -58,9 +59,7 @@ function GraphNeighborhood({ node, archive, centerPaper, closingTo, opening, onR
       </div>
       <div className="graph-detail-actions">
         <KnowledgeLearningActions key={node.id} id={node.id} />
-        {node.courseIds.length > 0 && <details className="reading-sources"><summary>关联课程</summary>
-          <ul>{node.courseIds.map((id) => <li key={id}><LessonLink id={id} /> <StatusBadge label={lessonStatus(archive, id)} /></li>)}</ul>
-        </details>}
+        <RelatedCards lessons={node.courseIds} />
       </div>
     </section>
   </article>
@@ -87,7 +86,9 @@ export function GraphScreen({ visible }: { visible: boolean }) {
   const reducedMotion = useReducedMotion()
   const [transition, setTransition] = useState<GraphTransition | null>(null)
   const showResults = browsing || Boolean(query.trim())
-  const module = modulesByDomain.get(domain)?.includes(savedModule) ? savedModule : ''
+  const moduleNumber = (modulesByDomain.get(domain)?.indexOf(savedModule) ?? -1) + 1
+  const module = moduleNumber ? savedModule : ''
+  const statusIcons = [learnedOnly ? 'learned' : '', favoriteOnly ? 'favorite' : '']
   const { matches, exact } = searchKnowledge(query, module, domain)
   const results = matches.filter(({ id }) => (!learnedOnly || archive.learned.includes(id)) && (!favoriteOnly || archive.bookmarks.includes(id)))
 
@@ -203,32 +204,20 @@ export function GraphScreen({ visible }: { visible: boolean }) {
           setModule(value)
           setPage(1)
         }} />
-      <div className="filter-row" role="group" aria-label="学习状态">
-        <span className="filter-row-label" aria-hidden="true">学习状态</span>
-        <div className="filter-options">
-          <button type="button" aria-pressed={!learnedOnly && !favoriteOnly} onClick={() => {
-            setBrowsing(true)
-            setLearnedOnly(false)
-            setFavoriteOnly(false)
-            setPage(1)
-          }}><FilterIcon value="" active={!learnedOnly && !favoriteOnly} />全部</button>
-          <button type="button" aria-pressed={learnedOnly} onClick={() => {
-            setBrowsing(true)
-            setLearnedOnly(!learnedOnly)
-            setPage(1)
-          }}><FilterIcon value="learned" active={learnedOnly} />已学</button>
-          <button type="button" aria-pressed={favoriteOnly} onClick={() => {
-            setBrowsing(true)
-            setFavoriteOnly(!favoriteOnly)
-            setPage(1)
-          }}><FilterIcon value="favorite" active={favoriteOnly} />已收藏</button>
-        </div>
-      </div>
+      <FilterRow label="学习状态" value={statusIcons.filter(Boolean)}
+        options={[{ value: 'learned', label: '已学' }, { value: 'favorite', label: '已收藏' }]}
+        onChange={value => {
+          setBrowsing(true)
+          if (!value || value === 'learned') setLearnedOnly(value === 'learned' && !learnedOnly)
+          if (!value || value === 'favorite') setFavoriteOnly(value === 'favorite' && !favoriteOnly)
+          setPage(1)
+        }} />
       {(domain || module || learnedOnly || favoriteOnly) &&
         <button className="study-outline-button" type="button" onClick={clearFilters}>清除筛选</button>}
     </div>
     <div className="graph-result-list">
       <div className="graph-result-heading">
+        <FilterStack values={[domain, moduleNumber || '', ...statusIcons]} />
         <p className="focus-eyebrow graph-result-status" role="status">{results.length
         ? `找到 ${results.length} 个知识点`
         : <span className="search-empty"><Icon name="search" />没有匹配的知识点。</span>}</p>

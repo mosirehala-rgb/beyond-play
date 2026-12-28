@@ -14,6 +14,7 @@ import { FavoriteButton, FavoriteIcon, graphHref, StatusBadge } from './ArchiveC
 import { ReadingText } from './ContentBlocks'
 import { FocusLink, KnowledgeLink, LessonLink, useAnchor, useContentHeading } from './FocusLinks'
 import { FilterRow } from './FilterRow'
+import { RelatedCards } from './RelatedCards'
 import { AchievementsPage, GrowthSummary } from './LearningGrowth'
 
 const sections = { progress: '学习进度', achievements: '成就', favorites: '收藏', practice: '练习记录' } as const
@@ -114,7 +115,7 @@ function FavoritesPage({ archive }: { archive: Archive }) {
   const { current, total, start } = paginate(collections[kind], page, 6)
   return <>
     <div className="journal-filters">
-      <FilterRow label="收藏分类" all={false} value={kind}
+      <FilterRow label="收藏分类" all={false} value={kind} summary={[kind]}
         options={Object.entries(favoriteLabels).map(([value, label]) => ({ value, label }))}
         onChange={value => { choose(value as keyof typeof favoriteLabels); setPage(1) }} />
     </div>
@@ -155,8 +156,8 @@ function FavoritesPage({ archive }: { archive: Archive }) {
           </div>
           <div className="journal-entry-links">
             {source.url && <a href={source.url} target="_blank" rel="noreferrer">打开原始链接（需联网）</a>}
-            {node && <KnowledgeLink id={node.id} />}
-            {lesson && <LessonLink id={lesson.id} />}
+            {node && <RelatedCards nodes={[node.id]} />}
+            {lesson && <RelatedCards lessons={[lesson.id]} />}
           </div>
         </article>
       })}
@@ -169,12 +170,14 @@ function PracticePage({ archive, recordedLessons }: { archive: Archive; recorded
   const [kind, choose] = useViewState<PracticeKind | ''>('JournalScreen.practiceKind', '')
   const [lesson, chooseLesson] = useViewState<LessonId | ''>('JournalScreen.chooseLesson', '')
   const [page, setPage] = useViewState('JournalScreen.practicePage', 1)
+  const chapter = lesson && getLesson(lesson)?.number.split('.')[0]
   const results = archive.practice.filter((record) => (!kind || record.kind === kind) && (!lesson || record.lessonId === lesson))
     .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
   const { current, total, items } = paginate(results, page, 6)
   return <>
     <div className="journal-filters">
       <FilterRow label="练习类型" value={kind} options={Object.entries(practiceLabels).map(([value, label]) => ({ value, label }))}
+        summary={[kind, chapter ? Number(chapter) : '']}
         onChange={(value) => { choose(value as PracticeKind | ''); setPage(1) }} />
       {recordedLessons.length > 0 && <FilterRow label="课程" value={lesson}
         options={recordedLessons.map(({ id, number, title }) => ({ value: id, iconKey: Number(number.split('.')[0]), label: `${number} ${title}` }))}
@@ -209,7 +212,7 @@ function PracticePage({ archive, recordedLessons }: { archive: Archive; recorded
           </li>)}</ol>
         </details>}
         <div className="journal-entry-links">
-          <LessonLink id={record.lessonId} />
+          <RelatedCards lessons={[record.lessonId]} />
           {record.from === 'lab' && <FocusLink route="lab" href={`/lab#${record.lessonId}`} anchor={record.lessonId}>返回实验台</FocusLink>}
         </div>
       </div>

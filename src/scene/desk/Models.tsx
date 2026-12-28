@@ -72,8 +72,8 @@ function useModel(url: string, finish?: Texture) {
       node.material = surface
       owned.push(surface)
       if (finish && (surface.name === 'Satin aluminum' || surface.name === 'Warm gray alloy')) {
-        surface.metalness = 0.76
-        surface.roughness = 0.49
+        surface.metalness = 0.8
+        surface.roughness = 0.41
         surface.roughnessMap = finish
         const geometry = node.geometry.clone()
         const positions = geometry.attributes.position

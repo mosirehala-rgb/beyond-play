@@ -38,7 +38,23 @@ async function sweep(route, ids, selector) {
         issues.push(id + ' missing')
         continue
       }
+      for (const section of root.querySelectorAll('.related-section')) {
+        if (section.open || section.querySelector('.related-count').textContent !== String(section.querySelectorAll('.study-card').length)) {
+          issues.push(id + ' unexpected initial related section state or count')
+        }
+      }
       for (const details of root.querySelectorAll('details')) details.open = true
+      for (const card of root.querySelectorAll('.library-related-list > li')) {
+        const primary = card.querySelector(':scope > a[href]')
+        const graph = card.querySelector('.lesson-knowledge-graph')
+        if (!primary || getComputedStyle(primary, '::after').position !== 'absolute' ||
+          (graph && Number(getComputedStyle(graph).zIndex) <= Number(getComputedStyle(primary, '::after').zIndex))) {
+          issues.push(id + ' invalid related card link')
+        }
+        if (primary?.href.includes('/learning#') && !card.querySelector('.learning-status')) {
+          issues.push(id + ' missing related course status')
+        }
+      }
       const parts = root.querySelectorAll('header, section, article, .reading-paragraph, .case-story, .graph-layout, .graph-card, .lesson-guide, li, .reading-options, button, legend, summary, table')
       for (const el of [surface, root, ...parts]) {
         if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 2 || el.closest('svg,.content-table')) continue
@@ -96,8 +112,59 @@ async function checkKnowledgeFilters(scope, label) {
   console.log(label, domains.length, 'groups, module numbers and resets checked')
 }
 
+async function checkMultiChoice() {
+  const status = page.getByRole('group', { name: '学习状态', exact: true })
+  const learned = status.getByRole('button', { name: '已学', exact: true })
+  const favorite = status.getByRole('button', { name: '已收藏', exact: true })
+  const tokens = page.locator('.graph-result-heading .filter-slot[data-active=true]')
+  await favorite.click()
+  assert.equal(await tokens.count(), 1)
+  assert.equal(await tokens.evaluateAll(nodes => nodes.flatMap(n => n.getAnimations({ subtree: true })).length), 0)
+  await favorite.press('ArrowLeft')
+  assert.equal(await learned.getAttribute('aria-pressed'), 'false')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.keyboard.press('Space')
+  assert.equal(await tokens.count(), 2)
+  const animations = el => el.getAnimations({ subtree: true }).map(a => a.animationName)
+  assert.ok((await learned.evaluate(animations)).includes('picker-tick-pop'))
+  assert.ok((await tokens.first().evaluate(animations)).includes('picker-token-land'))
+  assert.deepEqual(await tokens.evaluateAll(nodes => nodes.map(n => n.style.transform)), ['translateX(20px)', 'translateX(0px)'])
+  await favorite.click()
+  assert.equal(await tokens.count(), 1)
+  assert.equal(await tokens.evaluate(el => el.style.transform), 'translateX(0px)')
+  await favorite.click()
+  await status.getByRole('button', { name: '全部' }).click()
+  assert.equal(await tokens.count(), 0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const id of ['C03-L01', 'C03-L03', 'C03-L05', 'C04-L01']) {
+    await visit('lab/#' + id, '.multi-choice')
+    for (const group of await page.locator('.multi-choice').all()) {
+      const options = group.locator('button[aria-pressed]')
+      await options.first().click()
+      await options.last().click()
+      assert.equal(await group.locator('.filter-slot[data-active=true]').count(), 2)
+      await options.first().click()
+      assert.equal(await group.locator('[aria-pressed=true]').count(), 1)
+      assert.equal(await options.last().getAttribute('aria-pressed'), 'true')
+    }
+  }
+  console.log('Multi-select order, keyboard, motion preferences, resets and practice groups checked')
+}
+
 async function checkLibraryPages() {
   await visit('library/', '.library-results')
+  const firstCard = page.locator('.library-result').first()
+  const background = () => firstCard.evaluate(el => getComputedStyle(el).backgroundColor)
+  await page.mouse.move(2, 2)
+  const resting = await background()
+  const { width, height } = await firstCard.boundingBox()
+  const corner = { position: { x: width - 8, y: height - 8 } }
+  await firstCard.hover(corner)
+  assert.notEqual(await background(), resting, 'Hovering the padding must highlight the whole card')
+  const destination = await firstCard.locator('.library-result-title a').getAttribute('href')
+  await firstCard.click(corner)
+  await page.waitForURL(new URL(destination, base).href)
+  await page.getByRole('link', { name: '返回检索' }).click()
   const original = await page.locator('.library-resource-count').innerText()
   await checkKnowledgeFilters(page.locator('#library-filters'), '知识类型')
   assert.equal(await page.locator('.library-resource-count').innerText(), original)
@@ -107,10 +174,13 @@ async function checkLibraryPages() {
   assert.equal(await page.locator('form[role=search] button[type=submit]').count(), 0)
   await button('游戏文化、社会与产业').click()
   const input = page.getByLabel('跳转到页码')
-  await input.fill('7')
+  await input.fill('6')
   await input.press('Enter')
   assert.equal(await page.locator('.library-result').count(), 8)
   assert.equal(await page.locator('.library-bookshelf').count(), 0)
+  await input.fill('8')
+  await input.press('Enter')
+  assert.equal(await page.locator('.library-bookshelf .shelf-item').count(), 12)
   await button('清除筛选').click()
   // A type can end on a shorter page. Check every resource ID, not just page sizes.
   const count = parseInt(await page.locator('.library-resource-count').innerText(), 10)
@@ -118,17 +188,37 @@ async function checkLibraryPages() {
     const next = document.querySelector('.library-catalog-heading button[aria-label="下一页"]')
     const ids = []
     const types = new Set()
+    const limits = { knowledge: 10, book: 12, paper: 12, lesson: 8, reference: 8 }
     let previous
     for (let index = 0; index < count; index++) {
       const cards = document.querySelectorAll('.library-catalog [data-resource-id]')
       const type = document.querySelector('.library-catalog').dataset.resourceType
-      if (cards.length < 2 || cards.length > 8) throw Error('Unexpected library page size')
+      if (!limits[type] || cards.length < 2 || cards.length > limits[type]) throw Error('Unexpected page size: ' + type)
+      if (previous !== type && cards.length !== limits[type]) throw Error('Incomplete first page: ' + type)
       if (previous !== type && types.has(type)) throw Error('Split group: ' + type)
       previous = type
       types.add(type)
       const kinds = new Set(Array.from(cards, card => card.querySelector('.library-resource-type')?.textContent
         ?? (card.querySelector('.shelf-book-photo') ? 'book' : 'paper')))
       if (kinds.size !== 1) throw Error('Mixed types on a page')
+      for (const card of cards) {
+        card.scrollIntoView({ block: 'center', behavior: 'instant' })
+        const primary = card.querySelector('a[href]')
+        const related = card.querySelector('.library-result-detail a')
+        const hit = (x, y) => document.elementFromPoint(x, y)?.closest('a')
+        const { left, top, right, bottom } = card.getBoundingClientRect()
+        for (const x of [left + 8, right - 8]) {
+          for (const y of [top + 8, bottom - 8]) {
+            if (!primary || hit(x, y) !== primary) throw Error('Inactive corner on ' + card.dataset.resourceId)
+          }
+        }
+        if (related && related !== primary) {
+          const box = related.getClientRects()[0]
+          if (hit(box.x + box.width / 2, box.y + box.height / 2) !== related) {
+            throw Error('Blocked knowledge link on ' + card.dataset.resourceId)
+          }
+        }
+      }
       ids.push(...Array.from(cards, card => card.dataset.resourceId))
       if (next.disabled) break
       next.click()
@@ -238,6 +328,7 @@ async function checkJournalOverview() {
   assert.deepEqual(await icons.allTextContents(), ['0', '0', '1'])
   await icons.first().click()
   assert.equal(await courses.locator('[aria-pressed=true] .filter-number').innerText(), '0')
+  assert.equal(await page.locator('.journal-filters .filter-slot[data-active=true] .filter-number').innerText(), '0')
   assert.equal(await page.locator('.journal-attempt').count(), 2)
   await page.keyboard.press('End')
   assert.equal(await courses.locator('[aria-pressed=true] .filter-number').innerText(), '1')
@@ -271,7 +362,9 @@ async function checkDisclosures() {
   for (const [route, selectors] of [
     ['learning/#C02-L03', ['#lesson-reading', '#lesson-practice', '#lesson-links', '.course-reading > .reading-sources']],
     ['library/#KN003', ['.feature-reveal', '.presentation-reading']],
-    ['graph/#KN005', ['.graph-detail .reading-sources']],
+    ['library/#KN005', ['.reading-links [data-related="lessons"]', '.reading-links [data-related="knowledge"]']],
+    ['graph/#KN005', ['.graph-detail .related-section']],
+    ['cases/#C02-L03', ['.case-related .related-section']],
     ['lab/#C04-L05', ['.course-interface-preview']],
     ['lab/#C04-L06', ['.lab-detail details']],
     ['journal/#achievements', ['.journal-growth-rules']],
@@ -438,6 +531,7 @@ try {
   await visit('graph/', '.graph-toolbar')
   await button('浏览知识点').click()
   await checkKnowledgeFilters(page.locator('.graph-scope'), '知识领域')
+  await checkMultiChoice()
   await visit('cases/', '.case-card')
   const cases = await page.locator('.case-card a').evaluateAll(items => items.map(el => el.hash.slice(1)))
   assert.equal(cases.length, 90)

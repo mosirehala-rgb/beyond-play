@@ -8,7 +8,8 @@ import { caseHref, designCases, getCase } from '../../content/cases'
 import { getKnowledge } from '../../content/knowledge'
 import { CaseBlocks, CaseImage, CasePhoto } from './CaseArt'
 import { experimentForLesson } from './Experiments'
-import { FocusLink, KnowledgeLink, LessonLink, useAnchor, useContentHeading } from './FocusLinks'
+import { FocusLink, useAnchor, useContentHeading } from './FocusLinks'
+import { RelatedCards } from './RelatedCards'
 import { SearchForm } from './SearchForm'
 
 const caseDock = [
@@ -147,11 +148,11 @@ export function CaseScreen({ visible }: { visible: boolean }) {
         </header>
         {detail && <div className="case-analysis" tabIndex={0} aria-label="案例分析">
           <CaseBlocks blocks={detail.blocks} study={detail} analysis separateCover />
-          <ul className="case-related">
-            {detail.lessons.map(id => <li key={id}><LessonLink id={id} /></li>)}
-            {detail.nodeIds.map(id => <li key={id}><KnowledgeLink id={id} /></li>)}
-            {experiment && <li><FocusLink route="lab" href={`/lab#${experiment}`} anchor={experiment}>打开关联实验</FocusLink></li>}
-          </ul>
+          <nav className="case-related" aria-label="关联学习内容">
+            <RelatedCards lessons={detail.lessons} />
+            <RelatedCards nodes={detail.nodeIds} />
+            {experiment && <FocusLink route="lab" href={`/lab#${experiment}`} anchor={experiment}>打开关联实验</FocusLink>}
+          </nav>
         </div>}
       </article>
       {detail && matches.length > 1 && <button className="case-step case-next" aria-label="下一个案例" onClick={() => changeDetail(1)}><Icon name="arrow" /></button>}

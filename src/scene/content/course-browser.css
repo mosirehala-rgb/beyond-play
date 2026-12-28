@@ -190,28 +190,7 @@
 .course-reading .lesson-actions { align-items: center; }
 .course-knowledge-links { margin-top: var(--space-8); }
 
-.course-knowledge-links summary {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  list-style: none;
-}
-
-.course-knowledge-links summary::-webkit-details-marker { display: none; }
-
-.course-knowledge-links summary::after {
-  width: 0.5em;
-  height: 0.5em;
-  margin-inline-start: auto;
-  border: solid currentColor;
-  border-width: 0 1px 1px 0;
-  transform: rotate(45deg);
-  content: "";
-}
-
-.course-knowledge-links details[open] > summary::after { transform: rotate(225deg); }
-
-.lesson-knowledge-count, .course-knowledge-links .learning-status {
+.course-knowledge-links .learning-status {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--study-radius);
   background: var(--study-khaki);
@@ -220,38 +199,6 @@
   font-weight: 400;
   line-height: 1.4;
 }
-
-.lesson-knowledge-count {
-  min-width: 2rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.course-knowledge-links .lesson-knowledge-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lesson-knowledge-list > li {
-  display: grid;
-  align-content: space-between;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.lesson-knowledge-list > li > a {
-  font-size: var(--body);
-  font-weight: 500;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  text-decoration: none;
-}
-
-.lesson-knowledge-list > li > a:hover { text-decoration: underline; }
 
 .lesson-knowledge-meta {
   display: flex;
@@ -265,6 +212,9 @@
 .course-knowledge-links .learning-status[data-active="true"] { background: var(--success-tint); color: var(--success); }
 
 .lesson-knowledge-graph {
+  /* Keep this secondary link above the stretched knowledge link. */
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);

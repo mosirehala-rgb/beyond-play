@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ExperimentSave } from './ExperimentSave'
+import { MultiChoice } from './FilterRow'
 
 const designFactors = ['门框灯随倒计时闪动', '门边说明写明如何延长时间']
 const observations = ['甲在门前停了 8 秒', '乙读完说明后按了一次续时键']
@@ -36,13 +37,11 @@ function ExperienceCard({ report }: { report: typeof reports[number] }) {
       <p><strong>体验自述</strong> {report.quote}</p>
       <div role="group" aria-label="设计因素">
         <h4>设计因素</h4>
-        <div className="reading-options">{designFactors.map((item) =>
-          <button key={item} type="button" aria-pressed={selected.includes(item)} onClick={() => toggle(item)}>{item}</button>)}</div>
+        <MultiChoice options={designFactors} selected={selected} onToggle={toggle} />
       </div>
       <div role="group" aria-label="行为记录">
         <h4>行为记录</h4>
-        <div className="reading-options">{observations.map((item) =>
-          <button key={item} type="button" aria-pressed={selected.includes(item)} onClick={() => toggle(item)}>{item}</button>)}</div>
+        <MultiChoice options={observations} selected={selected} onToggle={toggle} />
       </div>
       <div className="reading-options course-compare-actions">
         <button type="button" disabled={!selected.length || checked} onClick={() => setChecked(true)}>查看关联反馈</button>

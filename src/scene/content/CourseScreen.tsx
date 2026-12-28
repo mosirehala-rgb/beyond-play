@@ -3,14 +3,15 @@ import { useViewState } from '../../viewHistory'
 import { Icon } from '../../ui/Icon'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { getLesson, lessonHref, lessons, type LessonId, type QuizItem } from '../../content/knowledge'
-import { completeCourseLevel, correctCourseAnswers, courseFrontier, getLessonScroll, knowledgeStatus, saveLessonScroll,
+import { completeCourseLevel, correctCourseAnswers, courseFrontier, getLessonScroll, saveLessonScroll,
   savePractice, useArchive, visitLesson, type Archive } from '../../content/learningArchive'
 import { caseHref, getCase, getCaseStudy } from '../../content/cases'
 import { References } from './ContentBlocks'
 import { CaseBlocks } from './CaseArt'
 import { CourseExperiment, experimentForLesson } from './Experiments'
-import { FocusLink, KnowledgeLink, useAnchor } from './FocusLinks'
-import { FavoriteButton, graphHref, JournalLink, StatusBadge } from './ArchiveControls'
+import { FocusLink, useAnchor } from './FocusLinks'
+import { FavoriteButton, JournalLink } from './ArchiveControls'
+import { RelatedCards } from './RelatedCards'
 import { ApplicationResponse } from './ApplicationResponse'
 import { hasAppliedWorksheet } from './AppliedExercises'
 import { CourseMap } from './CourseMap'
@@ -106,7 +107,7 @@ function CheckQuestion({ question, lessonId, group, index }: {
 
 // Restore the reading height before the browser reapplies this lesson's saved scroll position.
 function LessonSection({ lesson, name, children, ref }: {
-  lesson: LessonId; name: 'reading' | 'practice' | 'links'; children: ReactNode; ref?: RefObject<HTMLDetailsElement | null>
+  lesson: LessonId; name: 'reading' | 'practice'; children: ReactNode; ref?: RefObject<HTMLDetailsElement | null>
 }) {
   const key = `knowledge-room:lesson-panel:${lesson}:${name}`
   const [open, setOpen] = useState(() => {
@@ -219,23 +220,7 @@ function CourseLesson({ lesson, index, frontier, archive, heading }: {
         </div>
       </section>
       <nav className="course-knowledge-links" aria-label="关联知识">
-        <LessonSection lesson={lesson.id} name="links">
-          <summary>关联知识 <span className="lesson-knowledge-count">{lesson.nodeIds.length}</span></summary>
-          <ul className="lesson-knowledge-list">
-            {lesson.nodeIds.map((id) => {
-              const status = knowledgeStatus(archive, id)
-              return <li className="study-card" key={id} data-status={status}>
-                <KnowledgeLink id={id} />
-                <div className="lesson-knowledge-meta">
-                  <StatusBadge label={status} />
-                  <FocusLink route="graph" href={graphHref(id)} anchor={id} className="lesson-knowledge-graph">
-                    图谱 <span aria-hidden="true">→</span>
-                  </FocusLink>
-                </div>
-              </li>
-            })}
-          </ul>
-        </LessonSection>
+        <RelatedCards nodes={lesson.nodeIds} withGraph />
       </nav>
       <References ids={lesson.sourceIds} />
     </article>

@@ -1,7 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { CatmullRomCurve3, EquirectangularReflectionMapping, MathUtils, Object3D, Vector3,
-  type DirectionalLight, type Group, type HemisphereLight, type SpotLight } from 'three'
+  type DirectionalLight, type Group, type HemisphereLight, type RectAreaLight, type SpotLight } from 'three'
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { sitePath } from '../../site'
 import type { ShotMotion } from '../CameraRig'
@@ -10,15 +11,19 @@ import { DESK_TOP, U } from './layout'
 import { Cyl, TurnedPart } from './Parts'
 import { usePaintedTexture } from './textures'
 
+RectAreaLightUniformsLib.init()
+
 type Lighting = { wide: boolean; stage: RefObject<ShotMotion> }
 
 export function RoomLight({ wide, stage }: Lighting) {
   const { scene, invalidate } = useThree()
   const fill = useRef<HemisphereLight>(null)
+  const windowLight = useRef<RectAreaLight>(null)
   const key = useRef<DirectionalLight>(null)
   const rim = useRef<DirectionalLight>(null)
   const center = useMemo(() => new Object3D(), [])
-  const level = useRef(wide ? 0.2 : 0.44)
+  const goal = wide ? 0.19 : 0.35
+  const level = useRef(goal)
 
   // 环境只参与反射和间接光。HDR 还没就绪时，天光和窗光仍然可用。
   useEffect(() => {
@@ -29,7 +34,7 @@ export function RoomLight({ wide, stage }: Lighting) {
     const map = new HDRLoader().load(sitePath('textures/brown_photostudio_02_1k.hdr'), (texture) => {
       if (!active) return texture.dispose()
       texture.mapping = EquirectangularReflectionMapping
-      scene.environmentRotation.y = -1.45
+      scene.environmentRotation.y = -1.37
       scene.environment = texture
       invalidate()
     }, undefined, () => { if (active) invalidate() })
@@ -44,25 +49,28 @@ export function RoomLight({ wide, stage }: Lighting) {
 
   useFrame((_, dt) => {
     const shade = stage.current.projection
-    const goal = wide ? 0.2 : 0.44
     const next = MathUtils.damp(level.current, goal, 4.5, Math.min(dt, 0.06))
     level.current = Math.abs(next - goal) < 0.002 ? goal : next
-    scene.environmentIntensity = level.current * (1 - shade * 0.82)
+    const daylight = 1 - shade * 0.82
+    scene.environmentIntensity = level.current * daylight
+    if (windowLight.current) windowLight.current.intensity = 3.2 * daylight
     if (level.current !== goal) invalidate()
-    if (fill.current) fill.current.intensity = (scene.environment ? 0.28 : 0.95) * (1 - shade * 0.77)
-    if (key.current) key.current.intensity = (wide ? 1.85 : 2.52) * (1 - shade * 0.91)
-    if (rim.current) rim.current.intensity = 0.39 * (1 - shade * 0.84)
+    if (fill.current) fill.current.intensity = (scene.environment ? 0.23 : 0.95) * (1 - shade * 0.77)
+    if (key.current) key.current.intensity = (wide ? 1.85 : 2.38) * (1 - shade * 0.91)
+    if (rim.current) rim.current.intensity = 0.62 * (1 - shade * 0.84)
   }, -0.6)
 
   return <>
     <primitive object={center} position={[0, DESK_TOP, 0]} />
+    <rectAreaLight ref={windowLight} color="#f2f8ff" width={2.2} height={3.4}
+      position={[-4.6, 4.25, 1.3]} onUpdate={light => light.lookAt(0, DESK_TOP, 0)} />
     <hemisphereLight ref={fill} args={['#f1f6ff', '#c88e62']} />
-    <directionalLight ref={key} target={center} color="#fff1df" position={[-5.7, 7, 2.55]}
-      castShadow shadow-mapSize={[2048, 2048]} shadow-radius={4.6}
+    <directionalLight ref={key} target={center} color="#fff6eb" position={[-5.5, 6.1, 0.4]}
+      castShadow shadow-mapSize={[2048, 2048]} shadow-radius={3.25}
       shadow-camera-near={0.3} shadow-camera-far={14}
       shadow-camera-left={-2.95} shadow-camera-right={2.95} shadow-camera-top={2.6} shadow-camera-bottom={-3.1}
       shadow-bias={-0.00008} shadow-normalBias={0.0018} />
-    <directionalLight ref={rim} color="#dfeaff" position={[4, 3.2, -3]} />
+    <directionalLight ref={rim} color="#dfeaff" position={[3.4, 4, -4.5]} />
   </>
 }
 
@@ -101,7 +109,7 @@ export function DeskLamp({ stage, focused, reduced }: Omit<Lighting, 'wide'> & {
   const body = useRef<Group>(null)
   const wall = usePaintedTexture(paintWall, 1024, 512)
   const light = useRef<SpotLight>(null)
-  const brightness = 2.55
+  const brightness = 2.62
   const initial = useRef(focused ? 0 : brightness)
   const target = useMemo(() => new Object3D(), [])
   const visible = () => !focused || (stage.current.from === 'landing' && stage.current.progress < 0.32)
@@ -150,9 +158,9 @@ export function DeskLamp({ stage, focused, reduced }: Omit<Lighting, 'wide'> & {
         </mesh>
       </group>
     </group>
-    <primitive object={target} position={[-0.245, 0, 0.27]} />
-    <spotLight ref={light} target={target} position={[-0.064, 0.278, 0.07]} angle={0.74} penumbra={0.83}
-      color="#ffcf8e" distance={1.8} intensity={initial.current} decay={2}
+    <primitive object={target} position={[-0.345, 0, 0.294]} />
+    <spotLight ref={light} target={target} position={[-0.064, 0.278, 0.07]} angle={0.85} penumbra={0.83}
+      color="#ffcf90" distance={1.8} intensity={initial.current} decay={2}
       castShadow shadow-mapSize={[512, 512]} shadow-camera-near={0.055} shadow-radius={3}
       shadow-bias={-0.00025} shadow-normalBias={0.001} />
   </group>

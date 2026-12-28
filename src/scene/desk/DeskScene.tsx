@@ -90,7 +90,7 @@ const contacts: { name: keyof typeof PLACEMENT; size: [number, number]; offset?:
 
 function paintFootprint(ctx: CanvasRenderingContext2D, width: number, height: number) {
   // 一层宽而淡的遮蔽，加一层靠近底边的窄阴影。
-  for (const [blur, inset, alpha] of [[10, 18, 0.42], [3, 17, 0.48]]) {
+  for (const [blur, inset, alpha] of [[12, 16, 0.51], [2.6, 16, 0.57]]) {
     ctx.filter = 'blur(' + blur + 'px)'
     ctx.fillStyle = 'rgba(28, 15, 7, ' + alpha + ')'
     ctx.beginPath()

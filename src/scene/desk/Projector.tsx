@@ -92,7 +92,7 @@ function Shell({ profile, color, roughness, texture }: { profile: readonly Shell
   useEffect(() => () => geometry.dispose(), [geometry])
   return (
     <mesh geometry={geometry} castShadow receiveShadow>
-      <meshPhysicalMaterial color={color} ior={1.51} roughness={roughness} bumpMap={texture} bumpScale={0.000095}
+      <meshPhysicalMaterial color={color} ior={1.51} roughness={roughness} bumpMap={texture} bumpScale={0.00019}
         clearcoat={0.21} clearcoatRoughness={0.32} />
     </mesh>
   )

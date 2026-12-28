@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Emoji } from '../../Emoji'
 import { experimentId, savePractice } from '../../content/learningArchive'
-import { LessonLink } from './FocusLinks'
 import { usePracticeSource } from './ExperimentSave'
 
 const names = { rock: '石头', scissors: '剪刀', paper: '布' } as const
@@ -79,7 +78,6 @@ export function GuessExperiment() {
         {saved !== undefined && <p>{saved ? '本组结果已记录到手账。' : '当前浏览器无法保存本次结果。'}</p>}
       </div>
       <div className="experiment-actions">
-        {from === 'lab' && <LessonLink id="C02-L01" />}
         {round ? <button type="button" disabled={!feedback} onClick={() => setStep(step + 1)}>
           {step === rounds.length - 1 ? '查看实验总结' : round.index === moves.length - 1 ? '开始 B 组' : '下一回合'}
         </button> : <button type="button" onClick={() => { setStep(0); setPlays([]); setSaved(undefined); setRun(experimentId('C02-L01')) }}>重新实验</button>}

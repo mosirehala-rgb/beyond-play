@@ -6,7 +6,8 @@ import { getKnowledge, getLesson, type LessonId } from '../../content/knowledge'
 import { lessonChapters, useArchive, worksheetId } from '../../content/learningArchive'
 import { JournalLink } from './ArchiveControls'
 import { CourseExperiment, experimentForLesson, experimentIds, experimentTypes } from './Experiments'
-import { FocusLink, LessonLink, useAnchor, useContentHeading } from './FocusLinks'
+import { FocusLink, useAnchor, useContentHeading } from './FocusLinks'
+import { RelatedCards } from './RelatedCards'
 import { StudyScreenHeader } from './StudyScreenHeader'
 import { FilterRow, FilterStack } from './FilterRow'
 import { SearchForm } from './SearchForm'
@@ -64,7 +65,7 @@ export function LabScreen({ visible }: { visible: boolean }) {
       </header>
       <section className="reading-article" key={selected.id}>
         <CourseExperiment id={selected.id} />
-        {selected.id !== 'C02-L01' && <p className="lab-lesson-link"><LessonLink id={selected.id} /></p>}
+        <RelatedCards lessons={[selected.id]} />
       </section>
     </div></div>
   }

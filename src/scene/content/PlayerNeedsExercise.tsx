@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ExperimentSave } from './ExperimentSave'
+import { MultiChoice } from './FilterRow'
 
 const needs = ['按步骤查看提示', '可暂停并续玩', '可以结伴探索', '自由发现支线'] as const
 type Need = typeof needs[number]
@@ -34,11 +35,9 @@ function NeedScenario({ scenario }: { scenario: typeof scenarios[number] }) {
     <fieldset className="reading-question course-exercise">
       <legend>{scenario.title}</legend>
       <p>{scenario.situation}</p>
-      <div className="reading-options">
-        {needs.map((need) => <button key={need} type="button" aria-pressed={selected.includes(need)}
-          onClick={() => toggle(need)}>{need}</button>)}
+      <MultiChoice options={needs} selected={selected} onToggle={toggle}>
         <button type="button" disabled={!selected.length || checked} onClick={() => setChecked(true)}>核对需求</button>
-      </div>
+      </MultiChoice>
       <p role="status">{checked && (complete
         ? <>匹配成功。{scenario.explanation}</>
         : <>你选中了 {matched.length} 项有直接依据的需求。这里可以优先考虑「{scenario.matches.join('」和「')}」。{scenario.explanation}</>)}</p>

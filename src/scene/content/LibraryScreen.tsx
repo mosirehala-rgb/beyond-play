@@ -6,12 +6,13 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Icon } from '../../ui/Icon'
 import { getKnowledge, modulesByDomain } from '../../content/knowledge'
 import { caseHref, getCase, getCaseStudy } from '../../content/cases'
-import { discoverKnowledge, knowledgeStatus, lessonStatus, useArchive } from '../../content/learningArchive'
+import { discoverKnowledge, knowledgeStatus, useArchive } from '../../content/learningArchive'
 import { goTo, pathOf } from '../../route'
 import { readingEmphasis } from './readingEmphasis'
 import { References, ReadingText } from './ContentBlocks'
 import { CaseBlocks } from './CaseArt'
-import { FocusLink, KnowledgeLink, LessonLink, useAnchor, useContentHeading } from './FocusLinks'
+import { FocusLink, KnowledgeLink, useAnchor, useContentHeading } from './FocusLinks'
+import { RelatedCards } from './RelatedCards'
 import { FavoriteButton, graphHref, JournalLink, KnowledgeLearningActions, StatusBadge } from './ArchiveControls'
 import { StudyScreenHeader } from './StudyScreenHeader'
 import { KnowledgeSearchForm } from './KnowledgeSearchForm'
@@ -104,11 +105,8 @@ export function LibraryScreen({ visible }: { visible: boolean }) {
           </KnowledgePresentation> : sections}
           <nav className="reading-links" aria-label="接着阅读">
             {presentation && <div className="presentation-links">{destinations}</div>}
-            {node.courseIds.length > 0 && <><h3>关联课程</h3><ul className="library-related-list">{node.courseIds.map((id) => <li className="study-card" key={id}>
-              <LessonLink id={id} /> <StatusBadge label={lessonStatus(archive, id)} />
-            </li>)}</ul></>}
-            <h3>关联知识</h3>
-            <ul className="library-related-list">{node.relatedIds.map((id) => <li className="study-card" key={id}><KnowledgeLink id={id} /></li>)}</ul>
+            <RelatedCards lessons={node.courseIds} />
+            <RelatedCards nodes={node.relatedIds} />
           </nav>
           {!presentation && <References ids={node.sourceIds} showIds={false} />}
         </article>

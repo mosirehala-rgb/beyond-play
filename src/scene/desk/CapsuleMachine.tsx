@@ -10,9 +10,9 @@ import { U, type Point3 } from './layout'
 import { Block, Cyl, RepeatedParts, TurnedPart } from './Parts'
 import { paintFineRelief, usePaintedTexture } from './textures'
 
-const enamel = { ior: 1.49, clearcoat: 0, specularIntensity: 0.28 }
+const enamel = { ior: 1.49, clearcoat: 0.24, clearcoatRoughness: 0.22, specularIntensity: 0.52 }
 const enamelRed = '#B63B35'
-const brass = { color: '#e5bd84', metalness: 0.88, roughness: 0.245 }
+const brass = { color: '#e5bd84', metalness: 0.88, roughness: 0.215 }
 const wheelFace: Point3 = [Math.PI / 2, 0, 0]
 const baseProfile = [
   [0.118, 0.002], [0.127, 0.003], [0.132, 0.005], [0.135, 0.008], [0.136, 0.011],

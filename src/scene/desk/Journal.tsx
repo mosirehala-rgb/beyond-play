@@ -79,7 +79,7 @@ function StitchedCover() {
   }, [])
   useEffect(() => () => shape.dispose(), [shape])
   return <mesh geometry={shape} rotation={[-Math.PI / 2, 0, 0]} position={[-spine, -0.005, 0]} castShadow receiveShadow>
-    <meshPhysicalMaterial map={leather} bumpMap={leather} bumpScale={0.00084} roughness={0.64} ior={1.45}
+    <meshPhysicalMaterial map={leather} bumpMap={leather} bumpScale={0.0012} roughness={0.56} ior={1.45}
       sheen={0.28} sheenColor="#c89e79" sheenRoughness={0.75} />
   </mesh>
 }
@@ -188,7 +188,7 @@ export function Journal({ focused, motion }: { focused: boolean; motion: RefObje
   const first = usePaintedTexture(coverPage, 512, 736)
   const left = usePaintedTexture(leftPage, 512, 736)
   const right = usePaintedTexture(rightPage, 512, 736)
-  const coverProps = { color: '#8a523c', radius: 0.0016, segments: 3, roughness: 0.72, bumpMap: leather, bumpScale: 0.00095 }
+  const coverProps = { color: '#8a523c', radius: 0.0016, segments: 3, roughness: 0.64, bumpMap: leather, bumpScale: 0.00125 }
   const book = useRef<Group>(null)
   const cover = useRef<Group>(null)
   const spread = useRef<Group>(null)

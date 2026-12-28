@@ -1,4 +1,4 @@
-.library-bookshelf { margin-bottom: var(--space-6); container-type: inline-size; }
+.library-bookshelf { container-type: inline-size; }
 .shelf-sort {
   display: flex;
   color: var(--muted);
@@ -31,9 +31,10 @@
 }
 
 .shelf-grid .shelf-item {
-  border-radius: .12rem;
-  max-width: 12rem;
-  padding: var(--space-2) 0 0;
+  position: relative;
+  border-radius: var(--radius-card);
+  height: 100%;
+  padding: var(--space-2);
   text-decoration: none;
   display: block;
 }
@@ -133,10 +134,6 @@
   font-size: var(--small);
 }
 
-.shelf-item:is(:hover, :focus-visible) .shelf-item-title {
-  color: var(--brand-hover);
-}
-
 .shelf-title-accessible {
   clip-path: inset(50%);
   block-size: 1px;
@@ -169,24 +166,14 @@
   font-weight: 650;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .shelf-item :is(.shelf-book-photo, .shelf-paper, .shelf-no-cover) {
-    transition: transform .17s ease-out;
-  }
-
-  .shelf-item:is(:hover, :focus-visible) :is(.shelf-book-photo, .shelf-paper, .shelf-no-cover) {
-    transform: translateY(-.22rem);
-  }
-}
-
-@container (width >= 52rem) {
+@container (width >= 44rem) {
+  .shelf-grid { row-gap: var(--space-4); }
   .shelf-grid .shelf-item {
     display: grid;
-    grid-template-columns: 46% minmax(0, 1fr);
+    grid-template-columns: min(46%, max(40%, 100% - 6.5rem)) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     align-items: start;
     column-gap: var(--space-2);
-    max-width: none;
   }
   .shelf-item :is(.shelf-book-photo, .shelf-paper) { grid-row: span 2; }
   .shelf-item-title { margin-top: 0; }

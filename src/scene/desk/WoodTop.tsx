@@ -5,12 +5,16 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { sitePath } from '../../site'
 import { paintWalnut, usePaintedTexture } from './textures'
 
-const honey = new Color(3.15, 3.95, 4.2)
+const honey = new Color(2.92, 4.25, 4.85)
 // 给深色纹路留出反射光的亮度范围，减少原片中接近纯黑的缝隙。
 const stain: MeshPhysicalMaterial['onBeforeCompile'] = (shader) => {
-  shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+  // 保留木纹的粗糙度变化，限制掠射角下的亮斑。
+  shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+    #include <roughnessmap_fragment>
+    roughnessFactor = clamp(roughnessFactor * 0.82 + 0.15, 0.53, 0.86);
+  `).replace('#include <map_fragment>', `
     #include <map_fragment>
-    diffuseColor.rgb = diffuseColor.rgb * 0.71 + vec3(0.118, 0.039, 0.015);
+    diffuseColor.rgb = diffuseColor.rgb * 0.74 + vec3(0.100, 0.041, 0.020);
   `)
 }
 const maps = ['diff_2k', 'nor_gl_1k', 'rough_1k']
@@ -53,8 +57,8 @@ export function WoodTop() {
 
   return <mesh geometry={geometry} position={[0, 0.733, 0]} castShadow receiveShadow>
     <meshPhysicalMaterial key={wood ? 'wood' : 'fallback'} color={wood ? honey : '#fff8ee'} {...(wood && { onBeforeCompile: stain })}
-      map={wood?.[0] ?? fallback} normalMap={wood?.[1]} normalScale={[0.6, 0.6]}
-      roughnessMap={wood?.[2]} roughness={wood ? 0.93 : 0.52}
-      ior={1.49} clearcoat={0.29} clearcoatRoughness={0.34} />
+      map={wood?.[0] ?? fallback} normalMap={wood?.[1]} normalScale={[0.88, 0.88]}
+      roughnessMap={wood?.[2]} roughness={wood ? 1 : 0.52}
+      ior={1.49} clearcoat={0.08} clearcoatRoughness={0.56} />
   </mesh>
 }

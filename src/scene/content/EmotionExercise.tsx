@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ExperimentSave } from './ExperimentSave'
+import { MultiChoice } from './FilterRow'
 
 const feelings = ['紧张', '好奇', '挫败', '失望', '释然']
 const scenarios = [
@@ -21,12 +22,8 @@ function EmotionCard({ scenario }: { scenario: typeof scenarios[number] }) {
     <fieldset className="reading-question">
       <legend>{scenario.title}</legend>
       <p>{scenario.context}</p>
-      <div className="reading-options">
-        {feelings.map((feeling) => <button key={feeling} type="button" aria-pressed={selected.includes(feeling)}
-          onClick={() => setSelected((current) => current.includes(feeling)
-            ? current.filter((item) => item !== feeling)
-            : [...current, feeling])}>{feeling}</button>)}
-      </div>
+      <MultiChoice options={feelings} selected={selected} onToggle={feeling => setSelected(current =>
+        current.includes(feeling) ? current.filter(item => item !== feeling) : [...current, feeling])} />
       <p role="status">{selected.length > 0 && <>你选择了{selected.join('、')}。{scenario.reflection}</>}</p>
       {selected.length > 0 && <ExperimentSave lesson="C03-L03" title={scenario.title} fields={{ 选择的感受: selected.join('、'), 反思: scenario.reflection }} />}
     </fieldset>
