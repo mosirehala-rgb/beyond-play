@@ -322,15 +322,22 @@ async function checkCursors() {
     const shown = page.locator('.site-cursor-position img:visible')
     assert.equal(await shown.count(), 1)
     assert.equal(await shown.getAttribute('data-kind'), kind)
+    const native = await page.evaluate(() => [...document.querySelectorAll(':hover')]
+      .filter(el => getComputedStyle(el).cursor !== 'none')
+      .map(el => el.tagName + '.' + el.getAttribute('class')))
+    assert.deepEqual(native, [], 'Native pointer must stay hidden under the cat')
     const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
     const suffix = reduced ? '.svg' : '-animated.svg'
     assert.ok((await shown.getAttribute('src')).endsWith('/' + kind + suffix))
   }
   await visit('cases/', '.case-cards')
+  await page.locator('.site-search-trigger').hover()
+  await expect('text')
+  await page.locator('.case-open').hover()
+  await expect('link')
   const card = page.locator('.case-card[data-featured=true] img')
   await card.hover()
   await expect('grab')
-  assert.equal(await card.evaluate(el => getComputedStyle(el).cursor), 'none')
   await page.mouse.down()
   await expect('grabbing')
   const search = page.locator('.case-home-header input')

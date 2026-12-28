@@ -53,16 +53,15 @@
   }
 }
 
-/* Keep the same SVG as the native fallback until every tool has decoded. */
-:root[data-animated-cursor] {
-  --cursor-default: none;
-  --cursor-pointer: none;
-  --cursor-text: none;
-  --cursor-grab: none;
-  --cursor-grabbing: none;
+/* Browser styles on labels and form controls can override an inherited cursor.
+   Only suppress the native pointer while the decoded overlay is drawing. */
+:root[data-animated-cursor],
+:root[data-animated-cursor] * {
+  cursor: none !important;
 }
 
 .site-cursor-layer {
+  view-transition-name: site-cursor;
   pointer-events: none;
   position: fixed;
   inset: 0;
@@ -70,6 +69,14 @@
   overflow: hidden;
   user-select: none;
 }
+/* Keep the live pointer out of the outgoing page snapshot. */
+::view-transition-group(site-cursor) {
+  z-index: 100;
+  pointer-events: none;
+  animation: none;
+}
+::view-transition-old(site-cursor) { display: none; }
+::view-transition-new(site-cursor) { animation: none; }
 :root:not([data-animated-cursor]) .site-cursor-layer { visibility: hidden; }
 .site-cursor-position { position: absolute; will-change: transform; }
 .site-cursor-position img { display: none; position: absolute; left: calc(-1px * var(--cursor-hand-x)); top: calc(-1px * var(--cursor-hand-y)); }
