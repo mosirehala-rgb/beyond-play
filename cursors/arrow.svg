@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 32 32">
   <!-- Vector contours from the original cursors. See LICENSE.txt. -->
   <g fill-rule="evenodd" transform="scale(.1)">
     <path id="ears" fill="#050505" d="M149,152Q149,144 149,123C150,108 160,106 170,114Q180,129 202,148L190,151ZM261,167Q262,159 261,138C260,123 250,121 240,129Q230,144 208,163L220,166Z"></path>
