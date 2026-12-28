@@ -1,11 +1,13 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
+import { packDeskModels } from './pack-desk-models.mjs'
 
 const routes = ['learning', 'library', 'cases', 'lab', 'journal', 'graph']
 const output = new URL('../dist/', import.meta.url)
 const home = new URL('index.html', output)
 
 await build({ base: '/beyond-play/' })
+await packDeskModels(output)
 const index = await readFile(home, 'utf8')
 if (!index.includes('/beyond-play/assets/')) throw new Error('The build needs the GitHub Pages asset prefix.')
 await Promise.all(routes.map(async route => {

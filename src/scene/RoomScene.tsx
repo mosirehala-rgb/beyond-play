@@ -1,18 +1,24 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { NeutralToneMapping, Vector3 } from 'three'
 import { GachaControls } from '../gacha/GachaControls'
 import type { GachaDraw, PlayCapsuleSound } from '../gacha/timeline'
-import type { Hoverable, MediaRoute, Route } from '../route'
+import { MEDIA, type Hoverable, type MediaRoute, type Route } from '../route'
 import { CameraRig, type ShotKey, type ShotMotion } from './CameraRig'
 import { CanvasBoundary } from './CanvasBoundary'
 import { DeskPresentation, initialDeskMotion, paintPresentation, presentedMedia, presentationVisibility } from './DeskPresentation'
 import { DeskNavigation, DeskTagTracker, type TagElements } from './DeskNavigation'
-import { FocusContent, hasFocusContent } from './content/FocusContent'
 import { DeskScene } from './desk/DeskScene'
 import { U } from './desk/layout'
 import { INTRO, SHOTS } from './shots'
 import type { PlayDeskSound } from './useDeskSound'
+
+const FocusContent = lazy(() => import('./content/FocusContent').catch(() => ({
+  default: function LoadingError() {
+    return <p className="scene-error" role="alert">内容加载失败，请检查网络。<button type="button"
+      onClick={() => location.reload()}>重新加载</button></p>
+  },
+})))
 
 // 画布透明，墙面的照明随投影状态在 CSS 中渐变。
 function ClearBackdrop() {
@@ -126,10 +132,12 @@ export function RoomScene({ route, wide, interactive, arrived, gacha, gachaReady
           <GachaKnobTracker button={gachaKnob} active={gachaReady && !capsuleDraw} />
         </Canvas>
       </CanvasBoundary>
-      {hasFocusContent(route) && route !== 'journal' && route !== 'lab' && <FocusContent key={route} route={route} visible={arrived} />}
-      {presentedMedia.map((name) => (route === name || presentation[name] !== 'hidden') &&
-        <FocusContent key={name} route={name} presented current={route === name}
-          visible={route === name && (unavailable || (arrived && presentation[name] === 'ready'))} />)}
+      <Suspense fallback={arrived && route !== 'landing' ? <p role="status" className="scene-error">正在加载{MEDIA[route]}…</p> : null}>
+        {route !== 'landing' && route !== 'journal' && route !== 'lab' && <FocusContent key={route} route={route} visible={arrived} />}
+        {presentedMedia.map((name) => (route === name || presentation[name] !== 'hidden') &&
+          <FocusContent key={name} route={name} presented current={route === name}
+            visible={route === name && (unavailable || (arrived && presentation[name] === 'ready'))} />)}
+      </Suspense>
       {gacha && route === 'landing' && <GachaControls button={gachaKnob} ready={gachaReady}
         draw={capsuleDraw} fallback={unavailable} onTurn={onTurnGacha} />}
       <DeskNavigation elements={tags} visible={active} hovered={hovered} onOpenGacha={onOpenGacha} onOpen={onOpen} />

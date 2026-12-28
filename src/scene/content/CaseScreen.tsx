@@ -1,5 +1,5 @@
 import { flushSync } from 'react-dom'
-import { wrap } from './caseMotion'
+import { offset, wrap } from './caseMotion'
 import { useCaseRail } from './useCaseRail'
 import { useViewState } from '../../viewHistory'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -33,6 +33,18 @@ function CaseHomeStatus() {
   </div>
 }
 
+// Build the index only on the first search, then reuse it across keystrokes and visits.
+const searchIndex = new Map<string, string>()
+function searchText(item: typeof designCases[number]) {
+  let text = searchIndex.get(item.id)
+  if (text === undefined) {
+    const knowledge = item.nodeIds.map((id) => `${id} ${getKnowledge(id)?.title ?? ''}`).join(' ')
+    text = `${item.title} ${item.sourceTitles.join(" ")} ${item.topic} ${item.id} ${knowledge} ${JSON.stringify(item.blocks)}`.normalize('NFKC').toLowerCase()
+    searchIndex.set(item.id, text)
+  }
+  return text
+}
+
 export function CaseScreen({ visible }: { visible: boolean }) {
   const anchor = useAnchor()
   const heading = useContentHeading(visible, anchor)
@@ -43,8 +55,7 @@ export function CaseScreen({ visible }: { visible: boolean }) {
     const words = query.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean)
     if (!words.length) return designCases
     return designCases.filter((item) => {
-      const knowledge = item.nodeIds.map((id) => `${id} ${getKnowledge(id)?.title ?? ''}`).join(' ')
-      const searchable = `${item.title} ${item.sourceTitles.join(" ")} ${item.topic} ${item.id} ${knowledge} ${JSON.stringify(item.blocks)}`.normalize('NFKC').toLowerCase()
+      const searchable = searchText(item)
       return words.every((word) => searchable.includes(word))
     })
   }, [query])
@@ -104,7 +115,9 @@ export function CaseScreen({ visible }: { visible: boolean }) {
               transition ariaLabel={`${entry.title} · ${entry.topic}`} tabIndex={position === index ? 0 : -1}
               onNavigate={() => controls.current?.freeze(position)}>
               <span className="case-card-art">
-                {entry.image ? <CaseImage image={entry.image} decorative /> : <span className="case-cover-placeholder" aria-hidden="true">◇</span>}
+                {entry.image
+                  ? Math.abs(offset(position - index, matches.length)) <= 5 && <CaseImage image={entry.image} decorative />
+                  : <span className="case-cover-placeholder" aria-hidden="true">◇</span>}
               </span>
             </FocusLink>
           </li>)}

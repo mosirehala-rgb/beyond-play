@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { FACTS, createFactBag } from './gacha/facts'
 import { GachaSlip } from './gacha/GachaSlip'
 import { capsules } from './gacha/capsuleMotion'
@@ -13,7 +13,6 @@ import type { ShotKey } from './scene/CameraRig'
 import type { TagElements } from './scene/DeskNavigation'
 import { DeskGuide } from './scene/DeskGuide'
 import { RoomScene } from './scene/RoomScene'
-import { GrowthFeedback } from './scene/content/LearningGrowth'
 import { useDeskSound } from './scene/useDeskSound'
 import { SITE_NAME } from './site'
 import { playMechanicalSound, toggleSoundEffects, useSoundEffects } from './soundEffects'
@@ -30,11 +29,26 @@ const startPrompt = '点击任意位置开始'
 const typingDuration = 720
 const buttonVolume = 0.25
 const guidePreference = 'knowledge-room:desk-guide-seen'
+const GrowthFeedback = lazy(() => import('./scene/content/LearningGrowth').then(m => ({ default: m.GrowthFeedback }))
+  .catch(() => ({ default: () => <></> })))
 
 export default function App() {
   const route = useRoute()
   const previous = usePreviousPage()
   const [power, setPower] = useState<Power>(() => route === 'landing' ? 'off' : 'on')
+  const [roomReady, setRoomReady] = useState(route !== 'landing')
+  const [visitedContent, setVisitedContent] = useState(route !== 'landing')
+  useEffect(() => {
+    if (route !== 'landing') setVisitedContent(true)
+  }, [route])
+  // 首帧先显示开关，下一帧再初始化被开场遮住的桌面。
+  useEffect(() => {
+    if (roomReady) return
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setRoomReady(true))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [roomReady])
   const [settledShot, setSettledShot] = useState<ShotKey | null>(null)
   const [gacha, setGacha] = useState(false)
   const [capsuleDraw, setCapsuleDraw] = useState<GachaDraw | null>(null)
@@ -260,10 +274,10 @@ export default function App() {
           </div>
         </header>
       )}
-      <RoomScene route={route} wide={wide} interactive={interactive} arrived={arrived} gacha={gacha} onShotChange={setSettledShot}
+      {(roomReady || power !== 'off' || route !== 'landing') && <RoomScene route={route} wide={wide} interactive={interactive} arrived={arrived} gacha={gacha} onShotChange={setSettledShot}
         gachaReady={gacha && settledShot === 'gacha' && slip === null} capsuleDraw={capsuleDraw}
         onOpenGacha={openGacha} onTurnGacha={turnGacha} playCapsule={playCapsule} playSound={playDesk}
-        tags={tags} room={room} onOpen={openMedia} />
+        tags={tags} room={room} onOpen={openMedia} />}
       {guideVisible && <DeskGuide heading={guideHeading} onDismiss={closeGuide} />}
       <audio className="room-click-sound" ref={sound} src={switchClick} preload="auto" muted={!effects} aria-hidden="true" />
       <audio ref={music.audio} src={roomAmbient} preload="none" loop aria-hidden="true" />
@@ -296,7 +310,7 @@ export default function App() {
       )}
       <div className="feedback-stack">
         <Feedback />
-        <GrowthFeedback />
+        {(visitedContent || route !== 'landing') && <Suspense fallback={null}><GrowthFeedback /></Suspense>}
       </div>
     </div>
   )

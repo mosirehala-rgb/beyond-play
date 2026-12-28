@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useRestoreView } from '../../viewHistory'
 import { useAnchor } from './FocusLinks'
-import type { MediaRoute } from '../../route'
 import { CONTENT_SURFACES } from '../desk/layout'
 import { JOURNAL_FRAME_FILL, JOURNAL_FRAME_CLEARANCE, FRAME_FILL, LEARNING_FRAME_CLEARANCE, LEARNING_FRAME_FILL } from '../shots'
 import { LabScreen } from './LabScreen'
@@ -19,11 +18,7 @@ import './practice.css'
 
 type ScreenRoute = keyof typeof CONTENT_SURFACES | 'lab' | 'graph' | 'journal'
 
-export function hasFocusContent(route: MediaRoute | 'landing'): route is ScreenRoute {
-  return route !== 'landing'
-}
-
-export function FocusContent({ route, visible, presented = false, current = true }: {
+export default function FocusContent({ route, visible, presented = false, current = true }: {
   route: ScreenRoute; visible: boolean; presented?: boolean; current?: boolean
 }) {
   useRestoreView(visible, useAnchor())

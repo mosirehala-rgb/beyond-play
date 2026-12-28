@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom'
 import { useDisclosure } from '../../ui/disclosure'
 import { ResultPager } from './ResultPager'
 import { useViewState } from '../../viewHistory'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Icon } from '../../ui/Icon'
 import { getKnowledge, modulesByDomain } from '../../content/knowledge'
 import { caseHref, getCase, getCaseStudy } from '../../content/cases'
@@ -36,7 +36,8 @@ export function LibraryScreen({ visible }: { visible: boolean }) {
   const [savedFilters, setFilters] = useViewState('LibraryScreen.setFilters', initialFilters)
   // A history entry from the old flat picker can contain a module without a parent.
   const moduleNumber = (modulesByDomain.get(savedFilters.domain)?.indexOf(savedFilters.module) ?? -1) + 1
-  const filters = moduleNumber ? savedFilters : { ...savedFilters, module: '' }
+  const filters = useMemo(() => moduleNumber || !savedFilters.module
+    ? savedFilters : { ...savedFilters, module: '' }, [savedFilters, moduleNumber])
   const [page, setPage] = useViewState('LibraryScreen.page', 1)
   const disclose = useDisclosure()
   const sidebar = useRef<HTMLElement>(null)
@@ -52,6 +53,11 @@ export function LibraryScreen({ visible }: { visible: boolean }) {
   const [shelfOrder, setShelfOrder] = useViewState<ShelfOrder>('LibraryScreen.setShelfOrder', 'default')
   const node = anchor ? getKnowledge(anchor) : undefined
   const publication = anchor ? getLibraryPublication(anchor) : undefined
+  const browsing = !node && !publication
+  const { results, exact } = useMemo(() => browsing ? searchLibrary(filters) : { results: [], exact: undefined },
+    [browsing, filters])
+  const pages = useMemo(() => catalogPages(results, (a, b) => comparePublications(a, b, shelfOrder)),
+    [results, shelfOrder])
   const archive = useArchive()
   const id = node?.id
   useEffect(() => {
@@ -114,8 +120,6 @@ export function LibraryScreen({ visible }: { visible: boolean }) {
     )
   }
 
-  const { results, exact } = searchLibrary(filters)
-  const pages = catalogPages(results, (a, b) => comparePublications(a, b, shelfOrder))
   const total = Math.max(1, pages.length)
   const current = Math.min(page, total)
   const { items, firstPage } = pages[current - 1] ?? { items: [], firstPage: 1 }

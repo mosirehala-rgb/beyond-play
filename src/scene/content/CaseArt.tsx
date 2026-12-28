@@ -12,7 +12,7 @@ export function CaseImage({ image, decorative = false }: {
   if (!image) return null
   return <img className="case-image" src={sitePath(image.src)} alt={decorative ? '' : image.alt}
     width={image.width} height={image.height} style={{ containIntrinsicSize: image.width + "px " + image.height + "px" }}
-    loading="lazy" decoding="async" />
+    loading={decorative ? 'eager' : 'lazy'} decoding="async" />
 }
 
 export function CasePhoto({ image, cover }: { image?: CaseImageData; cover?: boolean }) {

@@ -7,8 +7,8 @@ import { HandheldControls } from './HandheldControls'
 import { usePaintedTexture } from './textures'
 
 // The rebuilt assets use meter units and front-facing +Z coordinates.
-const monitorUrl = sitePath('models/monitor.glb?v=7')
-const switchUrl = sitePath('models/switch.glb?v=4')
+const monitorUrl = sitePath('models/monitor.glb?v=8')
+const switchUrl = sitePath('models/switch.glb?v=5')
 
 type ModelSlotProps = { fallback: ReactNode; children: ReactNode }
 
@@ -139,6 +139,3 @@ export function SwitchModel({ focused }: { focused: boolean }) {
   const model = useModel(switchUrl)
   return <group><primitive object={model} /><HandheldControls model={model} enabled={focused} /></group>
 }
-
-useGLTF.preload(monitorUrl)
-useGLTF.preload(switchUrl)

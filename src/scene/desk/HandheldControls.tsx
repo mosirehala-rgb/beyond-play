@@ -149,13 +149,13 @@ export function HandheldControls({ model, enabled }: { model: Object3D; enabled:
       const travel = part.id === 'plus' || part.id === 'minus' ? 0.001 : 0.0015
       const depth = down ? travel : 0
       const width = approach(group.scale.x, down ? (part.stick ? .89 : .84) : 1)
-      const y = approach(group.position.y, part.y - (part.shoulder ? depth : 0))
+      const y = approach(group.position.y, part.shoulder ? -depth : 0)
       const z = approach(group.position.z, part.shoulder ? 0 : -depth)
       const tiltX = approach(group.rotation.x, part.tilt.x)
       const tiltY = approach(group.rotation.y, part.tilt.y)
       if (width === group.scale.x && y === group.position.y && z === group.position.z && tiltX === group.rotation.x && tiltY === group.rotation.y) continue
       group.scale.set(width, width, 1)
-      group.position.set(part.x, y, z)
+      group.position.set(0, y, z)
       group.rotation.set(tiltX, tiltY, 0)
       gl.shadowMap.needsUpdate = true
       invalidate()
@@ -169,8 +169,8 @@ export function HandheldControls({ model, enabled }: { model: Object3D; enabled:
     const center = part.group.localToWorld(new Vector3(0, 0, 0.016)).project(camera)
     const edge = part.group.localToWorld(new Vector3(0.009, 0, 0.016)).project(camera)
     active.current = {
-      part, pointer: event.pointerId, x: rect.left + (center.x + 1) * rect.width / 2,
-      y: rect.top + (1 - center.y) * rect.height / 2, radius: Math.max(16, Math.abs(edge.x - center.x) * rect.width / 2),
+      part, pointer: event.pointerId, x: event.clientX, y: event.clientY,
+      radius: Math.max(16, Math.abs(edge.x - center.x) * rect.width / 2),
     }
     part.pressed = true
     part.pressUntil = reduced ? 0 : performance.now() + 125
@@ -178,13 +178,17 @@ export function HandheldControls({ model, enabled }: { model: Object3D; enabled:
     invalidate()
   }
 
-  return <>{parts.map(part => <group key={part.id} position={[part.x, part.y, 0]} ref={group => { part.group = group }}>
-    {part.layers.map((layer, index) => <mesh key={index} {...layer} castShadow receiveShadow />)}
-    {enabled && <mesh position={[0, 0, 0.017]} onPointerDown={event => press(event, part)}
+  // Raycast the fixed sockets from build-desk-models, not the moving caps.
+  // A plane floating in front of the grips projects beyond the viewport at the sides.
+  return <>{parts.map(part => <group key={part.id} position={[part.x, part.y, 0]}>
+    <group ref={group => { part.group = group }}>
+      {part.layers.map((layer, index) => <mesh key={index} {...layer} castShadow receiveShadow />)}
+    </group>
+    {enabled && <mesh visible={false} position={[0, 0, part.shoulder ? 0.002 : 0.0088]} onPointerDown={event => press(event, part)}
       onPointerOver={() => { gl.domElement.dataset.handheldCursor = part.stick ? 'grab' : 'link' }}
       onPointerOut={() => { delete gl.domElement.dataset.handheldCursor }}>
-      <planeGeometry args={part.stick ? [0.018, 0.018] : part.shoulder ? [0.022, 0.006] : [0.008, 0.008]} />
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      {part.stick ? <circleGeometry args={[0.0094, 32]} />
+        : <planeGeometry args={part.shoulder ? [0.022, 0.006] : [0.008, 0.008]} />}
     </mesh>}
   </group>)}</>
 }

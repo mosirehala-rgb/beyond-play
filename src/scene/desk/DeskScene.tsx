@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { MathUtils, type Group, type Mesh, type MeshStandardMaterial } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import type { Hoverable, MediaRoute } from '../../route'
@@ -204,6 +204,13 @@ function Device({ name, position, visible, startedVisible, interactive, hovered,
 
 const narrowPlacement = { ...PLACEMENT, cases: NARROW_HANDHELD }
 
+// 直接打开内页时跳过镜头外的模型和贴图。首次显示后保留实例，方便复用和淡出。
+function WhenVisited({ show, children }: { show: boolean; children: ReactNode }) {
+  const [visited, setVisited] = useState(show)
+  useEffect(() => { if (show) setVisited(true) }, [show])
+  return show || visited ? children : null
+}
+
 export function DeskScene({ wide, focus, interactive, hovered, onHover, capsuleDraw, playCapsule, onOpenGacha, onOpen, stage, motion }: {
   wide: boolean; focus: Hoverable | null; capsuleDraw: GachaDraw | null; playCapsule: PlayCapsuleSound
   onOpenGacha: () => void; onOpen: (route: MediaRoute) => void
@@ -253,10 +260,12 @@ export function DeskScene({ wide, focus, interactive, hovered, onHover, capsuleD
       <RoomLight wide={wide} stage={stage} />
       <DeskLamp stage={stage} focused={!!focus} reduced={reduced} />
       <Floor opacity={wide ? 0.49 : !focus ? 0.22 : 0} />
-      <group ref={tabletop}>
-        <group ref={desk}><Desk /></group>
-        <ContactShadows positions={positions} focus={showTable ? focus : null} />
-      </group>
+      <WhenVisited show={showTable}>
+        <group ref={tabletop}>
+          <group ref={desk}><Desk /></group>
+          <ContactShadows positions={positions} focus={showTable ? focus : null} />
+        </group>
+      </WhenVisited>
       <Projection wide={wide} focus={focus} stage={stage} />
       <group name="desk-devices">
         {(Object.keys(devices) as Hoverable[]).map((name) => (
@@ -265,7 +274,7 @@ export function DeskScene({ wide, focus, interactive, hovered, onHover, capsuleD
             visible={() => !focus || (focus === name && name !== 'library') || holdRoom(name === 'library' && focus === 'library' ? 0.72 : 0.32)}
             interactive={interactive} hovered={hovered}
             onHover={onHover} reduced={reduced} onActivate={name === 'gacha' ? onOpenGacha : () => onOpen(name)}>
-            {devices[name]}
+            <WhenVisited show={!focus || (focus === name && name !== 'library')}>{devices[name]}</WhenVisited>
           </Device>
         ))}
       </group>
