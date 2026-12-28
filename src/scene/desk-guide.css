@@ -32,7 +32,7 @@
 }
 
 .desk-guide button:hover { background: var(--brand-hover); }
-.desk-guide button:active { background: var(--brand-pressed); transform: translateY(2px); }
+.desk-guide button:active { background: var(--brand-pressed); }
 
 .desk-guide dl {
   display: grid;
@@ -60,6 +60,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .desk-guide button:active { transform: translateY(2px); }
   .desk-guide { animation: arrive var(--motion-base) var(--ease-enter) both; }
 }
 

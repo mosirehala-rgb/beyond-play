@@ -9,9 +9,11 @@
     "check": "npm run check:content && tsc --noEmit -p . && vite build",
     "check:content": "node scripts/check-content.mjs && node scripts/check-case-photos.mjs",
     "build": "vite build",
+    "build:pages": "node scripts/build-pages.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "~0.12.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",

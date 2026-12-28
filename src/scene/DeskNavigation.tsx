@@ -71,7 +71,7 @@ export function DeskNavigation({ elements, visible, hovered, onOpenGacha, onOpen
 
   return (
     <>
-    <nav className="desk-navigation" aria-label="桌面媒介" aria-hidden={!visible} inert={!visible}>
+    <nav className="desk-navigation" aria-label="桌面媒介" aria-hidden={!visible} inert={!visible} data-click-sound="custom">
       {tagNames.map((name) => {
         const { label } = tags[name]
         // 扭蛋机在桌面场景内聚焦，不打开子页面。
@@ -97,7 +97,7 @@ export function DeskNavigation({ elements, visible, hovered, onOpenGacha, onOpen
     </nav>
     {visible && <details className="desk-quick-nav">
       <summary>桌面入口</summary>
-      <nav aria-label="快捷桌面入口">
+      <nav aria-label="快捷桌面入口" data-click-sound="custom">
         {tagNames.map((name) => name === 'gacha'
           ? <button key={name} type="button" onClick={onOpenGacha}><DeviceIcon route={name} />{tags[name].label}</button>
           : <a key={name} href={pathOf(name)} onClick={(event) => follow(event, name)}><DeviceIcon route={name} />{tags[name].label}</a>)}

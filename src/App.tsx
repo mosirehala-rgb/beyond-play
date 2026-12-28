@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { FACTS, createFactBag } from './gacha/facts'
 import { GachaSlip } from './gacha/GachaSlip'
 import { capsules } from './gacha/capsuleMotion'
-import { drawSeconds, gachaTiming, type CapsuleSound, type GachaDraw } from './gacha/timeline'
+import { drawSeconds, gachaTiming, type GachaDraw } from './gacha/timeline'
 import { useCapsuleSound } from './gacha/useCapsuleSound'
 import { PowerSwitch } from './opening/PowerSwitch'
 import switchClick from './opening/switch-click.wav'
-import { MEDIA, goTo, pathOf, useRoute, type Hoverable, type MediaRoute } from './route'
+import { MEDIA, goTo, pathOf, returnToPreviousPage, usePreviousPage, useRoute, type Hoverable, type MediaRoute } from './route'
 import roomAmbient from './scene/audio/knowledge-room-ambient.wav'
 import { useBackgroundMusic } from './scene/audio/useBackgroundMusic'
 import type { ShotKey } from './scene/CameraRig'
@@ -19,6 +19,7 @@ import { SITE_NAME } from './site'
 import { playMechanicalSound, toggleSoundEffects, useSoundEffects } from './soundEffects'
 import { Icon } from './ui/Icon'
 import { Feedback } from './ui/Feedback'
+import { useDisclosure } from './ui/disclosure'
 import { useReducedMotion } from './useReducedMotion'
 
 // off：黑场与墙面开关；lighting：开关按下，黑幕从中心揭开；
@@ -27,16 +28,12 @@ type Power = 'off' | 'lighting' | 'typing' | 'standby' | 'on'
 
 const startPrompt = '点击任意位置开始'
 const typingDuration = 720
+const buttonVolume = 0.25
 const guidePreference = 'knowledge-room:desk-guide-seen'
-const gachaCues: readonly [number, CapsuleSound, number][] = [
-  [gachaTiming.roll, 'roll', 0.88], [gachaTiming.release + 0.07, 'tap', 0.85],
-  [gachaTiming.lip, 'tap', 0.66], [gachaTiming.landing, 'drop', 1],
-  [gachaTiming.lift + 0.09, 'lift', 0.52],
-  [gachaTiming.open + 0.05, 'open', 0.93], [gachaTiming.reveal - 0.14, 'paper', 1],
-]
 
 export default function App() {
   const route = useRoute()
+  const previous = usePreviousPage()
   const [power, setPower] = useState<Power>(() => route === 'landing' ? 'off' : 'on')
   const [settledShot, setSettledShot] = useState<ShotKey | null>(null)
   const [gacha, setGacha] = useState(false)
@@ -51,6 +48,7 @@ export default function App() {
   const guideButton = useRef<HTMLButtonElement>(null)
   const back = useRef<HTMLAnchorElement>(null)
   const sound = useRef<HTMLAudioElement>(null)
+  const lastTick = useRef(-Infinity)
   const room = useRef<HTMLDivElement>(null)
   const tags: TagElements = useRef(new Map())
   const draw = useRef(createFactBag(FACTS.length))
@@ -59,9 +57,10 @@ export default function App() {
   const prevRoute = useRef(route)
   const reduced = useReducedMotion()
   const effects = useSoundEffects()
+  const disclose = useDisclosure()
   const music = useBackgroundMusic()
   const playDesk = useDeskSound(route)
-  const { play: playCapsule, stop: stopCapsule } = useCapsuleSound()
+  const { play: playCapsule, playDraw, stop: stopCapsule } = useCapsuleSound()
   const switching = route === 'landing' && (power === 'off' || power === 'lighting')
   const wide = route === 'landing' && power !== 'on'
   const arrived = settledShot === route
@@ -79,14 +78,49 @@ export default function App() {
     guideButton.current?.focus({ preventScroll: true })
   }, [dismissGuide])
 
+  // One click covers mouse, touch and keyboard activation, including clicks on nested icons.
+  function handleControlClick(event: MouseEvent<HTMLDivElement>) {
+    if (!(event.target instanceof Element)) return
+    const control = event.target.closest(
+      'button, a[href], summary, input[type="checkbox"], input[type="radio"], .lesson-target'
+    )
+    if (!control || control.closest(':disabled, [aria-disabled="true"], [inert], [data-click-sound="custom"]')) return
+    // Journal accordions manage their sibling layout and sound via their custom summaries.
+    if (control.tagName === 'SUMMARY' && control.parentElement instanceof HTMLDetailsElement) {
+      event.preventDefault()
+      const card = control.parentElement
+      const opening = !card.open
+      disclose(card, opening, () => { card.open = opening })
+      return
+    }
+    if (effects) playMechanicalSound(sound.current, buttonVolume)
+  }
+
+  function playRangeSound(target: EventTarget) {
+    if (!effects || !(target instanceof HTMLInputElement) || target.type !== 'range') return
+    const edge = target.value === target.max || target.value === target.min
+    const now = performance.now()
+    if (!edge && now - lastTick.current < 65) return
+    lastTick.current = now
+    playMechanicalSound(sound.current, edge ? buttonVolume : .14)
+  }
+
+  function toggleEffects() {
+    toggleSoundEffects()
+    if (effects) sound.current?.pause()
+    else playMechanicalSound(sound.current, buttonVolume)
+  }
+
+  // The 3D objects and their accessible navigation controls share these handlers.
   function openMedia(next: MediaRoute) {
     if (guideVisible) dismissGuide()
-    if (next === 'library') playMechanicalSound(sound.current, 0.45)
+    playMechanicalSound(sound.current, next === 'library' ? 0.45 : buttonVolume)
     goTo(next)
   }
 
   function openGacha() {
     if (guideVisible) dismissGuide()
+    playMechanicalSound(sound.current, buttonVolume)
     setGacha(true)
   }
 
@@ -95,7 +129,7 @@ export default function App() {
     drawing.current = true
     const fact = draw.current()
     stopCapsule()
-    playCapsule('turn', reduced ? 0.55 : 1)
+    playDraw(reduced)
     setCapsuleDraw({ started: performance.now(), fact, color: capsules[fact % capsules.length].color, reduced })
   }
 
@@ -127,21 +161,15 @@ export default function App() {
       return
     }
     const currentDraw = capsuleDraw
-    const reveal = currentDraw.reduced ? 0.24 : gachaTiming.reveal
-    const cues = currentDraw.reduced ? [[0.13, 'paper', 0.55] as const] : gachaCues
-    let index = 0
+    const reveal = currentDraw.reduced ? gachaTiming.reducedReveal : gachaTiming.reveal
     let frame = requestAnimationFrame(tick)
     function tick() {
       const elapsed = drawSeconds(currentDraw)
-      while (index < cues.length && cues[index][0] <= elapsed) {
-        const [at, kind, strength] = cues[index++]
-        if (elapsed - at < 0.23) playCapsule(kind, strength)
-      }
       if (elapsed < reveal) frame = requestAnimationFrame(tick)
       else setSlip(currentDraw.fact)
     }
     return () => cancelAnimationFrame(frame)
-  }, [capsuleDraw, gacha, route, playCapsule, reduced, stopCapsule])
+  }, [capsuleDraw, gacha, route, reduced, stopCapsule])
 
   useEffect(() => {
     document.title = route === 'landing' ? SITE_NAME : `${MEDIA[route]} | ${SITE_NAME}`
@@ -192,9 +220,9 @@ export default function App() {
   }, [guideVisible])
 
   return (
-    <div className="knowledge-room" ref={room}>
+    <div className="knowledge-room" ref={room} onClickCapture={handleControlClick} onInputCapture={event => playRangeSound(event.target)}>
       {power === 'on' && (
-        <header className="room-header" inert={slip !== null}>
+        <header className="room-header" data-route={route} inert={slip !== null}>
           <h1 ref={title} tabIndex={-1} data-arrived={arrived}>
             <svg className="room-mark" viewBox="0 0 172 180" aria-hidden="true" focusable="false" fill="currentColor">
               <path d="M1.5 73.5H95V139.5H142V179H1.5Z" />
@@ -213,9 +241,14 @@ export default function App() {
             <button className="room-sound" type="button" aria-label="背景音乐" aria-pressed={music.enabled} onClick={music.toggle}>
               <span className="block-switch" aria-hidden="true" />音乐{music.enabled ? '开' : '关'}
             </button>
-            <button className="room-sound" type="button" aria-label="交互音效" aria-pressed={effects} onClick={toggleSoundEffects}>
+            <button className="room-sound" type="button" aria-label="交互音效" aria-pressed={effects}
+              data-click-sound="custom" onClick={toggleEffects}>
               <span className="block-switch" aria-hidden="true" />音效{effects ? '开' : '关'}
             </button>
+            {previous && route !== 'landing' && <button type="button" className="page-return"
+              title={'返回' + MEDIA[previous]} onClick={returnToPreviousPage}>
+              <Icon name="back" />{previous === route ? '返回上一页' : '返回' + MEDIA[previous]}
+            </button>}
             {(route !== 'landing' || gacha) && (
               <a ref={back} href={pathOf('landing')} onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -261,8 +294,10 @@ export default function App() {
       {slip !== null && route === 'landing' && (
         <GachaSlip fact={FACTS[slip]} onClose={closeSlip} onReplay={resetDraw} />
       )}
-      <GrowthFeedback />
-      <Feedback />
+      <div className="feedback-stack">
+        <Feedback />
+        <GrowthFeedback />
+      </div>
     </div>
   )
 }

@@ -94,7 +94,7 @@ export function LevelLayoutExercise() {
       <legend>搭建微型关卡</legend>
       <p>把物件拖到格子上，也可以先选工具再点格子。每次只能上下左右走一格。障碍会阻断路线，平台和地标格可通行。</p>
       <div className="reading-options course-level-tools" role="group" aria-label="关卡编辑工具">
-        {tools.map((piece) => <button key={piece} type="button" aria-pressed={tool === piece} onClick={() => setTool(piece)}
+        {tools.map((piece) => <button key={piece} data-grabbable type="button" aria-pressed={tool === piece} onClick={() => setTool(piece)}
           onPointerDown={(event) => {
             if (!event.isPrimary || event.button !== 0) return
             dragOrigin.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
@@ -116,32 +116,36 @@ export function LevelLayoutExercise() {
             setDropTarget(null)
           }}>{piece === 'floor' ? '清除物件' : pieces[piece].label}</button>)}
       </div>
-      <div ref={grid} className="course-level-grid" role="group" aria-label="四乘四关卡地图">
-        {layout.tiles.map((tile, index) => {
-          const [row, column] = coordinate(index)
-          const piece: Tool = index === layout.start ? 'start' : index === layout.goal ? 'goal' : tile
-          return <button key={index} type="button" data-cell={index} data-piece={piece} data-path={onPath.has(index)} data-drop={dropTarget === index}
-            aria-label={`第 ${row} 行第 ${column} 列，${pieces[piece].label}`}
-            onClick={() => place(tool, index)}>{pieces[piece].symbol}</button>
-        })}
+      <div className="course-level-workspace">
+        <div ref={grid} className="course-level-grid" role="group" aria-label="四乘四关卡地图">
+          {layout.tiles.map((tile, index) => {
+            const [row, column] = coordinate(index)
+            const piece: Tool = index === layout.start ? 'start' : index === layout.goal ? 'goal' : tile
+            return <button key={index} type="button" data-cell={index} data-piece={piece} data-path={onPath.has(index)} data-drop={dropTarget === index}
+              aria-label={`第 ${row} 行第 ${column} 列，${pieces[piece].label}`}
+              onClick={() => place(tool, index)}>{pieces[piece].symbol}</button>
+          })}
+        </div>
+        <div className="course-level-results">
+          <p role="status">{feedback && <>{feedback} </>}
+            {path.length > 0 ? `目标可达，最短 ${path.length - 1} 步。` : '当前布局下没有可通行的路径。'}
+          </p>
+          {path.length > 0 && <p>一条最短路线 {path.map((index) => `（${coordinate(index).join('，')}）`).join(' → ')}</p>}
+          <div className="reading-options course-compare-actions">
+            <button type="button" onClick={() => {
+              setLayout(initialLayout)
+              setTool('wall')
+              setFeedback('已恢复初始地图。')
+            }}>恢复初始地图</button>
+          </div>
+          {layout !== initialLayout && <ExperimentSave lesson="C04-L04" title={'搭建关卡路径'} fields={{ 最短路径: path.length ? `${path.length - 1} 步` : '无法到达',
+            布局: Array.from({ length: gridSize }, (_, row) => layout.tiles.slice(row * gridSize, (row + 1) * gridSize)
+              .map((tile, column) => {
+                const index = row * gridSize + column
+                return pieces[index === layout.start ? 'start' : index === layout.goal ? 'goal' : tile].label
+              }).join(' / ')).join('\n') }} />}
+        </div>
       </div>
-      <p role="status">{feedback && <>{feedback} </>}
-        {path.length > 0 ? `目标可达，最短 ${path.length - 1} 步。` : '当前布局下没有可通行的路径。'}
-      </p>
-      {path.length > 0 && <p>一条最短路线 {path.map((index) => `（${coordinate(index).join('，')}）`).join(' → ')}</p>}
-      <div className="reading-options course-compare-actions">
-        <button type="button" onClick={() => {
-          setLayout(initialLayout)
-          setTool('wall')
-          setFeedback('已恢复初始地图。')
-        }}>恢复初始地图</button>
-      </div>
-      {layout !== initialLayout && <ExperimentSave lesson="C04-L04" title={'搭建关卡路径'} fields={{ 最短路径: path.length ? `${path.length - 1} 步` : '无法到达',
-        布局: Array.from({ length: gridSize }, (_, row) => layout.tiles.slice(row * gridSize, (row + 1) * gridSize)
-          .map((tile, column) => {
-            const index = row * gridSize + column
-            return pieces[index === layout.start ? 'start' : index === layout.goal ? 'goal' : tile].label
-          }).join(' / ')).join('\n') }} />}
     </fieldset>
   )
 }

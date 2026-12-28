@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useViewState } from '../../viewHistory'
+import { useEffect, useRef } from 'react'
 import { ExperimentSave } from './ExperimentSave'
 import { soundEffectsEnabled, useSoundEffects } from '../../soundEffects'
 
 export function FeedbackExercise() {
-  const [countA, setCountA] = useState(0)
-  const [countB, setCountB] = useState(0)
-  const [sound, setSound] = useState(false)
+  const [countA, setCountA] = useViewState('FeedbackExercise.setCountA', 0)
+  const [countB, setCountB] = useViewState('FeedbackExercise.setCountB', 0)
+  const [sound, setSound] = useViewState('FeedbackExercise.setSound', false)
   const audio = useRef<AudioContext | null>(null)
   const enabled = useSoundEffects()
 
@@ -44,8 +45,10 @@ export function FeedbackExercise() {
         <section aria-label="B 版">
           <h4>B · 数值与确认提示</h4>
           <span aria-label="B 版计数" className="feedback-count" data-pulse={countB > 0} key={countB}>{countB}</span>
-          <div className="reading-options"><button type="button" onClick={countWithFeedback}>操作 B</button></div>
-          <label className="feedback-sound"><input type="checkbox" checked={sound} onChange={(event) => setSound(event.currentTarget.checked)} />开启 B 版提示音</label>
+          <div className="reading-options">
+            <button type="button" data-click-sound={sound ? 'custom' : undefined} onClick={countWithFeedback}>操作 B</button>
+            <label className="feedback-sound"><input type="checkbox" checked={sound} onChange={(event) => setSound(event.currentTarget.checked)} />开启 B 版提示音</label>
+          </div>
           {sound && !enabled && <p>网站音效已关闭。</p>}
           <p role="status">{countB > 0 && `已记录，第 ${countB} 次操作。`}</p>
         </section>

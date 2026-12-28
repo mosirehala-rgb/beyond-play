@@ -87,6 +87,8 @@ const DUST_COUNT = BEAM_COUNT + 440
 const BEAM_NEAR = 0.034
 const BEAM_FAR = 0.48
 const BEAM_START = 0.027
+const WELCOME_SCALE = 0.78
+const WELCOME_DROP = SCREEN.height * 0.36
 
 function randomSequence(seed: number) {
   return () => {
@@ -222,6 +224,7 @@ export function Projection({ wide, focus, stage }: { wide: boolean; focus: Hover
   const beam = useMemo(() => {
     const lens = new Vector3(...PLACEMENT.library).add(new Vector3(...PROJECTOR_LENS))
     const target = new Vector3(...SCREEN.center)
+    target.y -= WELCOME_DROP
     const shells = [
       { spread: 0.93, opacity: 0.36, blending: NormalBlending },
       { spread: 0.56, opacity: 0.18, blending: AdditiveBlending },
@@ -249,7 +252,12 @@ export function Projection({ wide, focus, stage }: { wide: boolean; focus: Hover
     const optical = wide ? 0 : presence * (1 - MathUtils.smoothstep(shade, 0.43, 0.96))
     const beamNext = MathUtils.damp(strength.current, optical, 15, dt)
     strength.current = reduced || Math.abs(beamNext - optical) < 0.012 ? optical : beamNext
-    if (screen.current) screen.current.visible = presence > 0
+    if (screen.current) {
+      screen.current.visible = presence > 0
+      // The small welcome projection expands into the reading surface during the library shot.
+      screen.current.position.y = SCREEN.center[1] - WELCOME_DROP * (1 - shade)
+      screen.current.scale.setScalar(MathUtils.lerp(WELCOME_SCALE, 1, shade))
+    }
     if (shine.current) shine.current.visible = strength.current > 0
     if (welcome.current) {
       welcome.current.opacity = presence * (1 - MathUtils.smoothstep(shade, 0.12, 0.74))

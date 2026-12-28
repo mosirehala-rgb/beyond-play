@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { saveCurrentView } from './viewHistory'
 import { SITE_BASE } from './site'
 
 export const MEDIA = {
@@ -34,10 +35,26 @@ function subscribe(onChange: () => void) {
 export function goTo(route: Route, anchor?: string) {
   const path = pathOf(route) + (anchor ? `#${encodeURIComponent(anchor)}` : '')
   if (window.location.pathname + window.location.search + window.location.hash === path) return
-  window.history.pushState(null, '', path)
+  const from = getRoute()
+  if (from !== 'landing') saveCurrentView()
+  const previous = from !== 'landing' && route !== 'landing' ? from : null
+  window.history.pushState({ previous }, '', path)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
 export function useRoute() {
   return useSyncExternalStore(subscribe, getRoute)
+}
+
+export function usePreviousPage() {
+  return useSyncExternalStore(subscribe, (): MediaRoute | null => {
+    const from = history.state?.previous
+    return from && Object.hasOwn(MEDIA, from) ? from : null
+  })
+}
+
+export function returnToPreviousPage() {
+  if (!history.state?.previous) return
+  saveCurrentView()
+  history.back()
 }

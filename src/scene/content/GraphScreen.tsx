@@ -1,29 +1,31 @@
+import { paginate, ResultPager } from './ResultPager'
+import { useViewState } from '../../viewHistory'
 import { useCallback, useEffect, useRef, useState, type Ref } from 'react'
-import { Emoji } from '../../Emoji'
 import { Icon } from '../../ui/Icon'
-import { getKnowledge, knowledgeHref, knowledgeNodes, searchKnowledge, type KnowledgeId, type KnowledgeNode } from '../../content/knowledge'
+import { getKnowledge, knowledgeHref, knowledgeNodes, modulesByDomain, searchKnowledge, type KnowledgeId, type KnowledgeNode } from '../../content/knowledge'
 import { knowledgeRelations } from '../../content/knowledgeGraph'
 import { discoverKnowledge, knowledgeStatus, lessonStatus, useArchive, type Archive } from '../../content/learningArchive'
 import { goTo } from '../../route'
 import { useReducedMotion } from '../../useReducedMotion'
 import { FavoriteButton, FavoriteIcon, JournalLink, KnowledgeLearningActions, StatusBadge } from './ArchiveControls'
-import { RichText } from './ContentBlocks'
+import { ReadingText } from './ContentBlocks'
+import { readingEmphasis } from './readingEmphasis'
 import { FocusLink, LessonLink, useAnchor } from './FocusLinks'
 import { graphPageSize, graphTiming, KnowledgeGraphBoard } from './KnowledgeGraphBoard'
 import { SearchForm } from './SearchForm'
 import { StudyScreenHeader } from './StudyScreenHeader'
-import { FilterRow } from './FilterRow'
+import { FilterIcon } from './FilterRow'
+import { KnowledgeFilters } from './KnowledgeFilters'
 
-const domains = [...new Set(knowledgeNodes.map(({ domain }) => domain))]
 const firstNode = getKnowledge('KN005') ?? knowledgeNodes[0]
-const resultPageSize = 12
+const resultPageSize = 4
 type GraphTransition = { from: KnowledgeId; to: KnowledgeId; stage: 'closing' | 'opening' }
 
 function GraphNeighborhood({ node, archive, centerPaper, closingTo, opening, onRecenter }: {
   node: KnowledgeNode; archive: Archive; centerPaper: Ref<HTMLDivElement>; onRecenter: (id: KnowledgeId) => void
   closingTo?: KnowledgeId; opening: boolean
 }) {
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useViewState('GraphScreen.setPage', 0)
   const neighbors = knowledgeRelations(node.id)
   const start = page * graphPageSize
   const end = Math.min(start + graphPageSize, neighbors.length)
@@ -52,7 +54,7 @@ function GraphNeighborhood({ node, archive, centerPaper, closingTo, opening, onR
           <FavoriteButton key={node.id} kind="knowledge" id={node.id} />
         </div>
         {node.english && <p className="knowledge-english" lang="en">{node.english}</p>}
-        <p><RichText value={node.summary} /></p>
+        <p className="graph-detail-summary"><ReadingText value={node.summary} focus={readingEmphasis[node.id]?.summary} /></p>
       </div>
       <div className="graph-detail-actions">
         <KnowledgeLearningActions key={node.id} id={node.id} />
@@ -71,22 +73,25 @@ export function GraphScreen({ visible }: { visible: boolean }) {
   const node = requested ?? firstNode
   const requestedId = requested?.id
   const [revision, resetBoard] = useState(0)
-  const [browsing, setBrowsing] = useState(false)
-  const [query, setQuery] = useState('')
-  const [domain, setDomain] = useState('')
-  const [module, setModule] = useState('')
-  const [learnedOnly, setLearnedOnly] = useState(false)
-  const [favoriteOnly, setFavoriteOnly] = useState(false)
-  const [limit, setLimit] = useState(resultPageSize)
+  const [browsing, setBrowsing] = useViewState('GraphScreen.setBrowsing', false)
+  const [query, setQuery] = useViewState('GraphScreen.setQuery', '')
+  const [domain, setDomain] = useViewState('GraphScreen.setDomain', '')
+  const [savedModule, setModule] = useViewState('GraphScreen.setModule', '')
+  const [learnedOnly, setLearnedOnly] = useViewState('GraphScreen.setLearnedOnly', false)
+  const [favoriteOnly, setFavoriteOnly] = useViewState('GraphScreen.setFavoriteOnly', false)
+  const [page, setPage] = useViewState('GraphScreen.page', 1)
   const toolbar = useRef<HTMLDivElement>(null)
   const centerPaper = useRef<HTMLDivElement>(null)
   const nextFocus = useRef<KnowledgeId | null>(null)
+  const [boardOffset, setBoardOffset] = useState(0)
   const reducedMotion = useReducedMotion()
   const [transition, setTransition] = useState<GraphTransition | null>(null)
   const showResults = browsing || Boolean(query.trim())
-  const modules = [...new Set(knowledgeNodes.filter((item) => !domain || item.domain === domain).map((item) => item.module))]
+  const module = modulesByDomain.get(domain)?.includes(savedModule) ? savedModule : ''
   const { matches, exact } = searchKnowledge(query, module, domain)
   const results = matches.filter(({ id }) => (!learnedOnly || archive.learned.includes(id)) && (!favoriteOnly || archive.bookmarks.includes(id)))
+
+  const { current, total, items } = paginate(results, page, resultPageSize)
 
   useEffect(() => {
     if (visible) toolbar.current?.focus({ preventScroll: true })
@@ -99,12 +104,16 @@ export function GraphScreen({ visible }: { visible: boolean }) {
   useEffect(() => {
     if (visible && nextFocus.current === node.id && centerPaper.current) {
       nextFocus.current = null
+      // Moving focus between papers must not scroll the detail panel.
       centerPaper.current.focus({ preventScroll: true })
-      centerPaper.current.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
   }, [visible, node.id, showResults])
 
-  const focusNode = useCallback((id: KnowledgeId) => {
+  const focusNode = useCallback((id: KnowledgeId, fromBoard = false) => {
+    const surface = toolbar.current?.closest('.focus-surface')
+    // Reserve just enough scroll range when a short summary replaces a long one.
+    setBoardOffset(fromBoard ? surface?.scrollTop ?? 0 : 0)
+    if (!fromBoard) surface?.scrollTo(0, 0)
     nextFocus.current = id
     setQuery('')
     setBrowsing(false)
@@ -122,7 +131,7 @@ export function GraphScreen({ visible }: { visible: boolean }) {
     const finish = () => {
       if (stage === 'closing') {
         setTransition(reducedMotion ? null : { from, to, stage: 'opening' })
-        focusNode(to)
+        focusNode(to, true)
       } else setTransition(null)
     }
     if (reducedMotion) {
@@ -135,7 +144,7 @@ export function GraphScreen({ visible }: { visible: boolean }) {
 
   function recenter(id: KnowledgeId) {
     if (transition?.stage === 'closing') return
-    if (reducedMotion) focusNode(id)
+    if (reducedMotion) focusNode(id, true)
     else setTransition({ from: node.id, to: id, stage: 'closing' })
   }
 
@@ -144,11 +153,12 @@ export function GraphScreen({ visible }: { visible: boolean }) {
     setModule('')
     setLearnedOnly(false)
     setFavoriteOnly(false)
-    setLimit(resultPageSize)
+    setPage(1)
   }
 
   function resetGraph() {
     nextFocus.current = null
+    setBoardOffset(0)
     setTransition(null)
     setBrowsing(false)
     setQuery('')
@@ -158,40 +168,40 @@ export function GraphScreen({ visible }: { visible: boolean }) {
     toolbar.current?.closest('.focus-surface')?.scrollTo(0, 0)
   }
 
-  return <div className="study-workspace">
-    <StudyScreenHeader label="图谱页面">
-      <button type="button" onClick={resetGraph}>恢复默认</button>
+  return <div className="study-workspace"
+    style={!showResults && boardOffset ? { minHeight: `calc(100% + ${boardOffset}px)` } : undefined}>
+    <StudyScreenHeader route="graph" label="图谱页面">
+      <button type="button" onClick={resetGraph}><Icon name="reset" />恢复默认</button>
       <JournalLink section="progress">手账进度</JournalLink>
     </StudyScreenHeader>
     <div className="reading-view graph-reading">
     <div ref={toolbar} className="graph-toolbar" role="group" aria-label="图谱工具" tabIndex={-1}>
       <SearchForm id="graph-search" label="检索知识点" placeholder="游戏要素 / Game Elements" query={query}
-        actionLabel="定位知识点" onQuery={(value) => {
-        setQuery(value)
-        setLimit(resultPageSize)
-      }} onSearch={() => {
-        const match = exact && results.includes(exact) ? exact : results.length === 1 ? results[0] : undefined
-        if (match) focusNode(match.id)
-      }} />
+        onQuery={(value) => {
+          setQuery(value)
+          setPage(1)
+        }} onSearch={() => {
+          const match = exact && results.includes(exact) ? exact : results.length === 1 ? results[0] : undefined
+          if (match) focusNode(match.id)
+        }} />
       <button type="button" className="study-outline-button" onClick={() => {
         setBrowsing(!showResults)
-        if (showResults) setQuery('')
+        if (showResults && query) { setQuery(''); setPage(1) }
       }}>{showResults ? '返回关系图' : '浏览知识点'}</button>
     </div>
     {anchor && !requested && <p role="status">没有找到这个知识点，试试重新检索。</p>}
     {showResults && <div className="graph-directory"><div className="graph-scope study-filters" aria-label="缩小检索范围">
-      <FilterRow label="知识领域" value={domain} options={domains.map((value) => ({ value, label: value }))}
-        onChange={(value) => {
+      <KnowledgeFilters label="知识领域" domain={domain} module={module}
+        onDomain={value => {
           setBrowsing(true)
           setDomain(value)
-          setModule('')
-          setLimit(resultPageSize)
-        }} />
-      <FilterRow label="知识模块" value={module} scroll={modules.length > 10}
-        options={modules.map((value) => ({ value, label: value }))} onChange={(value) => {
+          if (domain !== value || !value) setModule('')
+          setPage(1)
+        }}
+        onModule={value => {
           setBrowsing(true)
           setModule(value)
-          setLimit(resultPageSize)
+          setPage(1)
         }} />
       <div className="filter-row" role="group" aria-label="学习状态">
         <span className="filter-row-label" aria-hidden="true">学习状态</span>
@@ -200,27 +210,31 @@ export function GraphScreen({ visible }: { visible: boolean }) {
             setBrowsing(true)
             setLearnedOnly(false)
             setFavoriteOnly(false)
-            setLimit(resultPageSize)
-          }}>{!learnedOnly && !favoriteOnly && <Icon name="check" />}全部</button>
+            setPage(1)
+          }}><FilterIcon value="" active={!learnedOnly && !favoriteOnly} />全部</button>
           <button type="button" aria-pressed={learnedOnly} onClick={() => {
             setBrowsing(true)
             setLearnedOnly(!learnedOnly)
-            setLimit(resultPageSize)
-          }}>{learnedOnly && <Icon name="check" />}已学</button>
+            setPage(1)
+          }}><FilterIcon value="learned" active={learnedOnly} />已学</button>
           <button type="button" aria-pressed={favoriteOnly} onClick={() => {
             setBrowsing(true)
             setFavoriteOnly(!favoriteOnly)
-            setLimit(resultPageSize)
-          }}>{favoriteOnly && <Icon name="check" />}已收藏</button>
-          {(domain || module || learnedOnly || favoriteOnly) && <button type="button" onClick={clearFilters}>清除筛选</button>}
+            setPage(1)
+          }}><FilterIcon value="favorite" active={favoriteOnly} />已收藏</button>
         </div>
       </div>
+      {(domain || module || learnedOnly || favoriteOnly) &&
+        <button className="study-outline-button" type="button" onClick={clearFilters}>清除筛选</button>}
     </div>
     <div className="graph-result-list">
-      <p className="focus-eyebrow graph-result-status" role="status">{results.length
+      <div className="graph-result-heading">
+        <p className="focus-eyebrow graph-result-status" role="status">{results.length
         ? `找到 ${results.length} 个知识点`
-        : <><Emoji>🔎</Emoji>没有匹配的知识点。</>}</p>
-      <ul className="graph-results">{results.slice(0, limit).map(({ id, title, english }) => <li key={id}>
+        : <span className="search-empty"><Icon name="search" />没有匹配的知识点。</span>}</p>
+        <ResultPager label="知识点检索分页" current={current} total={total} onPage={setPage} />
+      </div>
+      <ul key={current} className="graph-results">{items.map(({ id, title, english }) => <li key={id}>
         <div>
           <p className="graph-result-meta">{knowledgeStatus(archive, id)}
             {archive.bookmarks.includes(id) && <> · <span className="favorite-indicator"><FavoriteIcon filled />已收藏</span></>}
@@ -232,7 +246,6 @@ export function GraphScreen({ visible }: { visible: boolean }) {
           打开正文<span className="graph-visually-hidden"> · {title}</span>
         </FocusLink>
       </li>)}</ul>
-      {limit < results.length && <button type="button" className="study-outline-button" onClick={() => setLimit(limit + resultPageSize)}>显示更多知识点</button>}
     </div></div>}
     {!showResults && <GraphNeighborhood key={node.id + '-' + revision} node={node} archive={archive} centerPaper={centerPaper}
       closingTo={transition?.stage === 'closing' && transition.from === node.id ? transition.to : undefined}

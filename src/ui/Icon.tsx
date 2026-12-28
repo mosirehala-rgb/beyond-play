@@ -2,6 +2,7 @@ import type { Hoverable } from '../route'
 import './icons.css'
 
 export type IconName = 'monitor' | 'projector' | 'handheld' | 'lab' | 'graph' | 'journal' | 'capsule' | 'blocks' | 'mechanics' | 'psych' | 'experience' | 'design' | 'gamify' | 'culture' | 'search' | 'heart' | 'back' | 'filter' | 'settings' | 'arrow' | 'check' | 'lock'
+  | 'beginner' | 'advanced' | 'specialist' | 'book' | 'paper' | 'knowledge' | 'reference' | 'reset' | 'grid'
 
 const devices: Record<Hoverable, IconName> = {
   learning: 'monitor', library: 'projector', cases: 'handheld', graph: 'graph',
@@ -276,9 +277,46 @@ export function IconSymbols() {
         <path d="M5.3 14.1h16.4l-7.2-7.2 2.6-2.6L29 16 17.1 27.7l-2.6-2.6 7.2-7.2H5.3a1.9 1.9 0 1 1 0-3.8Z"/>
         </symbol>
       <symbol id="bp-check" viewBox="0 0 32 32">
-        <rect x="3.5" y="3.5" width="25" height="25" rx="6"/>
-        <path d="m8.2 16.1 2.7-2.6 4.2 4.5 7.7-8.3 2.7 2.5-10.5 11.2Z" className="icon-cutout"/>
-        </symbol>
+        <path d="m6 16 7 7L26 9" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+      </symbol>
+      <symbol id="bp-beginner" viewBox="0 0 32 32">
+        <path d="M15 27v-9C7 18 3 14 3 7c8 0 13 3 14 9 0-8 5-12 13-12 0 8-4 13-12 14v9Z"/>
+        <rect x="7" y="24" width="19" height="5" rx="2" className="accent"/>
+      </symbol>
+      <symbol id="bp-advanced" viewBox="0 0 32 32">
+        <rect x="3" y="19" width="7" height="10" rx="2" className="steel-fill"/>
+        <rect x="12" y="12" width="7" height="17" rx="2"/>
+        <path d="M21 29V10h-4l8-8 7 8h-4v19Z" className="accent"/>
+      </symbol>
+      <symbol id="bp-specialist" viewBox="0 0 32 32">
+        <circle cx="15" cy="17" r="13"/><circle cx="15" cy="17" r="9" className="icon-cutout"/>
+        <circle cx="15" cy="17" r="5" className="accent"/>
+        <path d="m15 17 9-9V5l5-4v3h3l-5 6h-3l-8 8Z"/>
+      </symbol>
+      <symbol id="bp-book" viewBox="0 0 32 32">
+        <path d="M3 5Q9 3 15 7v21q-6-4-12-2ZM29 5q-6-2-12 2v21q6-4 12-2Z"/>
+        <path d="M20 4h6v13l-3-2-3 2Z" className="accent"/>
+      </symbol>
+      <symbol id="bp-paper" viewBox="0 0 32 32">
+        <path d="M5 2h15l7 7v21H5Z"/><path d="M19 2v9h8Z" className="steel-fill"/>
+        <path d="M10 16h12m-12 5h9" stroke="var(--surface)" strokeWidth="2.5"/>
+      </symbol>
+      <symbol id="bp-knowledge" viewBox="0 0 32 32">
+        <rect x="3" y="4" width="26" height="24" rx="4"/>
+        <rect x="7" y="8" width="8" height="8" rx="1" className="accent"/>
+        <path d="M18 10h7m-7 5h7M7 21h18" stroke="var(--surface)" strokeWidth="2"/>
+      </symbol>
+      <symbol id="bp-reference" viewBox="0 0 32 32">
+        <path d="M2 9V6q0-2 2-2h9l4 4h10q2 0 2 2v2H4Z" className="accent"/>
+        <path d="M2 10h28l-2 17H4Z"/><rect x="8" y="15" width="10" height="3" rx="1" className="icon-cutout"/>
+      </symbol>
+      <symbol id="bp-reset" viewBox="0 0 32 32">
+        <path d="M6 14a11 11 0 1 1 2 10M5 5v10h10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+      </symbol>
+      <symbol id="bp-grid" viewBox="0 0 32 32">
+        <rect x="3" y="3" width="11" height="11" rx="3"/><rect x="18" y="3" width="11" height="11" rx="3"/>
+        <rect x="3" y="18" width="11" height="11" rx="3"/><rect x="18" y="18" width="11" height="11" rx="3"/>
+      </symbol>
       <symbol id="bp-lock" viewBox="0 0 32 32">
         <path fillRule="evenodd" d="M8 13V9a8 8 0 0 1 16 0v4h4v16H4V13Zm4 0h8V9a4 4 0 0 0-8 0Zm2 5v7h4v-7Z"/>
         </symbol>

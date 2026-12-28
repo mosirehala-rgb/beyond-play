@@ -39,11 +39,14 @@ function splitControls(model: Object3D) {
   const parts = controls.map(([id, x, y, tone]) => ({
     id, x: x / 1000, y: y / 1000, tone, stick: id.startsWith('stick'), shoulder: id.startsWith('shoulder'),
     layers: [] as { geometry: BufferGeometry; material: Mesh['material'] }[],
-    group: null as Group | null, pressed: false, tilt: new Vector3(),
+    group: null as Group | null, pressed: false, pressUntil: 0, tilt: new Vector3(),
   }))
   const originals: Mesh[] = []
   model.traverse(node => {
-    if (!(node instanceof Mesh) || !['Molded buttons', 'Thumbstick rubber', 'Button legends'].includes(node.name)) return
+    // GLTFLoader sanitizes object names, keeping the exported name in userData.
+    if (!(node instanceof Mesh)) return
+    const name = node.userData.name ?? node.name.replaceAll('_', ' ')
+    if (!['Molded buttons', 'Thumbstick rubber', 'Button legends'].includes(name)) return
     const { index, attributes: { position, normal } } = node.geometry
     if (!index || !normal) return
     originals.push(node)
@@ -55,6 +58,8 @@ function splitControls(model: Object3D) {
       let nearest = 0
       let distance = Infinity
       parts.forEach((part, j) => {
+        // The wide shoulder overlaps the +/- button in projection.
+        if (part.shoulder !== (y > 0.047)) return
         const gap = Math.hypot(x - part.x, y - part.y)
         if (gap < distance) {
           nearest = j
@@ -102,6 +107,7 @@ export function HandheldControls({ model, enabled }: { model: Object3D; enabled:
       held.part.pressed = false
       held.part.tilt.set(0, 0, 0)
       active.current = null
+      if (!event || reduced) held.part.pressUntil = 0
       if (event) clickSound(held.part.tone, true)
       invalidate()
     }
@@ -122,23 +128,33 @@ export function HandheldControls({ model, enabled }: { model: Object3D; enabled:
       window.removeEventListener('pointercancel', release)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('blur', clear)
+      delete gl.domElement.dataset.handheldCursor
       clear()
     }
-  }, [enabled, invalidate])
+  }, [enabled, gl, invalidate, reduced])
 
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.05)
+    const now = performance.now()
     const approach = (current: number, target: number) =>
       reduced || Math.abs(current - target) < 0.00004 ? target : MathUtils.damp(current, target, 30, step)
     for (const part of parts) {
       const group = part.group
       if (!group) continue
-      const depth = part.pressed ? (part.stick ? 0.0012 : 0.0017) : 0
+      // Front-on, depth alone barely changes the silhouette. Compress the cap
+      // against the stationary socket, even for a click shorter than one frame.
+      const waiting = !part.pressed && now < part.pressUntil
+      if (waiting) invalidate()
+      const down = part.pressed || waiting
+      const travel = part.id === 'plus' || part.id === 'minus' ? 0.001 : 0.0015
+      const depth = down ? travel : 0
+      const width = approach(group.scale.x, down ? (part.stick ? .89 : .84) : 1)
       const y = approach(group.position.y, part.y - (part.shoulder ? depth : 0))
       const z = approach(group.position.z, part.shoulder ? 0 : -depth)
       const tiltX = approach(group.rotation.x, part.tilt.x)
       const tiltY = approach(group.rotation.y, part.tilt.y)
-      if (y === group.position.y && z === group.position.z && tiltX === group.rotation.x && tiltY === group.rotation.y) continue
+      if (width === group.scale.x && y === group.position.y && z === group.position.z && tiltX === group.rotation.x && tiltY === group.rotation.y) continue
+      group.scale.set(width, width, 1)
       group.position.set(part.x, y, z)
       group.rotation.set(tiltX, tiltY, 0)
       gl.shadowMap.needsUpdate = true
@@ -157,13 +173,16 @@ export function HandheldControls({ model, enabled }: { model: Object3D; enabled:
       y: rect.top + (1 - center.y) * rect.height / 2, radius: Math.max(16, Math.abs(edge.x - center.x) * rect.width / 2),
     }
     part.pressed = true
+    part.pressUntil = reduced ? 0 : performance.now() + 125
     clickSound(part.tone, false)
     invalidate()
   }
 
   return <>{parts.map(part => <group key={part.id} position={[part.x, part.y, 0]} ref={group => { part.group = group }}>
     {part.layers.map((layer, index) => <mesh key={index} {...layer} castShadow receiveShadow />)}
-    {enabled && <mesh position={[0, 0, 0.017]} onPointerDown={event => press(event, part)}>
+    {enabled && <mesh position={[0, 0, 0.017]} onPointerDown={event => press(event, part)}
+      onPointerOver={() => { gl.domElement.dataset.handheldCursor = part.stick ? 'grab' : 'link' }}
+      onPointerOut={() => { delete gl.domElement.dataset.handheldCursor }}>
       <planeGeometry args={part.stick ? [0.018, 0.018] : part.shoulder ? [0.022, 0.006] : [0.008, 0.008]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>}

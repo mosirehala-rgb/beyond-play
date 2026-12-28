@@ -1,4 +1,4 @@
-# 知识小屋
+# 游戏之外 · Beyond Play
 
 游戏设计与游戏化体验知识博物馆。首次进入时按下画面中央的开关，伴随按键声从中心向外揭开黑幕，露出米白墙面和居中的桌子。点击任意位置后，镜头推近到桌前。
 
@@ -16,6 +16,10 @@ npm run dev
 ```
 
 `npm run check` 校验内容编号和关联、检查 TypeScript 并生成 `dist/`。使用 `npm run preview` 在本地通过 HTTP 预览构建产物。静态发布时将子路径回退到 `index.html`，以支持直接打开和刷新。
+
+## GitHub Pages 构建
+
+源码位于 `codex/knowledge-library-source` 分支。运行 `npm run build:pages` 生成使用 `/beyond-play/` 前缀的 `dist/`，包括六个模块入口、`404.html` 和 `.nojekyll`。该命令仅在本地构建。发布时将构建内容放到 `main` 分支根目录，保留该分支的 `README.md`。
 
 ## 第一阶段迁移
 
@@ -76,7 +80,7 @@ npm run dev
 
 ## 扭蛋机｜随机趣味知识
 
-扭蛋机是彩蛋部件，按 GDD 13.1 实现：点击扭蛋机，或用键盘打开「趣味知识」标签，镜头推近到扭蛋机，旋钮转一圈、扭蛋滚到机器前的桌面，随后在画面中心弹出手写纸条。关闭纸条后镜头回到全景，可以再次操作。纸条字体使用 [马善政毛笔楷书](https://fonts.google.com/specimen/Ma+Shan+Zheng)，本地字形子集覆盖当前题库，授权文件位于 `public/fonts/ma-shan-zheng-OFL.txt`。
+进入扭蛋机后，转动旋钮开始抽取。镜头固定，灯带随着扭蛋转速变化，出球后逐渐熄灭。打开知识纸条后，选择「再玩一次」可保留桌面的扭蛋壳继续抽取。收下纸条或离开扭蛋机时清空桌面的扭蛋壳。纸条与手账、课程和资源库共用 Noto Sans SC 字体，授权文件位于 `public/fonts/noto-sans-sc-OFL.txt`。
 
 | 位置 | 职责 |
 | --- | --- |

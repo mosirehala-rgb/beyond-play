@@ -71,7 +71,7 @@ export function CameraRig({ route, wide, gacha, stage, room, onShotChange }: {
     initialized.current = true
 
     const cam = camera as PerspectiveCamera
-    const error = Math.max(camera.position.distanceTo(goalPos), look.distanceTo(goalLook), Math.abs(lens.x - frame.fov) / 8)
+    const error = Math.max(camera.position.distanceTo(goalPos), look.distanceTo(goalLook), Math.abs(lens.x - goalLens.x) / 8)
     if (newShot) {
       startingError.current = error
       shotProgress.current = 0

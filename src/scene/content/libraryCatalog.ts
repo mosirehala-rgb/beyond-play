@@ -6,10 +6,6 @@ export const libraryTypes = {
 } as const
 export const libraryTypeOptions = Object.entries(libraryTypes).map(([value, label]) => ({ value, label }))
 export const libraryAudiences = { beginner: '零基础', advanced: '进阶', specialist: '专题' } as const
-export const libraryDomains = [...new Set(knowledgeNodes.map(({ domain }) => domain))]
-export const libraryModulesByDomain = new Map(libraryDomains.map((domain) => [domain,
-  [...new Set(knowledgeNodes.filter((node) => node.domain === domain).map(({ module }) => module))],
-]))
 
 type Audience = keyof typeof libraryAudiences
 type CatalogEntry = {
@@ -161,4 +157,33 @@ export function searchLibrary({ query, type, domain, module, audience }: Library
     ? results.find(({ resource }) => resource.type === 'knowledge' && resource.id === knowledge.exact?.id)?.resource
     : undefined
   return { results, exact }
+}
+
+// Preserve the order in which types first match the search. Sorting and
+// slicing happen within a type so an adjacent shelf never leaks into a page.
+type Match = ReturnType<typeof searchLibrary>['results'][number]
+
+export function catalogPages(results: Match[], compare: (a: PublicationResource, b: PublicationResource) => number) {
+  const groups = new Map<Resource['type'], Match[]>()
+  for (const match of results) {
+    const type = match.resource.type
+    const group = groups.get(type)
+    if (group) group.push(match)
+    else groups.set(type, [match])
+  }
+
+  const pages: { items: Match[]; firstPage: number }[] = []
+  for (const [type, group] of groups) {
+    if (type === 'book' || type === 'paper') {
+      group.sort(({ resource: a }, { resource: b }) => isPublication(a) && isPublication(b) ? compare(a, b) : 0)
+    }
+    const firstPage = pages.length + 1
+    for (let start = 0; start < group.length;) {
+      // Share the final nine between two pages instead of leaving one item alone.
+      const size = group.length - start === 9 ? 5 : 8
+      pages.push({ items: group.slice(start, start + size), firstPage })
+      start += size
+    }
+  }
+  return pages
 }

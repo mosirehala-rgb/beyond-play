@@ -1,4 +1,6 @@
 import type { CSSProperties } from 'react'
+import { useRestoreView } from '../../viewHistory'
+import { useAnchor } from './FocusLinks'
 import type { MediaRoute } from '../../route'
 import { CONTENT_SURFACES } from '../desk/layout'
 import { JOURNAL_FRAME_FILL, JOURNAL_FRAME_CLEARANCE, FRAME_FILL, LEARNING_FRAME_CLEARANCE, LEARNING_FRAME_FILL } from '../shots'
@@ -12,6 +14,8 @@ import './focus-content.css'
 import './study-screen.css'
 import './presentation/presentation.css'
 import './presentation/features.css'
+import './page-layout.css'
+import './practice.css'
 
 type ScreenRoute = keyof typeof CONTENT_SURFACES | 'lab' | 'graph' | 'journal'
 
@@ -22,11 +26,13 @@ export function hasFocusContent(route: MediaRoute | 'landing'): route is ScreenR
 export function FocusContent({ route, visible, presented = false, current = true }: {
   route: ScreenRoute; visible: boolean; presented?: boolean; current?: boolean
 }) {
-  const ratio = route === 'lab' ? 1.7 : route === 'graph' ? 1.9 : route === 'journal' ? 1.7
+  useRestoreView(visible, useAnchor())
+  const studyFrame = route === 'learning' || route === 'library'
+  const ratio = studyFrame ? CONTENT_SURFACES.learning[0] / CONTENT_SURFACES.learning[1] : route === 'lab' ? 1.7 : route === 'graph' ? 1.9 : route === 'journal' ? 1.7
     : CONTENT_SURFACES[route][0] / CONTENT_SURFACES[route][1]
-  const fill = route === 'learning' ? LEARNING_FRAME_FILL : route === 'journal' ? JOURNAL_FRAME_FILL : FRAME_FILL
+  const fill = studyFrame ? LEARNING_FRAME_FILL : route === 'journal' ? JOURNAL_FRAME_FILL : FRAME_FILL
   const width = `${fill * 100}vw`
-  const heightLimit = route === 'learning'
+  const heightLimit = studyFrame
     ? `min(${fill * ratio * 100}dvh, max(${ratio * 50}dvh, calc(${ratio * 100}dvh - ${ratio * LEARNING_FRAME_CLEARANCE}px)))`
     : `${fill * ratio * 100}dvh`
   const journalHeight = `min(${fill * 100}dvh, max(50dvh, calc(100dvh - ${JOURNAL_FRAME_CLEARANCE}px)))`

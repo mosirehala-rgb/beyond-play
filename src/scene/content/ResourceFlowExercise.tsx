@@ -1,5 +1,5 @@
+import { useViewState } from '../../viewHistory'
 import { BlockRange } from '../../ui/BlockRange'
-import { useState } from 'react'
 import { ExperimentSave } from './ExperimentSave'
 
 const initialStock = 20
@@ -17,8 +17,8 @@ function simulate(production: number, demand: number) {
 }
 
 export function ResourceFlowExercise() {
-  const [production, setProduction] = useState(8)
-  const [demand, setDemand] = useState(5)
+  const [production, setProduction] = useViewState('ResourceFlowExercise.setProduction', 8)
+  const [demand, setDemand] = useViewState('ResourceFlowExercise.setDemand', 5)
   const results = simulate(production, demand)
   const totalShortage = results.reduce((total, row) => total + row.shortage, 0)
 

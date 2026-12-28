@@ -262,19 +262,16 @@ export const paintProjection: Paint = (ctx, width, height) => {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#665c4e'
-  ctx.font = '400 30px ' + textFont
-  ctx.fillText('欢迎来到', width * 0.5, height * 0.225)
+  ctx.font = '400 36px ' + textFont
+  ctx.fillText('欢迎来到', width * 0.5, height * 0.21)
   ctx.fillStyle = '#151515'
-  ctx.font = '500 66px ' + textFont
-  ctx.fillText(SITE_NAME, width * 0.5, height * 0.45)
-  ctx.fillStyle = '#d4c7ae'
-  ctx.fillRect(width * 0.39, height * 0.572, width * 0.22, 3)
-  ctx.fillStyle = '#151515'
-  ctx.font = '400 32px ' + textFont
-  ctx.fillText('游戏设计与游戏化体验', width * 0.5, height * 0.675)
+  ctx.font = '500 84px ' + textFont
+  ctx.fillText(SITE_NAME, width * 0.5, height * 0.4)
+  ctx.font = '400 40px ' + textFont
+  ctx.fillText('游戏设计与游戏化体验', width * 0.5, height * 0.6)
   ctx.fillStyle = '#665c4e'
-  ctx.font = '400 25px ' + textFont
-  ctx.fillText('学习  ·  实践  ·  案例  ·  研究', width * 0.5, height * 0.81)
+  ctx.font = '400 32px ' + textFont
+  ctx.fillText('学习  ·  实践  ·  案例  ·  研究', width * 0.5, height * 0.74)
 }
 
 // A static pixel-art wallpaper, visible through the glass during the camera move.
@@ -323,4 +320,14 @@ export const paintMonitor: Paint = (ctx, width, height) => {
     ctx.fill()
   }
   ctx.restore()
+}
+
+export function paintContact(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const center = width / 2
+  const ink = ctx.createRadialGradient(center, center, center * 0.16, center, center, center)
+  ink.addColorStop(0, 'rgba(32, 16, 7, 0.73)')
+  ink.addColorStop(0.62, 'rgba(32, 16, 7, 0.46)')
+  ink.addColorStop(1, 'rgba(45, 30, 20, 0)')
+  ctx.fillStyle = ink
+  ctx.fillRect(0, 0, width, height)
 }

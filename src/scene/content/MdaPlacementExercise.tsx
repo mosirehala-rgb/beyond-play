@@ -66,17 +66,19 @@ export function MdaPlacementExercise() {
       <div className="reading-options">
         {groups.map((group) => <button type="button" key={group} disabled={Boolean(round)} onClick={() => start(group)}>开始 {group} 组</button>)}
       </div>
-      <div className="mda-drop-track" aria-hidden="true">
-        {round && <span className="mda-piece" style={{ animationDuration: `${round.seconds}s` }} />}
-      </div>
-      <div className="reading-options mda-columns" aria-label="选择落点" role="group">
-        {Array.from({ length: openingOrder.length }, (_, column) => {
-          const open = openColumns.includes(column)
-          return <button type="button" key={column} ref={column === 0 ? firstColumn : undefined} disabled={!round}
-            onClick={() => finish(column)} data-open={open} aria-label={`第 ${column + 1} 列${open ? '空位' : '已占用'}`}>
-            <span>第 {column + 1} 列</span><span>{open ? '空位' : '已占用'}</span>
-          </button>
-        })}
+      <div className="mda-stage">
+        <div className="mda-drop-track" aria-hidden="true">
+          {round && <span className="mda-piece" style={{ animationDuration: `${round.seconds}s` }} />}
+        </div>
+        <div className="reading-options mda-columns" aria-label="选择落点" role="group">
+          {Array.from({ length: openingOrder.length }, (_, column) => {
+            const open = openColumns.includes(column)
+            return <button type="button" key={column} ref={column === 0 ? firstColumn : undefined} disabled={!round}
+              onClick={() => finish(column)} data-open={open} aria-label={`第 ${column + 1} 列${open ? '空位' : '已占用'}`}>
+              <span>第 {column + 1} 列</span><span>{open ? '空位' : '已占用'}</span>
+            </button>
+          })}
+        </div>
       </div>
       <p role="status">{round ? `${round.group} 组已开始。请在 ${round.seconds} 秒内选择落点。`
         : last ? `${lastGroup} 组：${last.outcome}。` : '选择 A 组或 B 组开始。'}</p>

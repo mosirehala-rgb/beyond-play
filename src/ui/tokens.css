@@ -18,6 +18,7 @@
   --display: clamp(32px,3vw,48px);
   --h1: 32px;
   --h2: 24px;
+  --section-title: 20px;
   --h3: 18px;
   --body: 16px;
   --small: 13px;
@@ -67,6 +68,7 @@
   --block-grip: #756557;
   --text-font: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --shadow: 0 3px 10px #0F1A2610;
+  --article-width: 64rem;
   --gutter: var(--space-4);
 }
 

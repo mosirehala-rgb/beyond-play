@@ -58,7 +58,8 @@ export function AccessibilityExercise() {
           {settings.text && <strong aria-hidden="true">{open ? '门已开启' : '门已关闭'}</strong>}
         </div>
         <div className="reading-options" role="group" aria-label="操作机关">
-          <button ref={switchButton} type="button" onClick={operateSwitch}>切换门状态</button>
+          <button ref={switchButton} type="button" data-click-sound={settings.sound && !open ? 'custom' : undefined}
+            onClick={operateSwitch}>切换门状态</button>
           <button ref={passageButton} type="button" onClick={() =>
             setFeedback(open ? '已通过这扇门，任务完成。' : '门仍关闭，请先启动机关。')}>尝试通过</button>
         </div>

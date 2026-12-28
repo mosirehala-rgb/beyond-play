@@ -36,6 +36,7 @@ export function PowerSwitch({ lighting, onPower, onRevealed }: Props) {
       </div>
       <button
         className="power-switch__target"
+        data-click-sound="custom"
         type="button"
         aria-label="点亮工作台"
         disabled={lighting}

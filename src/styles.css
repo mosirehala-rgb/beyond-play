@@ -11,17 +11,6 @@
   --index-accent: var(--brand-tint);
   --index-focus: var(--focus);
   --index-radius: var(--radius);
-  --cursor-arrow-x: 6;
-  --cursor-arrow-y: 6;
-  --cursor-link-x: 6;
-  --cursor-link-y: 10.5;
-  --cursor-text-x: 10.5;
-  --cursor-text-y: 24;
-  --cursor-kind: arrow;
-  --cursor-default: url("/cursors/arrow.png") var(--cursor-arrow-x) var(--cursor-arrow-y), auto;
-  --cursor-pointer: url("/cursors/link.png") var(--cursor-link-x) var(--cursor-link-y), pointer;
-  --cursor-text: url("/cursors/text.png") var(--cursor-text-x) var(--cursor-text-y), text;
-  cursor: var(--cursor-default);
   color-scheme: dark;
   color: var(--ink);
   font: 1rem/1.65 var(--text-font);
@@ -38,21 +27,6 @@ body {
 
 button {
   font: inherit;
-}
-
-:where(a[href], button, summary, select, .course-opening-option, .scene[data-device-hover="true"] canvas, input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"])) {
-  --cursor-kind: link;
-  cursor: var(--cursor-pointer);
-}
-
-:where(label.site-search-trigger, input:not([type]), textarea, input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="tel"], [type="url"])) {
-  --cursor-kind: text;
-  cursor: var(--cursor-text);
-}
-
-:disabled {
-  --cursor-kind: arrow;
-  cursor: var(--cursor-default);
 }
 
 a {
@@ -309,7 +283,7 @@ h1, p {
   color: var(--ink);
   font: var(--body)/1.75 var(--text-font);
   overflow-wrap: anywhere;
-  padding: var(--space-8);
+  padding: var(--gutter);
   overflow: auto;
   box-shadow: var(--popup-shadow);
 }
@@ -360,7 +334,6 @@ h1, p {
 .gacha-slip-actions button:first-child:hover { background: var(--brand-hover); }
 .gacha-slip-actions button:first-child:active { background: var(--brand-pressed); }
 @media (max-width: 600px) {
-  .gacha-slip { padding: var(--space-6); }
   .gacha-slip h2 { font-size: var(--h3); }
   .gacha-slip-figure img { max-height: 26dvh; }
 }
@@ -407,6 +380,17 @@ h1:focus {
 }
 
 .room-header h1[data-arrived="false"] { opacity: 0; }
+
+@media (min-width: 681px) {
+  .room-header:is([data-route="learning"], [data-route="cases"], [data-route="lab"]) h1 {
+    background: var(--surface);
+    color: var(--ink);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius);
+    min-height: 44px;
+    box-shadow: var(--shadow);
+  }
+}
 .room-mark { flex: none; width: 24px; }
 .room-controls { flex: none; align-items: center; gap: var(--space-2); display: flex; }
 .room-controls :is(a, button) {
@@ -428,11 +412,16 @@ h1:focus {
 }
 
 .room-controls a { background: var(--ink); color: var(--surface); }
-.room-controls a .bp-icon { width: 16px; height: 16px; }
+.room-controls :is(a, .page-return) .bp-icon { width: 16px; height: 16px; }
 .room-controls button:is(:hover, [aria-expanded="true"]) { background: var(--steel-tint); }
 .room-controls a:hover { background: var(--brand-hover); }
-.room-controls :is(a,button):active { transform: translateY(2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .room-controls :is(a,button):active { transform: translateY(2px); }
+}
 .room-controls [aria-pressed="false"] { color: var(--muted); }
+.room-controls a:active { background: var(--brand-pressed); }
+.room-controls button:active { background: var(--brand-tint); }
+.room-controls :is(a,button):focus-visible { box-shadow: 0 0 0 4px var(--surface); }
 
 .block-switch {
   width: 36px;
@@ -470,7 +459,7 @@ h1:focus {
 }
 
 @media (width <= 680px) {
-  .room-header { padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-2); }
+  .room-header { padding-block-start: max(var(--space-2), env(safe-area-inset-top)); }
   .room-header h1 { font-size: var(--body); }
   .room-controls { gap: var(--space-1); }
   .room-controls :is(a,button) { padding-inline: var(--space-2); gap: var(--space-1); }

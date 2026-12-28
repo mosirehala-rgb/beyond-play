@@ -61,7 +61,7 @@ export function LibraryBookshelf({ items, order, onOrder }: {
         aria-pressed={order === value} onClick={() => onOrder(value)}>{shelfOrders[value]}</button>)}
     </div>
     <ul ref={list} className="shelf-grid">
-      {items.map((item) => <li key={item.id}>
+      {items.map((item) => <li key={item.id} data-resource-id={item.id}>
         <FocusLink route="library" href={`/library#${item.id}`} anchor={item.id} className="shelf-item">
           <PublicationPreview item={item} />
           <span className="shelf-item-title">{item.title}</span>
@@ -75,6 +75,17 @@ export function LibraryBookshelf({ items, order, onOrder }: {
   </section>
 }
 
+function PublicationCitation({ item }: { item: PublicationResource }) {
+  const { citation, originalTitle } = item
+  const start = citation.toLowerCase().indexOf(originalTitle.toLowerCase())
+  // Some editions have different punctuation or a section number in the citation.
+  const title = start >= 0 ? citation.slice(start, start + originalTitle.length)
+    : citation.match(/(?:\(\d{4}\)\. |^OpenStax\. )(.+?)(?:\. |\?|\.$)/)?.[1]
+  if (!title) return citation
+  const index = start >= 0 ? start : citation.indexOf(title)
+  return <>{citation.slice(0, index)}<mark className="lesson-keyword">{title}</mark>{citation.slice(index + title.length)}</>
+}
+
 export function LibraryPublicationDetail({ item, heading }: { item: PublicationResource; heading: Ref<HTMLHeadingElement> }) {
   const cover = item.type === 'book' ? bookCovers[item.id] : undefined
   return <article className="reading-view reading-article library-publication">
@@ -83,7 +94,7 @@ export function LibraryPublicationDetail({ item, heading }: { item: PublicationR
       <div className="shelf-publication-info">
         <p className="focus-eyebrow">{[item.chapter ? '章节' : libraryTypes[item.type], item.year].filter(Boolean).join(' · ')}</p>
         <h2 ref={heading} tabIndex={-1}>{item.title}</h2>
-        <p className="shelf-citation">{item.citation}</p>
+        <p className="shelf-citation"><PublicationCitation item={item} /></p>
         <div className="shelf-reading-links">
           {item.pdf && <a className="focus-action" href={item.pdf} target="_blank" rel="noreferrer">打开 PDF <span aria-hidden="true">↗</span></a>}
           {item.url && <a href={item.url} target="_blank" rel="noreferrer">查看出版或馆藏页面 <span aria-hidden="true">↗</span></a>}

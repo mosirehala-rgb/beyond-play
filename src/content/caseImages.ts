@@ -2,6 +2,8 @@ import files from '../generated/game-shots.json'
 
 export type CaseImageData = {
   src: string
+  width: number
+  height: number
   game: string
   alt: string
   source: string

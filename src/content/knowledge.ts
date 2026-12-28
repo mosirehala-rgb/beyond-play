@@ -83,7 +83,10 @@ export const lessons = lessonEntries
     .filter((node) => node.courseIds.includes(lesson.id)).map((node) => node.id)])] }))
   .sort((a, b) => a.id.localeCompare(b.id))
 export const sources = Object.assign({}, ...batches.map((batch) => batch.sources)) as ContentBatch['sources']
-export const knowledgeModules = [...new Set(knowledgeNodes.map((node) => node.module))]
+export const knowledgeDomains = [...new Set(knowledgeNodes.map(({ domain }) => domain))]
+export const modulesByDomain = new Map(knowledgeDomains.map((domain) => [domain,
+  [...new Set(knowledgeNodes.filter((node) => node.domain === domain).map(({ module }) => module))],
+]))
 const nodesById = new Map<string, KnowledgeNode>(knowledgeNodes.map((node) => [node.id, node]))
 const lessonsById = new Map<string, Lesson>(lessons.map((lesson) => [lesson.id, lesson]))
 

@@ -1,4 +1,4 @@
-import { sources, type ContentBlock, type KnowledgeId, type LessonId } from '../../content/knowledge'
+import { knowledgeNodes, sources, type ContentBlock, type KnowledgeId, type LessonId } from '../../content/knowledge'
 import frameworkFigures from '../../content/figures/frameworks.json'
 import { sitePath } from '../../site'
 import { KnowledgeLink, LessonLink } from './FocusLinks'
@@ -8,6 +8,26 @@ type FigureLink = { label: string; href: string }
 const figures: Record<keyof typeof frameworkFigures, {
   width: number; height: number; alt: string; caption: string; source?: FigureLink; license?: FigureLink
 }> = frameworkFigures
+
+// Prefer authored emphasis. In unmarked prose, identify one concept from the site's glossary.
+const concepts = new Set(knowledgeNodes.flatMap(node => [node.title, ...node.keywords]))
+const conceptPattern = new RegExp([...concepts]
+  .filter(term => /^[\u3400-\u9fff]{3,16}$/.test(term))
+  .sort((a, b) => b.length - a.length)
+  .join('|'), 'g')
+
+function emphasize(value: string, focus?: string) {
+  if (value.includes('==') || value.includes('**')) return value
+  if (focus && value.includes(focus)) return value.replace(focus, '==' + focus + '==')
+  if (value.length < 16) return value
+  const definition = value.match(/(?:^|[。！？])([^，。？！；：、【】\[\]]{4,18})：/)?.[1]
+  const term = definition ?? value.match(conceptPattern)?.sort((a, b) => b.length - a.length)[0]
+  return term ? value.replace(term, '==' + term + '==') : value
+}
+
+export function ReadingText({ value, focus }: { value: string; focus?: string }) {
+  return <RichText value={emphasize(value, focus)} />
+}
 
 export function RichText({ value }: { value: string }) {
   return value.split(/(\*\*[^*]+\*\*|==[^=]+==|\[\[(?:KN\d+|C\d+-L\d+)\]\])/).map((part, index) => {
@@ -21,7 +41,7 @@ export function RichText({ value }: { value: string }) {
 export function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
   return blocks.map((block, index) => {
     switch (block.kind) {
-      case 'paragraph': return <p key={index}><RichText value={block.text} /></p>
+      case 'paragraph': return <p className="reading-paragraph" key={index}><ReadingText value={block.text} /></p>
       case 'subheading': return <h4 key={index}><RichText value={block.text} /></h4>
       case 'formula': return <pre className="content-formula" key={index}><code>{block.text}</code></pre>
       case 'figure': {
@@ -29,7 +49,8 @@ export function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
         const src = sitePath(`learning-figures/${block.figure}.png`)
         return <figure key={index} className="reading-figure">
           <a className="reading-figure-image" href={src} target="_blank" rel="noreferrer" aria-label={`查看大图，${alt}`}>
-            <img src={src} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
+            <img src={src} width={width} height={height} alt={alt}
+              style={{ containIntrinsicSize: width + "px " + height + "px" }} loading="lazy" decoding="async" />
           </a>
           <figcaption>
             <p>{caption}</p>
@@ -42,7 +63,7 @@ export function ContentBlocks({ blocks }: { blocks: ContentBlock[] }) {
       }
       case 'list': {
         const List = block.ordered ? 'ol' : 'ul'
-        return <List key={index}>{block.items.map((item, itemIndex) => <li key={itemIndex}><RichText value={item} /></li>)}</List>
+        return <List key={index}>{block.items.map((item, itemIndex) => <li key={itemIndex}><ReadingText value={item} /></li>)}</List>
       }
       case 'table': return (
         <div className="content-table" key={index}>

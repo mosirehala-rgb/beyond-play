@@ -53,7 +53,8 @@ export function AudiovisualExercise() {
           onChange={(event) => setSound(event.currentTarget.checked)} />保存提示音</label>
       </div>
       <div className="reading-options course-compare-actions">
-        <button type="button" disabled={!readyToSave} onClick={save}>确认保存</button>
+        <button type="button" disabled={!readyToSave} data-click-sound={sound ? 'custom' : undefined}
+          onClick={save}>确认保存</button>
         <button type="button" disabled={selected === null} onClick={() => {
           setSavedSetup(null)
           setSelected(null)

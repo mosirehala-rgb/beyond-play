@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { BufferGeometry, ExtrudeGeometry, Float32BufferAttribute, MathUtils, Path, Shape, Vector2, Vector3, type Group, type MeshPhysicalMaterial } from 'three'
 import { GLASS_THICKNESS, GLOBE_CENTER_Y, GLOBE_HEIGHT_RADIUS, GLOBE_RADIUS } from '../../gacha/capsuleMotion'
 import { drawSeconds, gachaTiming, type GachaDraw, type PlayCapsuleSound } from '../../gacha/timeline'
+import { LightStrip } from './LightStrip'
 import { CapsulePrize } from './CapsulePrize'
 import { CapsulesInGlobe } from './CapsulesInGlobe'
 import { U, type Point3 } from './layout'
@@ -178,6 +179,7 @@ export function CapsuleMachine({ draw, playCapsule, focused, lifted, reduced }: 
   draw: GachaDraw | null; playCapsule: PlayCapsuleSound; focused: boolean; lifted: boolean; reduced: boolean
 }) {
   const knob = useRef<Group>(null)
+  const animation = reduced || draw?.reduced ? null : draw
   const gl = useThree((state) => state.gl)
   const invalidate = useThree((state) => state.invalidate)
   const speckle = usePaintedTexture(paintFineRelief, 384, 256, false)
@@ -199,9 +201,9 @@ export function CapsuleMachine({ draw, playCapsule, focused, lifted, reduced }: 
 
   useFrame(() => {
     if (!knob.current) return
-    const elapsed = draw && !draw.reduced && !reduced ? drawSeconds(draw) : 0
-    const turn = MathUtils.clamp((elapsed - gachaTiming.windup) / (gachaTiming.release - gachaTiming.windup), 0, 1)
-    const windup = elapsed < gachaTiming.release ? Math.sin(Math.PI * Math.min(1, elapsed / (2 * gachaTiming.windup))) : 0
+    const elapsed = animation ? drawSeconds(animation) : 0
+    const turn = MathUtils.clamp((elapsed - gachaTiming.windup) / (gachaTiming.turnEnd - gachaTiming.windup), 0, 1)
+    const windup = elapsed < gachaTiming.turnEnd ? Math.sin(Math.PI * Math.min(1, elapsed / (2 * gachaTiming.windup))) : 0
     const steps = turn * 6
     const step = Math.floor(steps)
     const angle = 0.18 * windup - (step + MathUtils.smoothstep(steps - step, 0, 0.82)) * Math.PI / 3
@@ -209,7 +211,7 @@ export function CapsuleMachine({ draw, playCapsule, focused, lifted, reduced }: 
       knob.current.rotation.z = angle
       gl.shadowMap.needsUpdate = true
     }
-    if (elapsed > 0 && elapsed < gachaTiming.release) invalidate()
+    if (elapsed > 0 && elapsed < gachaTiming.turnEnd) invalidate()
   })
 
   return (
@@ -247,6 +249,9 @@ export function CapsuleMachine({ draw, playCapsule, focused, lifted, reduced }: 
           <torusGeometry args={[0.0302, 0.00086, 8, 64]} />
           <meshStandardMaterial {...brass} />
         </mesh>
+        <group position-z={0.0076}>
+          <LightStrip draw={animation} radius={0.0306} width={0.00195} count={18} delay={0} />
+        </group>
         <group ref={knob} position={[0, 0, 0.007]}>
           <TurnedPart profile={wheelProfile} rotation={wheelFace} {...brass} />
           <RepeatedParts items={wheelKnurling} shape={<boxGeometry args={[0.0011, 0.003, 0.0042]} />} {...brass} />
@@ -267,6 +272,12 @@ export function CapsuleMachine({ draw, playCapsule, focused, lifted, reduced }: 
           <meshStandardMaterial {...brass} />
         </mesh>
       ))}
+      <group rotation-x={Math.PI / 2} position-y={0.201}>
+        <LightStrip draw={animation} radius={0.113} width={0.003} count={36} delay={gachaTiming.roll} />
+      </group>
+      <group rotation-x={Math.PI / 2} position-y={0.4625}>
+        <LightStrip draw={animation} radius={0.103} width={0.003} count={32} delay={gachaTiming.roll + 0.12} />
+      </group>
       <CapsulesInGlobe lifted={lifted} draw={draw} reduced={reduced} play={playCapsule} />
       <mesh renderOrder={2}>
         <latheGeometry args={[focused ? glassProfile : globe, 96]} />
@@ -284,7 +295,7 @@ export function CapsuleMachine({ draw, playCapsule, focused, lifted, reduced }: 
         <sphereGeometry args={[0.019, 48, 28]} />
         <meshPhysicalMaterial color={enamelRed} roughness={0.3} {...enamel} />
       </mesh>
-      <CapsulePrize draw={draw} />
+      {focused && <CapsulePrize draw={draw} reduced={reduced} play={playCapsule} />}
     </group>
   )
 }

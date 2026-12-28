@@ -11,12 +11,13 @@ export function CaseImage({ image, decorative = false }: {
 }) {
   if (!image) return null
   return <img className="case-image" src={sitePath(image.src)} alt={decorative ? '' : image.alt}
+    width={image.width} height={image.height} style={{ containIntrinsicSize: image.width + "px " + image.height + "px" }}
     loading="lazy" decoding="async" />
 }
 
-export function CasePhoto({ image }: { image?: CaseImageData }) {
+export function CasePhoto({ image, cover }: { image?: CaseImageData; cover?: boolean }) {
   if (!image) return null
-  return <figure className="case-photo">
+  return <figure className="case-photo" data-cover={cover || undefined}>
     <a href={image.url} target="_blank" rel="noreferrer"
       aria-label={`在新窗口打开${image.game}的${image.url === image.source ? '出处' : '图片来源'}`}>
       <CaseImage image={image} />
@@ -29,8 +30,8 @@ export function CasePhoto({ image }: { image?: CaseImageData }) {
   </figure>
 }
 
-export function CaseBlocks({ blocks, study, analysis = false }: {
-  blocks: ContentBlock[]; study?: Study; analysis?: boolean
+export function CaseBlocks({ blocks, study, analysis = false, separateCover = false }: {
+  blocks: ContentBlock[]; study?: Study; analysis?: boolean; separateCover?: boolean
 }) {
   const galleries = new Map<number, CaseImageData[]>()
   const byBlock = blocks.map(block => imagesForBlock(block) ?? (block === study?.illustrationBlock ? study.images : undefined)
@@ -49,6 +50,13 @@ export function CaseBlocks({ blocks, study, analysis = false }: {
     const missing = subjectImages.filter(image => !shown.has(image.src))
     if (missing.length) galleries.set(0, [...missing, ...galleries.get(0) ?? []])
   }
+  if (separateCover) {
+    for (const [index, images] of galleries) {
+      const remaining = images.filter(image => image.src !== subjectImages[0]?.src)
+      if (remaining.length) galleries.set(index, remaining)
+      else galleries.delete(index)
+    }
+  }
   if (!galleries.size) return <ContentBlocks blocks={blocks} />
   const offsets = [...galleries.keys()].sort((a, b) => a - b)
   return <>
@@ -58,7 +66,9 @@ export function CaseBlocks({ blocks, study, analysis = false }: {
       const photos = galleries.get(offset) ?? []
       const lead = segment[0]?.kind === 'subheading' ? 2 : 1
       const paired = !analysis && photos.length === 1 && segment[lead - 1]?.kind === 'paragraph'
-      const gallery = <div className="case-gallery">{photos.map(image => <CasePhoto key={image.src} image={image} />)}</div>
+      const gallery = <div className="case-gallery">{photos.map((image, photoIndex) => (
+        <CasePhoto key={image.src} image={image} cover={analysis && !separateCover && index === 0 && photoIndex === 0} />
+      ))}</div>
       return <div className="case-story" key={offset}>
         {paired ? <div className="case-story-pair">{gallery}
           <div className="case-story-description"><ContentBlocks blocks={segment.slice(0, lead)} /></div>

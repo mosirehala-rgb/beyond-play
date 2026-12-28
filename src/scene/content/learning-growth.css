@@ -6,8 +6,8 @@
   color: var(--ink);
 }
 .journal-growth-heading { display: flex; align-items: center; gap: var(--space-4); }
-.journal-reading .journal-growth h3 { margin: 0; font-size: 1.3em; line-height: 1.15; }
-.journal-growth p { font-size: 0.8em; color: var(--muted); }
+.journal-reading .journal-growth h3 { margin: 0; font-size: var(--section-title); line-height: 1.15; }
+.journal-growth p { font-size: var(--small); color: var(--muted); }
 .journal-growth-seal, .journal-award-seal, .growth-feedback-seal {
   display: grid;
   flex: 0 0 auto;
@@ -20,20 +20,20 @@
   line-height: 1;
 }
 .journal-growth-seal { background: var(--brand-tint); color: var(--brand); }
-.journal-growth progress, .journal-achievement-progress progress {
+:is(.journal-growth, .journal-achievement-progress) progress {
   display: block;
   inline-size: 100%;
   height: 0.45rem;
   border: 0;
   border-radius: 1rem;
-  accent-color: #648847;
+  accent-color: var(--brand);
   overflow: hidden;
 }
 .journal-growth progress { margin: var(--space-4) 0 var(--space-2); }
-.journal-growth progress::-webkit-progress-bar, .journal-achievement-progress progress::-webkit-progress-bar { background: var(--steel-tint); }
-.journal-growth progress::-webkit-progress-value, .journal-achievement-progress progress::-webkit-progress-value { background: var(--brand); }
-.journal-growth progress::-moz-progress-bar, .journal-achievement-progress progress::-moz-progress-bar { background: var(--brand); }
-.journal-achievement-progress { display: grid; gap: var(--space-2); margin: 0 0 var(--space-6); color: #4f523f; font-size: 0.88em; }
+:is(.journal-growth, .journal-achievement-progress) progress::-webkit-progress-bar { background: var(--steel-tint); }
+:is(.journal-growth, .journal-achievement-progress) progress::-webkit-progress-value { background: var(--brand); }
+:is(.journal-growth, .journal-achievement-progress) progress::-moz-progress-bar { background: var(--brand); }
+.journal-achievement-progress { display: grid; gap: var(--space-2); margin: 0 0 var(--space-6); color: var(--muted); font-size: var(--small); }
 .journal-reading .journal-achievements {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -44,8 +44,8 @@
   margin: 0;
 }
 .journal-award {
-  --seal-fill: #d4e3b2;
-  --seal-ink: #425c31;
+  --seal-fill: var(--brand-tint);
+  --seal-ink: var(--brand-pressed);
   display: flex;
   align-items: start;
   min-width: 0;
@@ -57,25 +57,23 @@
 .journal-award[data-tone="gold"] { --seal-fill: #f1ddb0; --seal-ink: #705729; }
 .journal-award[data-tone="blue"] { --seal-fill: #cedde6; --seal-ink: #3b5b70; }
 .journal-award[data-tone="rose"] { --seal-fill: #ead2da; --seal-ink: #753f56; }
-.journal-award[data-earned="true"] { background: var(--success-tint); }
+.journal-award[data-earned="true"] { background: var(--completed-paper); }
 .journal-award[data-earned="false"] { background: var(--paper); }
 .journal-award-seal { width: 2.48rem; background: var(--seal-fill); color: var(--seal-ink); }
 .journal-award[data-earned="false"] .journal-award-seal { background: var(--steel-tint); color: var(--muted); }
 .journal-award-text { min-width: 0; overflow-wrap: anywhere; }
-.journal-reading .journal-award h3 { margin: 0; font-size: 1.06em; line-height: 1.35; }
-.journal-award p { font-size: 0.82em; line-height: 1.45; }
-.journal-award .journal-award-state { margin-top: var(--space-1); color: var(--muted); font-size: 0.8em; }
+.journal-reading .journal-award h3 { margin: 0; font-size: var(--h3); line-height: 1.35; }
+.journal-award p { margin-top: var(--space-1); font-size: var(--small); line-height: 1.55; }
+.journal-award .journal-award-state { margin-top: var(--space-1); color: var(--muted); font-size: var(--small); }
 .journal-award[data-earned="true"] .journal-award-state { color: var(--seal-ink); }
 .journal-growth-rules ul { margin: var(--space-2) 0; padding-inline-start: var(--space-6); }
 .growth-live { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .growth-feedback {
-  position: fixed;
-  z-index: 12;
-  inset: auto var(--gutter) var(--gutter) auto;
+  pointer-events: auto;
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  width: min(23rem, calc(100vw - 2 * var(--gutter)));
+  width: 100%;
   padding: var(--space-4);
   border-radius: var(--popup-radius);
   box-shadow: var(--popup-shadow);
@@ -98,12 +96,12 @@
   min-height: 2rem;
   padding: 0;
   border: 0;
-  border-radius: 0.35rem;
-  background: transparent;
+  border-radius: var(--radius);
+  background: var(--steel-tint);
   color: inherit;
   font-size: 1.25em;
 }
-.growth-feedback button:hover { background: #64533a16; }
+.growth-feedback button:hover { background: var(--brand-tint); }
 
 @container journal (min-width: 49rem) {
   .journal-reading .journal-achievements { grid-template-columns: repeat(2, minmax(0, 1fr)); }

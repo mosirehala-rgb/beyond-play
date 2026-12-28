@@ -9,11 +9,15 @@ export function GachaControls({ button, ready, draw, fallback, onTurn }: {
     if (ready && !draw) button.current?.focus({ preventScroll: true })
   }, [button, ready, draw])
 
-  const capsuleStyle = draw ? { '--capsule-tone': draw.color, '--draw-duration': gachaTiming.reveal + 's' } as CSSProperties : undefined
+  const capsuleStyle = draw ? {
+    '--capsule-tone': draw.color,
+    '--draw-duration': (gachaTiming.reveal - gachaTiming.release) + 's',
+    '--mix-delay': gachaTiming.release + 's',
+  } as CSSProperties : undefined
 
   return <>
     <button ref={button} type="button" className="gacha-knob" aria-label="转动扭蛋机旋钮" hidden={!ready || !!draw}
-      onClick={onTurn} />
+      data-click-sound="custom" onClick={onTurn} />
     <span className="gacha-announcement" role="status">{ready && draw ? '扭蛋抽取中，纸条将自动打开。' : ''}</span>
     {fallback && ready && draw && !draw.reduced && <div className="gacha-fallback-capsule" style={capsuleStyle} aria-hidden="true">
       <span /><span />

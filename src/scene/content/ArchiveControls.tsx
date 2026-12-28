@@ -1,3 +1,4 @@
+import { Icon } from '../../ui/Icon'
 import { useState } from 'react'
 import { notify } from '../../ui/Feedback'
 import { useReducedMotion } from '../../useReducedMotion'
@@ -10,7 +11,7 @@ export function graphHref(id: KnowledgeId) {
 }
 
 export function JournalLink({ section, children }: { section: 'progress' | 'favorites' | 'practice'; children: string }) {
-  return <FocusLink route="journal" href={`/journal#${section}`} anchor={section}>{children}</FocusLink>
+  return <FocusLink route="journal" href={`/journal#${section}`} anchor={section}><span className="journal-link-icon"><Icon name="journal" /></span>{children}</FocusLink>
 }
 
 export function StatusBadge({ label }: { label: string }) {

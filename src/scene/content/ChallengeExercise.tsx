@@ -1,5 +1,5 @@
+import { useViewState } from '../../viewHistory'
 import { BlockRange } from '../../ui/BlockRange'
-import { useState } from 'react'
 import { ExperimentSave } from './ExperimentSave'
 
 const takeoffOffsets = [0, 0.12, 0.26, 0.4, 0.56]
@@ -21,10 +21,10 @@ function simulate(speed: number, gap: number): Trial {
 }
 
 export function ChallengeExercise() {
-  const [speed, setSpeed] = useState(4)
-  const [gap, setGap] = useState(2.5)
-  const [trials, setTrials] = useState<Partial<Record<Group, Trial>>>({})
-  const [lastGroup, setLastGroup] = useState<Group | null>(null)
+  const [speed, setSpeed] = useViewState('ChallengeExercise.setSpeed', 4)
+  const [gap, setGap] = useViewState('ChallengeExercise.setGap', 2.5)
+  const [trials, setTrials] = useViewState<Partial<Record<Group, Trial>>>('ChallengeExercise.setTrials', {})
+  const [lastGroup, setLastGroup] = useViewState<Group | null>('ChallengeExercise.setLastGroup', null)
   const last = lastGroup ? trials[lastGroup] : undefined
 
   function run(group: Group) {

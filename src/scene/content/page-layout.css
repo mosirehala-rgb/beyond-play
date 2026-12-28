@@ -1,0 +1,72 @@
+/* Inset the page once, at its surface. Shared navigation and content read
+   the same values even when the lesson body scrolls independently. */
+.focus-surface > * {
+  --page-gutter: var(--space-8);
+  --page-block: var(--space-6);
+  --page-inline: var(--page-gutter);
+  --page-padding: var(--page-block) var(--page-inline);
+}
+
+@container (width >= 72rem) {
+  .focus-surface > * { --page-gutter: var(--space-12); }
+}
+@container (width < 42rem) {
+  .focus-surface > * {
+    --page-gutter: var(--space-4);
+    --page-block: var(--space-4);
+  }
+}
+
+/* Cap the whole reading column, including controls, not individual paragraphs. */
+.course-browser:has(.course-reading, .course-locked),
+.library-browser:has(> .reading-article) {
+  --page-inline: max(var(--page-gutter), (100% - var(--article-width)) / 2);
+}
+
+/* The fixed strip under sticky headers also paints the native scrollbar gutters. */
+.focus-surface.study-screen:is(.focus-surface--lab, .focus-surface--library, .focus-surface--graph) {
+  --header-height: calc(36px + 2 * var(--space-2));
+  background-image: linear-gradient(var(--surface) var(--header-height), transparent var(--header-height));
+}
+.study-screen-header {
+  min-height: var(--header-height, auto);
+  padding: var(--space-2) var(--page-inline);
+}
+.focus-surface :is(.presentation-reading, #lesson-reading, #lesson-practice) > summary {
+  font-size: var(--h3);
+  font-weight: 700;
+}
+.reading-view, .course-map, .library-search, .case-browser {
+  padding: var(--page-padding);
+}
+
+/* Mirror the scroll track so the header and the course share both edges. */
+.course-browser-bar {
+  background: var(--surface);
+  overflow: hidden;
+}
+.course-browser > :is(.course-browser-bar, .course-browser-body) {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* A status and its adjacent action belong to one control row. */
+.archive-actions {
+  align-items: stretch;
+  font-size: var(--body);
+  line-height: 1.5;
+}
+.archive-actions > :is(.learning-status, button) {
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  min-height: 2.625rem;
+  padding: var(--space-2) var(--space-4);
+}
+.archive-actions > .learning-status {
+  align-self: stretch;
+  align-items: center;
+  color: var(--muted);
+}
+@container (width < 40rem) {
+  .archive-actions > :is(.learning-status, button) { padding-inline: var(--space-2); }
+}

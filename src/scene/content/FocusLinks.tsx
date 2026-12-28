@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { getKnowledge, getLesson, knowledgeHref, lessonHref, type KnowledgeId, type LessonId } from '../../content/knowledge'
 import { goTo, type MediaRoute } from '../../route'
@@ -26,16 +27,21 @@ export function useContentHeading(visible: boolean, key: string) {
   return heading
 }
 
-export function FocusLink({ route, href, anchor, className, current, ariaLabel, tabIndex, onNavigate, children }: {
+export function FocusLink({ route, href, anchor, className, current, ariaLabel, tabIndex, onNavigate, transition, children }: {
   route: MediaRoute; href: string; anchor?: string; className?: string; current?: boolean;
-  ariaLabel?: string; tabIndex?: number; onNavigate?: () => void; children: ReactNode
+  ariaLabel?: string; tabIndex?: number; onNavigate?: () => void; transition?: boolean; children: ReactNode
 }) {
   return (
     <a href={href.startsWith(SITE_BASE) ? href : sitePath(href)} className={className} tabIndex={tabIndex} aria-label={ariaLabel} aria-current={current ? 'page' : undefined} onClick={(event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       event.preventDefault()
       onNavigate?.()
-      goTo(route, anchor)
+      const navigate = () => goTo(route, anchor)
+      if (transition && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(() => flushSync(navigate))
+      } else {
+        navigate()
+      }
     }}>{children}</a>
   )
 }

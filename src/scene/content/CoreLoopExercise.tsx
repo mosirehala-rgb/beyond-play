@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useViewState } from '../../viewHistory'
 import { ExperimentSave } from './ExperimentSave'
 
 const loopSteps = ['购买种子', '种植', '收获', '出售']
 const shuffledSteps = [2, 0, 3, 1]
 
 export function CoreLoopExercise() {
-  const [order, setOrder] = useState<number[]>([])
+  const [order, setOrder] = useViewState<number[]>('CoreLoopExercise.setOrder', [])
   const complete = order.length === loopSteps.length
   const correct = order.every((step, index) => step === index)
   return (

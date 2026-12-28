@@ -85,8 +85,8 @@ const handheldShot = (origin: Point3): Frame => ({
 
 export const SHOTS: Record<Route, Shot> = {
   landing: {
-    position: [0.03, 3.7, 6.1], target: [0, 2.585, -0.2], fov: 30.8, fit: 5.99,
-    phone: { position: [0.03, 3.6, 6.4], target: [0, 2.4, -0.14], fov: 33, fit: 5.67 },
+    position: [0.03, 5.1, 5], target: [0, 2.21, -0.2], fov: 28.5, fit: 5.3,
+    phone: { position: [0.03, 5.1, 5], target: [0, 2.21, -0.14], fov: 33, fit: 5.4 },
   },
   learning: {
     ...front(PLACEMENT.learning, [0, 0.342, -0.0125], [...CONTENT_SURFACES.learning, 0], face, 24),

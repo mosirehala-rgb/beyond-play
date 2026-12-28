@@ -13,5 +13,6 @@ await Promise.all(routes.map(async route => {
   await mkdir(directory, { recursive: true })
   await copyFile(home, new URL('index.html', directory))
 }))
+await copyFile(home, new URL('404.html', output))
 await copyFile(new URL('../LICENSE', import.meta.url), new URL('LICENSE.txt', output))
 await writeFile(new URL('.nojekyll', output), '')

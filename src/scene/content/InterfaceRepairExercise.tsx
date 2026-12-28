@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom'
+import { useDisclosure } from '../../ui/disclosure'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { FavoriteIcon } from './ArchiveControls'
 import { ExperimentSave } from './ExperimentSave'
@@ -41,13 +43,19 @@ export function InterfaceRepairExercise() {
     }, 380)
   }
 
+  const disclose = useDisclosure()
+  const preview = useRef<HTMLElement>(null)
+  function toggleDetails() {
+    if (preview.current) disclose(preview.current, !details, () => flushSync(() => setDetails(!details)))
+  }
+
   function tryKey(event: KeyboardEvent<HTMLElement>) {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
     const key = event.key.toUpperCase()
     if (key !== 'E' && key !== detailKey) return
     event.preventDefault()
     if (key === 'E' && (!saved || fixed.undo)) changeSaved(!saved)
-    if (key === detailKey) setDetails((current) => !current)
+    if (key === detailKey) toggleDetails()
   }
 
   function reset() {
@@ -78,7 +86,7 @@ export function InterfaceRepairExercise() {
           </select>
         </label>
       </div>
-      <section className="course-interface-preview" aria-label="收藏界面预览" tabIndex={0} onKeyDown={tryKey}>
+      <section ref={preview} className="course-interface-preview" aria-label="收藏界面预览" tabIndex={0} onKeyDown={tryKey}>
         <h4>正反馈循环</h4>
         <p>快捷键 E {fixed.undo ? '切换收藏状态' : '收藏'} · {detailKey} 打开或关闭详情</p>
         <div className="reading-options">
@@ -88,7 +96,7 @@ export function InterfaceRepairExercise() {
           </button>
           {fixed.label && <span>{saved ? '已收藏' : '收藏知识'}</span>}
           <button type="button" aria-expanded={details} aria-keyshortcuts={detailKey}
-            onClick={() => setDetails((current) => !current)}>{details ? '关闭详情' : '打开详情'}</button>
+            data-click-sound="custom" onClick={toggleDetails}>{details ? '关闭详情' : '打开详情'}</button>
           {fixed.retry && request?.phase === 'failure' && <button type="button"
             onClick={() => changeSaved(request.intendedSaved)}>重试上次操作</button>}
         </div>

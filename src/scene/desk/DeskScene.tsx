@@ -17,7 +17,7 @@ import { Block } from './Parts'
 import { Projection } from './Projection'
 import { Projector } from './Projector'
 import { RoomLight, DeskLamp } from './RoomLight'
-import { paintTimber, paintWoodRelief, usePaintedTexture } from './textures'
+import { paintContact, paintTimber, paintWoodRelief, usePaintedTexture } from './textures'
 import { WoodTop } from './WoodTop'
 
 const legs: [number, number][] = [[-1.14, 0.43], [1.14, 0.43], [-1.14, -0.43], [1.14, -0.43]]
@@ -87,16 +87,6 @@ const contacts: { name: keyof typeof PLACEMENT; size: [number, number]; offset?:
   { name: 'lab', size: [0.7, 0.48] },
   { name: 'journal', size: [0.26, 0.32] },
 ]
-
-function paintContact(ctx: CanvasRenderingContext2D, width: number, height: number) {
-  const center = width / 2
-  const ink = ctx.createRadialGradient(center, center, center * 0.16, center, center, center)
-  ink.addColorStop(0, 'rgba(32, 16, 7, 0.73)')
-  ink.addColorStop(0.62, 'rgba(32, 16, 7, 0.46)')
-  ink.addColorStop(1, 'rgba(45, 30, 20, 0)')
-  ctx.fillStyle = ink
-  ctx.fillRect(0, 0, width, height)
-}
 
 function paintFootprint(ctx: CanvasRenderingContext2D, width: number, height: number) {
   // 一层宽而淡的遮蔽，加一层靠近底边的窄阴影。
@@ -223,6 +213,7 @@ export function DeskScene({ wide, focus, interactive, hovered, onHover, capsuleD
   const reduced = useReducedMotion()
   const positions = isNarrowDesk(size.width, size.height) ? narrowPlacement : PLACEMENT
   const tabletop = useRef<Group>(null)
+  const desk = useRef<Group>(null)
   const holdRoom = (until: number) => stage.current.from === 'landing' && stage.current.progress < until
   const showTable = !focus || focus === 'lab' || focus === 'gacha'
   useSceneFade(tabletop, showTable, () => showTable || holdRoom(0.35), reduced)
@@ -233,6 +224,18 @@ export function DeskScene({ wide, focus, interactive, hovered, onHover, capsuleD
     renderer.shadowMap.needsUpdate = true
     invalidate()
   }, [renderer, wide, positions, focus, invalidate])
+
+  // Reframe only the bare desk during the existing camera transition.
+  // Device anchors, contact shadows and the overview keep their world positions.
+  useFrame(({ gl }) => {
+    if (!desk.current) return
+    const { from, progress } = stage.current
+    const amount = focus === 'gacha' ? progress : from === 'gacha' ? 1 - progress : 0
+    const x = PLACEMENT.gacha[0] * MathUtils.smoothstep(amount, 0.54, 0.98)
+    if (desk.current.position.x === x) return
+    desk.current.position.x = x
+    gl.shadowMap.needsUpdate = true
+  }, -0.5)
 
   const devices = {
     gacha: <CapsuleMachine draw={capsuleDraw} playCapsule={playCapsule} focused={focus === 'gacha'}
@@ -251,7 +254,7 @@ export function DeskScene({ wide, focus, interactive, hovered, onHover, capsuleD
       <DeskLamp stage={stage} focused={!!focus} reduced={reduced} />
       <Floor opacity={wide ? 0.49 : !focus ? 0.22 : 0} />
       <group ref={tabletop}>
-        <Desk />
+        <group ref={desk}><Desk /></group>
         <ContactShadows positions={positions} focus={showTable ? focus : null} />
       </group>
       <Projection wide={wide} focus={focus} stage={stage} />

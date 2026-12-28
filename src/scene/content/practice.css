@@ -1,0 +1,233 @@
+/* The same practice can open in a lesson or at the lab bench. Keep quiz
+   fieldsets outside this scope so they retain their compact question layout. */
+:is(#lesson-practice, .lab-detail) .reading-question {
+  min-inline-size: 0;
+  margin: 0 0 var(--space-6);
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  background: var(--surface);
+}
+:is(#lesson-practice, .lab-detail) .reading-question > legend {
+  float: inline-start;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 var(--space-2);
+  font-size: var(--h3);
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+:is(#lesson-practice, .lab-detail) .reading-question > legend + * {
+  clear: both;
+  margin-block-start: 0;
+}
+:is(#lesson-practice, .lab-detail) .reading-question > :not(legend) + * {
+  margin-block: var(--space-4) 0;
+}
+:is(#lesson-practice, .lab-detail) .reading-question > p + p {
+  margin-block-start: var(--space-2);
+}
+:is(#lesson-practice, .lab-detail) .reading-question > p {
+  line-height: 1.75;
+  letter-spacing: .025em;
+  min-height: 0;
+}
+:is(#lesson-practice, .lab-detail) .reading-question > p:empty { margin: 0; }
+:is(#lesson-practice, .lab-detail) .reading-question > p[role="status"] {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+:is(#lesson-practice, .lab-detail) section > h3:first-child { margin-block-start: 0; }
+:is(#lesson-practice, .lab-detail) section > p + .reading-question { margin-block-start: var(--space-4); }
+:is(#lesson-practice, .lab-detail) .reading-question [role="group"] > h4 { margin-block: 0 var(--space-2); }
+:is(#lesson-practice, .lab-detail) .reading-question .reading-question,
+:is(#lesson-practice, .lab-detail) :is(.course-interface-preview, .course-door-preview, .course-report-evidence) {
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+:is(#lesson-practice, .lab-detail) .course-report-fields { gap: var(--space-4); }
+:is(#lesson-practice, .lab-detail) .course-report-fields label { gap: var(--space-2); font-weight: 600; }
+:is(#lesson-practice, .lab-detail) .course-report-fields textarea {
+  padding: var(--space-4);
+  font-weight: 400;
+  line-height: 1.65;
+  background: var(--paper);
+  border: 0;
+  border-radius: var(--radius);
+}
+:is(#lesson-practice, .lab-detail) :is(select, textarea):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 0;
+}
+:is(#lesson-practice, .lab-detail) .course-exercise select {
+  background-color: var(--paper);
+  color: var(--ink);
+  min-height: 42px;
+  border: 0;
+  border-radius: var(--radius);
+  padding-inline: var(--space-4) var(--space-2);
+}
+:is(#lesson-practice, .lab-detail) .exercise-settings {
+  gap: var(--space-6);
+  margin-bottom: 0;
+}
+:is(#lesson-practice, .lab-detail) .exercise-settings label {
+  font-weight: 600;
+  min-width: 0;
+}
+.exercise-settings label > span:not(.block-slider) {
+  color: var(--brand-pressed);
+  font-variant-numeric: tabular-nums;
+}
+:is(#lesson-practice, .lab-detail) .exercise-settings:has(select) {
+  display: flex;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+:is(#lesson-practice, .lab-detail) .exercise-settings select { min-width: 7rem; }
+
+:is(#lesson-practice, .lab-detail) .content-table {
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius);
+  margin-bottom: 0;
+}
+:is(#lesson-practice, .lab-detail) .content-table :is(td,th) {
+  vertical-align: middle;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+}
+:is(#lesson-practice, .lab-detail) .content-table thead th {
+  font-weight: 600;
+  background: var(--steel-tint);
+}
+:is(#lesson-practice, .lab-detail) .content-table tbody tr:nth-child(even) { background: var(--paper); }
+:is(#lesson-practice, .lab-detail) .resource-flow-results :is(td,th):not(:first-child) { text-align: right; }
+.resource-flow-results td:nth-last-child(2) { font-weight: 650; }
+:is(#lesson-practice, .lab-detail) .reading-options > button[aria-pressed="true"] {
+  color: var(--surface);
+  background: var(--ink);
+}
+:is(#lesson-practice, .lab-detail) :is(.experiment-save button, button[type="submit"]) {
+  background: var(--brand);
+  color: var(--surface);
+}
+:is(#lesson-practice, .lab-detail) :is(.experiment-save button, button[type="submit"]):enabled:hover {
+  background: var(--brand-hover);
+  color: var(--surface);
+}
+:is(#lesson-practice, .lab-detail) .experiment-save button:disabled {
+  color: var(--success);
+  background: var(--success-tint);
+  opacity: 1;
+}
+:is(#lesson-practice, .lab-detail) .experiment-save + p[role="status"] { margin-top: var(--space-2); }
+:is(#lesson-practice, .lab-detail) .reading-question > .experiment-save { margin-top: var(--space-6); }
+
+.course-level-workspace, .course-level-results {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.course-level-workspace .course-level-grid, .course-level-results > *,
+.course-report-evidence:has(> .case-photo) > * { margin: 0; }
+.course-level-results > p { line-height: 1.75; font-variant-numeric: tabular-nums; }
+.course-level-results > p[role="status"] { font-weight: 700; color: var(--ink); }
+
+@container (width >= 44rem) {
+  .course-level-workspace {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+  .course-report-evidence:has(> .case-photo) {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    gap: var(--space-4) var(--space-6);
+    align-items: start;
+  }
+  .course-report-evidence > .case-photo { grid-row: 1 / 4; }
+  .course-report-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .course-report-fields label:last-child:nth-child(even) { grid-column: auto; }
+}
+@container (width >= 56rem) {
+  .course-report-fields:has(> label:is(:nth-child(4), :nth-child(6)):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .course-report-fields label:last-child:nth-child(4) { grid-column: 1 / -1; }
+}
+
+.feedback-versions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.feedback-versions > section {
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  gap: var(--space-4);
+  align-items: center;
+  align-content: start;
+}
+.feedback-versions > section h4 { margin: 0; font-weight: 650; }
+.feedback-versions .reading-options { grid-column: 1 / -1; align-items: center; gap: var(--space-4); }
+.feedback-versions .reading-options button { min-width: 7rem; }
+.feedback-versions .feedback-sound { margin: 0; }
+.feedback-versions section > p { grid-column: 1 / -1; }
+.feedback-versions section > p:empty { display: none; }
+.feedback-versions section > p[role="status"] { color: var(--success); }
+.feedback-count {
+  font-size: var(--h1);
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  min-width: 1.5em;
+  text-align: center;
+  border-radius: var(--radius);
+}
+.feedback-count[data-pulse="true"] {
+  background: var(--success-tint);
+  color: var(--success);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feedback-count[data-pulse="true"] { animation: feedback-count-pop 360ms var(--ease-settle); }
+}
+@keyframes feedback-count-pop {
+  35% { transform: scale(1.14); }
+  70% { transform: scale(.97); }
+}
+
+.mda-stage { background: var(--paper); border-radius: var(--radius); padding: var(--space-4); }
+.mda-stage .mda-drop-track {
+  height: 56px;
+  margin: 0 0 var(--space-2);
+  background: transparent;
+  border-bottom: 2px dashed var(--steel);
+}
+.mda-stage .mda-piece { background: var(--brand); border-radius: var(--block-face-radius); }
+.mda-stage .mda-columns { gap: var(--space-2); }
+.study-screen .mda-columns > button {
+  padding: var(--space-2);
+  background: var(--steel-tint);
+  color: var(--muted);
+  opacity: 1;
+  font-size: var(--body);
+  gap: var(--space-1);
+}
+.study-screen .mda-columns button[data-open="true"] { background: var(--surface); color: var(--ink); }
+.mda-columns button > span:last-child { font-size: var(--small); }
+.study-screen .mda-columns button[data-open="true"]:enabled { background: var(--success-tint); color: var(--success); }
+.study-screen .mda-columns button:enabled:hover { background: var(--brand-tint); color: var(--brand-pressed); }
+.study-screen .mda-columns button:disabled { opacity: 1; cursor: var(--cursor-default); }
+
+@container (width < 44rem) {
+  .feedback-versions { grid-template-columns: 1fr; }
+  .feedback-versions > section, :is(#lesson-practice, .lab-detail) .reading-question { padding: var(--space-4); }
+}

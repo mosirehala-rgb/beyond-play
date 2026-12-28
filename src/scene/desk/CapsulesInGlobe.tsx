@@ -2,9 +2,9 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, DynamicDrawUsage, Euler, MathUtils, Object3D, Quaternion, Sphere, Vector2, Vector3, type InstancedMesh } from 'three'
 import {
-  CAPSULE_RADIUS, CAPSULE_STEP, GLOBE_CENTER_Y, GLOBE_HEIGHT_RADIUS, capsules, createCapsulePile, jostleCapsules, stepCapsules,
+  CAPSULE_RADIUS, CAPSULE_STEP, GLOBE_CENTER_Y, GLOBE_HEIGHT_RADIUS, capsules, createCapsulePile, jostleCapsules, stepCapsules, stirCapsules,
 } from '../../gacha/capsuleMotion'
-import { drawSeconds, gachaTiming, type GachaDraw, type PlayCapsuleSound } from '../../gacha/timeline'
+import { drawSeconds, gachaTiming, mixerSpeed, type GachaDraw, type PlayCapsuleSound } from '../../gacha/timeline'
 
 const count = capsules.length
 const sideAxis = new Vector3(1, 0, 0)
@@ -21,16 +21,24 @@ const snapCap = [
 ]
 const cup = [new Vector2(CAPSULE_RADIUS - 0.00015, 0), new Vector2(CAPSULE_RADIUS, 0.0005), ...hemisphere]
 
-// Both the instanced pile and the rolling capsule use the same mould and finish.
-export function CapsuleShell({ top, color }: { top?: boolean; color?: string }) {
-  const tint = useMemo(() => {
-    const tone = new Color(color ?? '#ffffff')
-    return top && color ? tone.lerp(milkyPlastic, 0.38) : tone
-  }, [top, color])
+// Preserve the original tint across the globe, opening and discarded halves.
+export function shellTint(color: string, top: boolean) {
+  const tint = new Color(color)
+  return top ? tint.lerp(milkyPlastic, 0.38) : tint
+}
+
+const innerWall = [...hemisphere].reverse().map(point => point.clone().multiplyScalar(0.96))
+innerWall.push(new Vector2(CAPSULE_RADIUS - 0.0012, 0.00025), new Vector2(CAPSULE_RADIUS - 0.00065, 0))
+const openCap = [...snapCap, ...innerWall, snapCap[0]]
+const openCup = [...cup, ...innerWall, cup[0]]
+
+export function CapsuleShell({ top = false, color, hollow = false }: { top?: boolean; color?: string; hollow?: boolean }) {
+  const tint = useMemo(() => color ? shellTint(color, top) : new Color(0xffffff), [top, color])
+  const profile = (hollow || color) ? (top ? openCap : openCup) : (top ? snapCap : cup)
   return <>
-    <latheGeometry args={[top ? snapCap : cup, color ? 48 : 32]} />
-    <meshPhysicalMaterial color={tint} ior={1.49} roughness={0.65}
-      clearcoat={0} specularIntensity={0.25} />
+    <latheGeometry args={[profile, color ? 48 : 32]} />
+    <meshPhysicalMaterial color={tint} metalness={0} ior={1.5} roughness={top ? 0.21 : 0.26}
+      clearcoat={0.78} clearcoatRoughness={0.15} specularIntensity={0.94} />
   </>
 }
 
@@ -68,18 +76,16 @@ export function CapsulesInGlobe({ lifted, draw, reduced, play }: {
     }
   }, [])
   const previous = useRef({ lifted: false, draw: null as GachaDraw | null })
-  const motion = useRef({ elapsed: 0, end: 0, settleAt: 0, pending: 0, secondJolt: false })
+  const motion = useRef({ elapsed: 0, end: 0, settleAt: 0, pending: 0 })
   const invalidate = useThree((state) => state.invalidate)
 
   useLayoutEffect(() => {
     if (!top.current || !bottom.current || !seams.current) return
-    const tint = new Color()
     for (const mesh of [top.current, bottom.current, seams.current]) {
       mesh.instanceMatrix.setUsage(DynamicDrawUsage)
       mesh.boundingSphere = new Sphere(new Vector3(0, GLOBE_CENTER_Y, 0), GLOBE_HEIGHT_RADIUS)
       capsules.forEach(({ color }, index) => {
-        tint.set(color)
-        if (mesh === top.current) tint.lerp(milkyPlastic, 0.38)
+        const tint = shellTint(color, mesh === top.current)
         if (mesh === seams.current) tint.multiplyScalar(0.65)
         mesh.setColorAt(index, tint)
       })
@@ -99,35 +105,29 @@ export function CapsulesInGlobe({ lifted, draw, reduced, play }: {
     }
     if (!drawing && !lifting) return
 
-    const force = drawing ? 1 : 0.59
+    const force = 0.59
     if (lifting && !drawing) {
       play('roll', 0.56)
       play('tap', force * 0.4)
     }
-    if (reduced) return
-    jostleCapsules(setup.pile, force)
-    const settleAt = drawing ? gachaTiming.release - 0.12 : 0.82
-    motion.current = { elapsed: 0, end: drawing ? gachaTiming.release : settleAt + 0.48, settleAt, pending: 0, secondJolt: drawing }
+    if (reduced || draw?.reduced) return
+    if (lifting && !drawing) jostleCapsules(setup.pile, force)
+    const settleAt = drawing ? gachaTiming.landing : 0.82
+    motion.current = { elapsed: 0, end: settleAt + (drawing ? 0.12 : 0.48), settleAt, pending: 0 }
     invalidate()
   }, [draw, lifted, reduced, setup, play, invalidate])
 
   useFrame((_, delta) => {
     const now = motion.current
     if (now.elapsed >= now.end || !top.current || !bottom.current || !seams.current) return
-    now.pending = draw ? Math.min(0.2, Math.min(drawSeconds(draw), now.end) - now.elapsed) : now.pending + Math.min(delta, 0.05)
-    if (draw && drawSeconds(draw) >= gachaTiming.release) {
-      now.end = now.elapsed
-      setup.pile.balls.forEach((ball) => ball.velocity.set(0, 0, 0))
-      return
-    }
+    // End on a whole physics tick, including when the last frame arrives late.
+    const target = draw ? Math.min(drawSeconds(draw), now.end) : now.elapsed + now.pending + Math.min(delta, 0.05)
+    now.pending = Math.min(0.2, target - now.elapsed)
     let impact = 0
     while (now.pending >= CAPSULE_STEP && now.elapsed < now.end) {
       now.pending -= CAPSULE_STEP
       now.elapsed += CAPSULE_STEP
-      if (now.secondJolt && now.elapsed >= 0.245) {
-        now.secondJolt = false
-        jostleCapsules(setup.pile, 0.75)
-      }
+      if (draw) stirCapsules(setup.pile, now.elapsed, mixerSpeed(now.elapsed))
       const settling = MathUtils.smoothstep(now.elapsed, now.settleAt - 0.43, now.settleAt)
       impact = Math.max(impact, stepCapsules(setup.pile, MathUtils.lerp(0.977, 0.84, settling)))
       if (now.elapsed >= now.settleAt && setup.pile.balls.every(({ velocity }) => velocity.lengthSq() < 0.04 ** 2)) {
@@ -135,8 +135,9 @@ export function CapsulesInGlobe({ lifted, draw, reduced, play }: {
       }
     }
 
+    if (now.end - now.elapsed < CAPSULE_STEP || (draw && target >= now.end)) now.end = now.elapsed
     setup.write(top.current, bottom.current, seams.current)
-    if (impact > 0.134) play('tap', Math.min(0.83, impact * 1.65))
+    if ((!draw || (target > gachaTiming.windup && target < gachaTiming.release)) && impact > 0.134) play('tap', Math.min(0.83, impact * 1.65))
     if (now.elapsed < now.end) invalidate()
     else setup.pile.balls.forEach((ball) => ball.velocity.set(0, 0, 0))
   })

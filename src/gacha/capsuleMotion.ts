@@ -102,6 +102,23 @@ function contain(ball: Ball, axis: Vector3) {
   return impact
 }
 
+// Drive the balls tangentially around a tilted axis. As the axis rocks,
+// balls exchange lanes instead of rotating as one rigid mass.
+export function stirCapsules(pile: Pile, time: number, power: number) {
+  if (power <= 0) return
+  const wx = 9 * Math.sin(time * 6.4)
+  const wy = 9 + 5 * Math.cos(time * 7.8)
+  const wz = -17
+  for (const { position, velocity } of pile.balls) {
+    const { x, z } = position
+    const y = position.y - GLOBE_CENTER_Y
+    const target = pile.axis.set(wy * z - wz * y, wz * x - wx * z, wx * y - wy * x)
+    const nearWall = Math.min(1, (x * x + y * y + z * z) / RIM_SQUARED)
+    target.multiplyScalar(power * (1.26 - 0.34 * nearWall))
+    velocity.lerp(target, 0.19 * power)
+  }
+}
+
 export function stepCapsules(pile: Pile, damping: number) {
   const { balls, axis, orientation } = pile
   let impact = 0

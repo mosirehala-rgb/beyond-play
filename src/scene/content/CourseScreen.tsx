@@ -1,3 +1,6 @@
+import { useDisclosure } from '../../ui/disclosure'
+import { useViewState } from '../../viewHistory'
+import { Icon } from '../../ui/Icon'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { getLesson, lessonHref, lessons, type LessonId, type QuizItem } from '../../content/knowledge'
 import { completeCourseLevel, correctCourseAnswers, courseFrontier, getLessonScroll, knowledgeStatus, saveLessonScroll,
@@ -123,6 +126,7 @@ function LessonSection({ lesson, name, children, ref }: {
 function CourseLesson({ lesson, index, frontier, archive, heading }: {
   lesson: Lesson; index: number; frontier: number; archive: Archive; heading: RefObject<HTMLHeadingElement | null>
 }) {
+  const disclose = useDisclosure()
   const practice = useRef<HTMLDetailsElement>(null)
   const quizHeading = useRef<HTMLHeadingElement>(null)
   const completion = useRef<HTMLParagraphElement>(null)
@@ -132,10 +136,10 @@ function CourseLesson({ lesson, index, frontier, archive, heading }: {
   const correct = correctCourseAnswers(archive, lesson.id)
   const visual = lessonVisuals.get(lesson.id)
   const experiment = experimentForLesson(lesson.id)
-  const fullLesson = <>
+  const fullLesson = <div className="lesson-prose">
     <p className="reading-lead">{lesson.objective}</p>
     <CaseBlocks blocks={lesson.body} study={getCaseStudy(lesson.id)} />
-  </>
+  </div>
 
   function jumpTo(section: HTMLElement | null) {
     section?.focus({ preventScroll: true })
@@ -150,10 +154,11 @@ function CourseLesson({ lesson, index, frontier, archive, heading }: {
           <FavoriteButton key={lesson.id} kind="lesson" id={lesson.id} />
         </div>
         <div className="reading-options lesson-actions">
-          <button type="button" aria-controls="lesson-practice" onClick={() => {
-            if (!practice.current) return
-            practice.current.open = true
-            jumpTo(practice.current.querySelector('summary'))
+          <button type="button" aria-controls="lesson-practice" data-click-sound="custom" onClick={() => {
+            const panel = practice.current
+            if (!panel) return
+            disclose(panel, true, () => { panel.open = true })
+            jumpTo(panel.querySelector('summary'))
           }}>{lesson.id === 'C02-L01' ? '做一轮猜拳实验' : '动手练习'}</button>
           <button type="button" onClick={() => jumpTo(quizHeading.current)}>前往过关测验</button>
         </div>
@@ -248,7 +253,7 @@ export function CourseScreen({ visible }: { visible: boolean }) {
   const next = lessons[frontier]
   const heading = useRef<HTMLHeadingElement>(null)
   const body = useRef<HTMLDivElement>(null)
-  const [selectedChapter, selectChapter] = useState<string>()
+  const [selectedChapter, selectChapter] = useViewState<string | undefined>('CourseScreen.selectChapter', undefined)
 
   useEffect(() => {
     const viewport = body.current
@@ -280,16 +285,18 @@ export function CourseScreen({ visible }: { visible: boolean }) {
   }, [visible, lessonId, anchor])
 
   return <div className="course-browser">
-    <StudyScreenHeader label="学习页面" context={requested && <>
-      第 {index + 1} 关 / {lessons.length}
-      {lesson && index < frontier && ' · 已通关'}
-      {lesson && ` · 约 ${lesson.minutes} 分钟`}
-    </>}>
-      <FocusLink route="learning" href="/learning" current={!anchor}>
-        {anchor && <span aria-hidden="true">←</span>}关卡地图
-      </FocusLink>
-      <JournalLink section="progress">手账进度</JournalLink>
-    </StudyScreenHeader>
+    <div className="course-browser-bar">
+      <StudyScreenHeader route="learning" label="学习页面" context={requested && <>
+        第 {index + 1} 关 / {lessons.length}
+        {lesson && index < frontier && ' · 已通关'}
+        {lesson && ` · 约 ${lesson.minutes} 分钟`}
+      </>}>
+        <FocusLink route="learning" href="/learning" current={!anchor}>
+          <Icon name={anchor ? "back" : "grid"} />关卡地图
+        </FocusLink>
+        <JournalLink section="progress">手账进度</JournalLink>
+      </StudyScreenHeader>
+    </div>
     <div className="course-browser-body" ref={body}>
       {lesson ? <CourseLesson key={lesson.id} lesson={lesson} index={index} frontier={frontier} archive={archive} heading={heading} />
         : anchor ? <div className="reading-view course-locked">
