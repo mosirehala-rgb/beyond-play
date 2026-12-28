@@ -10,7 +10,7 @@ type Sequence = { duration: number; times: number[]; urls: string[] }
 // Browsers may freeze an animated SVG used as a native cursor. Read the original
 // discrete path tracks once, then swap vector frames on the pointer itself.
 async function loadSequence(kind: Kind, signal: AbortSignal): Promise<Sequence> {
-  const response = await fetch(`${import.meta.env.BASE_URL}cursors/${kind}-animated.svg`, { signal })
+  const response = await fetch(`${import.meta.env.BASE_URL}cursors/${kind}-animated.svg?v=56`, { signal })
   if (!response.ok) throw new Error('Missing cursor')
   const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml').documentElement
   const tracks = [...svg.querySelectorAll('path > animate[attributeName="d"]')]

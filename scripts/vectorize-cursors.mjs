@@ -304,7 +304,7 @@ function render(name, samples, still, transform='') {
       return '    <path'+rim+' id="'+['contour','coat','eyes','mouth','ears','earFill'][layer]+'" fill="'+color+'" d="'+paths[still]+'">'+motion+'</path>'
     })
     const ordered=[4,0,1,5,3,2].map(i=>layers[i])
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 32 32">\n'+
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 32 32">\n'+
       '  <!-- Vector contours from the original cursors. See LICENSE.txt. -->\n'+
       (hand[name]?'  '+glove(name,outline,fill)+'\n':'')+
       '  <g fill-rule="evenodd" transform="'+transform+'scale(.1)">\n'+ordered.join('\n')+'\n  </g>\n</svg>\n'

@@ -1,16 +1,17 @@
 /* The browser owns the only pointer, including on controls with UA cursors. */
 :where(*) { cursor: inherit; }
 :root {
-  --spot-arrow: 6 6;
-  --spot-link: 6 10.5;
-  --spot-text: 10.5 24;
-  --spot-grab: 14 24;
+  /* Native hotspot coordinates in the 56px SVG viewport. */
+  --spot-arrow: 7 7;
+  --spot-link: 7 12;
+  --spot-text: 12 28;
+  --spot-grab: 16 28;
   --spot-grabbing: var(--spot-grab);
-  --cursor-arrow: url("/cursors/arrow.svg") var(--spot-arrow), default;
-  --cursor-link: url("/cursors/link.svg") var(--spot-link), pointer;
-  --cursor-text: url("/cursors/text.svg") var(--spot-text), text;
-  --cursor-grab: url("/cursors/grab.svg") var(--spot-grab), grab;
-  --cursor-grabbing: url("/cursors/grabbing.svg") var(--spot-grabbing), grabbing;
+  --cursor-arrow: url("/cursors/arrow.svg?v=56") var(--spot-arrow), default;
+  --cursor-link: url("/cursors/link.svg?v=56") var(--spot-link), pointer;
+  --cursor-text: url("/cursors/text.svg?v=56") var(--spot-text), text;
+  --cursor-grab: url("/cursors/grab.svg?v=56") var(--spot-grab), grab;
+  --cursor-grabbing: url("/cursors/grabbing.svg?v=56") var(--spot-grabbing), grabbing;
   --cursor-kind: arrow;
   cursor: var(--cursor-arrow);
 }
