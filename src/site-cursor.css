@@ -1,27 +1,25 @@
+/* The browser owns the only pointer, including on controls with UA cursors. */
+:where(*) { cursor: inherit; }
 :root {
-  /* Hot spots in the original 48px coordinate space, shared with the overlay. */
-  --cursor-arrow-x: 6;
-  --cursor-arrow-y: 6;
-  --cursor-link-x: 6;
-  --cursor-link-y: 10.5;
-  --cursor-text-x: 10.5;
-  --cursor-text-y: 24;
-  --cursor-hand-x: 14;
-  --cursor-hand-y: 24;
-  --cursor-default: url("/cursors/arrow.svg") var(--cursor-arrow-x) var(--cursor-arrow-y), default;
-  --cursor-pointer: url("/cursors/link.svg") var(--cursor-link-x) var(--cursor-link-y), pointer;
-  --cursor-text: url("/cursors/text.svg") var(--cursor-text-x) var(--cursor-text-y), text;
-  --cursor-grab: url("/cursors/grab.svg") var(--cursor-hand-x) var(--cursor-hand-y), grab;
-  --cursor-grabbing: url("/cursors/grabbing.svg") var(--cursor-hand-x) var(--cursor-hand-y), grabbing;
+  --spot-arrow: 6 6;
+  --spot-link: 6 10.5;
+  --spot-text: 10.5 24;
+  --spot-grab: 14 24;
+  --spot-grabbing: var(--spot-grab);
+  --cursor-arrow: url("/cursors/arrow.svg") var(--spot-arrow), default;
+  --cursor-link: url("/cursors/link.svg") var(--spot-link), pointer;
+  --cursor-text: url("/cursors/text.svg") var(--spot-text), text;
+  --cursor-grab: url("/cursors/grab.svg") var(--spot-grab), grab;
+  --cursor-grabbing: url("/cursors/grabbing.svg") var(--spot-grabbing), grabbing;
   --cursor-kind: arrow;
-  cursor: var(--cursor-default);
+  cursor: var(--cursor-arrow);
 }
 
 :where(a[href], button, summary, select, .course-opening-option, .lesson-target,
     .scene[data-device-hover="true"] canvas, canvas[data-handheld-cursor="link"],
     input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"])) {
   --cursor-kind: link;
-  cursor: var(--cursor-pointer);
+  cursor: var(--cursor-link);
 }
 
 :where(.site-search-field, input:not([type]), textarea,
@@ -34,66 +32,23 @@
   --cursor-kind: grab;
   cursor: var(--cursor-grab);
 }
-:is([data-grabbable], [data-grabbable] a, canvas[data-handheld-cursor="grab"]):active {
-  cursor: var(--cursor-grabbing);
-}
 
 :is(button, input, select, textarea):disabled, [aria-disabled="true"] {
   --cursor-kind: arrow;
-  cursor: var(--cursor-default);
+  cursor: var(--cursor-arrow);
+}
+
+/* Pointer capture can keep the press on a different element than the hit test. */
+:root[data-cursor-grip], :root[data-cursor-grip] * {
+  cursor: var(--cursor-grabbing);
 }
 
 @media (forced-colors: active) {
   :root {
-    --cursor-default: default;
-    --cursor-pointer: pointer;
+    --cursor-arrow: default;
+    --cursor-link: pointer;
     --cursor-text: text;
     --cursor-grab: grab;
     --cursor-grabbing: grabbing;
   }
-}
-
-/* Browser styles on labels and form controls can override an inherited cursor.
-   Only suppress the native pointer while the decoded overlay is drawing. */
-:root[data-animated-cursor],
-:root[data-animated-cursor] * {
-  cursor: none !important;
-}
-
-.site-cursor-layer {
-  view-transition-name: site-cursor;
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  overflow: hidden;
-  user-select: none;
-}
-/* Keep the live pointer out of the outgoing page snapshot. */
-::view-transition-group(site-cursor) {
-  z-index: 100;
-  pointer-events: none;
-  animation: none;
-}
-::view-transition-old(site-cursor) { display: none; }
-::view-transition-new(site-cursor) { animation: none; }
-:root:not([data-animated-cursor]) .site-cursor-layer { visibility: hidden; }
-.site-cursor-position { position: absolute; will-change: transform; }
-.site-cursor-position img { display: none; position: absolute; left: calc(-1px * var(--cursor-hand-x)); top: calc(-1px * var(--cursor-hand-y)); }
-:root[data-animated-cursor="arrow"] .site-cursor-position [data-kind="arrow"],
-:root[data-animated-cursor="link"] .site-cursor-position [data-kind="link"],
-:root[data-animated-cursor="text"] .site-cursor-position [data-kind="text"],
-:root[data-animated-cursor="grab"] .site-cursor-position [data-kind="grab"],
-:root[data-animated-cursor="grabbing"] .site-cursor-position [data-kind="grabbing"] { display: block; }
-.site-cursor-position img[data-kind="arrow"] {
-  left: calc(-1px * var(--cursor-arrow-x));
-  top: calc(-1px * var(--cursor-arrow-y));
-}
-.site-cursor-position img[data-kind="link"] {
-  left: calc(-1px * var(--cursor-link-x));
-  top: calc(-1px * var(--cursor-link-y));
-}
-.site-cursor-position img[data-kind="text"] {
-  left: calc(-1px * var(--cursor-text-x));
-  top: calc(-1px * var(--cursor-text-y));
 }

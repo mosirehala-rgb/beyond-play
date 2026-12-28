@@ -317,18 +317,19 @@ async function checkDisclosures() {
 }
 
 async function checkCursors() {
+  await page.addInitScript(() => {
+    window.addEventListener('pointermove', e => {
+      window.cursorPoint = [e.clientX, e.clientY]
+    }, true)
+  })
   const expect = async kind => {
-    await page.waitForFunction(k => document.documentElement.dataset.animatedCursor === k, kind)
-    const shown = page.locator('.site-cursor-position img:visible')
-    assert.equal(await shown.count(), 1)
-    assert.equal(await shown.getAttribute('data-kind'), kind)
-    const native = await page.evaluate(() => [...document.querySelectorAll(':hover')]
-      .filter(el => getComputedStyle(el).cursor !== 'none')
-      .map(el => el.tagName + '.' + el.getAttribute('class')))
-    assert.deepEqual(native, [], 'Native pointer must stay hidden under the cat')
-    const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-    const suffix = reduced ? '.svg' : '-animated.svg'
-    assert.ok((await shown.getAttribute('src')).endsWith('/' + kind + suffix))
+    assert.equal(await page.locator('.site-cursor-layer, .site-cursor-position').count(), 0)
+    await page.waitForFunction(k => {
+      const hit = document.elementFromPoint(...window.cursorPoint)
+      const cursor = getComputedStyle(hit).cursor
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      return cursor.includes('/cursors/' + k + '.svg') && cursor.includes('blob:') === !reduced
+    }, kind, { timeout: 4000 })
   }
   await visit('cases/', '.case-cards')
   await page.locator('.site-search-trigger').hover()
@@ -350,6 +351,14 @@ async function checkCursors() {
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await visit('lab/#C04-L04', '.course-level-tools')
+  await page.mouse.move(4, 4)
+  await expect('arrow')
+  const first = await page.evaluate(() => getComputedStyle(document.elementFromPoint(4, 4)).cursor)
+  await page.waitForFunction(previous => getComputedStyle(document.elementFromPoint(4, 4)).cursor !== previous, first)
+  await page.mouse.move(-20, -20)
+  await page.waitForFunction(() => !document.querySelector('[style*="cursor:"]'))
+  await page.mouse.move(4, 4)
+  await expect('arrow')
   await page.locator('.course-level-tools button').nth(1).hover()
   await expect('grab')
   await page.mouse.down()

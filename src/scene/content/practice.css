@@ -225,7 +225,7 @@
 .mda-columns button > span:last-child { font-size: var(--small); }
 .study-screen .mda-columns button[data-open="true"]:enabled { background: var(--success-tint); color: var(--success); }
 .study-screen .mda-columns button:enabled:hover { background: var(--brand-tint); color: var(--brand-pressed); }
-.study-screen .mda-columns button:disabled { opacity: 1; cursor: var(--cursor-default); }
+.study-screen .mda-columns button:disabled { opacity: 1; }
 
 @container (width < 44rem) {
   .feedback-versions { grid-template-columns: 1fr; }
